@@ -223,7 +223,7 @@
                 <div>
                     <span class="text-[10px] font-bold uppercase tracking-widest text-gray-500 px-3 block mb-2">AKSI &amp; SINKRONISASI</span>
                     <div class="space-y-2 px-1">
-                        <button type="button" onclick="syncCloudToManager()" class="w-full py-2 px-3 rounded-xl text-xs font-bold bg-emerald-900/40 hover:bg-emerald-900/60 text-emerald-400 border border-emerald-800/50 flex items-center justify-between transition">
+                        <button type="button" onclick="syncCloudToManager(false)" class="w-full py-2 px-3 rounded-xl text-xs font-bold bg-emerald-900/40 hover:bg-emerald-900/60 text-emerald-400 border border-emerald-800/50 flex items-center justify-between transition">
                             <span class="flex items-center"><i class="fa-solid fa-rotate mr-2"></i><span id="syncBtnText">Sync Cloud</span></span>
                             <i class="fa-solid fa-cloud text-[10px]"></i>
                         </button>
@@ -296,6 +296,30 @@
         </header>
 
         <main class="p-4 sm:p-6 space-y-6 flex-1 overflow-x-hidden">
+
+            <!-- BANNER PERINGATAN CLOUD SYNC JIKA GAGAL TERHUBUNG -->
+            <div id="cloudErrorAlertBanner" class="hidden bg-red-950/50 border border-red-700/80 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3 shadow-lg">
+                <div class="flex items-start gap-3">
+                    <i class="fa-solid fa-triangle-exclamation text-red-400 text-lg mt-0.5"></i>
+                    <div>
+                        <p id="cloudErrorAlertTitle" class="text-xs sm:text-sm font-bold text-red-200">
+                            Gagal terhubung ke server Cloud. Pastikan Google Script sudah di-deploy sebagai Web App (Anyone).
+                        </p>
+                        <p class="text-[11px] text-red-300/80 mt-0.5">
+                            Data lokal tetap aman tersimpan di perangkat ini. Klik tombol di kanan untuk melihat panduan perbaikan 30 detik &amp; kode backend.
+                        </p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2 shrink-0">
+                    <button type="button" onclick="openGasHelperModal()" class="bg-amber-500 hover:bg-amber-400 text-black font-extrabold px-3.5 py-2 rounded-xl text-xs transition shadow">
+                        <i class="fa-solid fa-wrench mr-1"></i> Perbaiki &amp; Kode Script
+                    </button>
+                    <button type="button" onclick="syncCloudToManager(false)" class="bg-emerald-600 hover:bg-emerald-500 text-white font-bold px-3.5 py-2 rounded-xl text-xs transition shadow">
+                        <i class="fa-solid fa-rotate mr-1"></i> Coba Lagi
+                    </button>
+                    <button type="button" onclick="document.getElementById('cloudErrorAlertBanner').classList.add('hidden')" class="text-red-300 hover:text-white px-2 text-base">&times;</button>
+                </div>
+            </div>
 
             <!-- ========================================================= -->
             <!-- TAB 0: DASHBOARD GERENCIAL                                -->
@@ -595,12 +619,12 @@
                     <div>
                         <span class="bg-blue-600/80 text-white font-black text-[10px] px-2.5 py-0.5 rounded-full uppercase tracking-wider">Metode 1: Pengiriman File Massal</span>
                         <h3 class="text-base font-extrabold mt-1"><i class="fa-solid fa-file-import text-blue-400 mr-1.5"></i> Import File Spreadsheet Aktivitas Harian</h3>
-                        <p class="text-xs text-gray-400">Kirimkan banyak data laporan harian sekaligus menggunakan file .CSV tanpa input manual.</p>
+                        <p class="text-xs text-gray-400">Kirimkan banyak data laporan harian sekaligus menggunakan file .CSV atau .XLSX tanpa input manual.</p>
                     </div>
                     <div>
-                        <input type="file" id="importActivityCSV" accept=".csv" class="hidden" onchange="importActivityFile(event)">
+                        <input type="file" id="importActivityCSV" accept=".csv,.xlsx,.xls" class="hidden" onchange="importActivityFile(event)">
                         <button type="button" onclick="document.getElementById('importActivityCSV').click()" class="bg-blue-600 hover:bg-blue-500 text-white font-bold px-4 py-2 rounded-xl text-xs transition shadow-lg flex items-center">
-                            <i class="fa-solid fa-upload mr-1.5"></i> Upload CSV Aktivitas
+                            <i class="fa-solid fa-upload mr-1.5"></i> Upload CSV / Excel Aktivitas
                         </button>
                     </div>
                 </div>
@@ -1026,7 +1050,7 @@
                     </div>
                 </div>
 
-                <!-- PANEL NOTIFIKASI KATEGORI SISA SESI (RINGKAS & TIDAK MENUMPUK) -->
+                <!-- PANEL NOTIFIKASI KATEGORI SISA SESI -->
                 <div id="clientSessionNotificationBanner" class="bg-gradient-to-r from-red-950/45 via-[#111827] to-amber-950/25 p-4 rounded-2xl border border-red-800/50 shadow-lg space-y-3 hidden">
                     <div class="flex flex-wrap justify-between items-center gap-3">
                         <div class="flex items-start space-x-3">
@@ -1476,7 +1500,12 @@
                     <!-- FORM PROFIL & TARGET -->
                     <div class="lg:col-span-7 space-y-6">
                         <form onsubmit="saveManagerProfile(event)" class="bg-[#111827] p-6 rounded-2xl border border-gray-800 shadow-xl space-y-4">
-                            <h4 class="text-sm font-black text-white border-b border-gray-800 pb-3"><i class="fa-solid fa-id-badge text-blue-400 mr-2"></i> Identitas &amp; Kontak Manager</h4>
+                            <div class="flex flex-wrap justify-between items-center gap-2 border-b border-gray-800 pb-3">
+                                <h4 class="text-sm font-black text-white"><i class="fa-solid fa-id-badge text-blue-400 mr-2"></i> Identitas, Kontak &amp; Sinkronisasi Cloud</h4>
+                                <span id="cloudConnectionStatusBadge" class="bg-gray-800 text-gray-300 border border-gray-700 text-[10px] font-bold px-2.5 py-0.5 rounded-full">
+                                    Status Cloud: Belum Diuji
+                                </span>
+                            </div>
                             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                                 <div>
                                     <label class="block text-xs font-bold text-gray-400 uppercase mb-1">Nama Lengkap</label>
@@ -1502,10 +1531,22 @@
                                     <label class="block text-xs font-bold text-gray-400 uppercase mb-1">Nomor WhatsApp Pribadi</label>
                                     <input type="text" id="profWhatsApp" placeholder="6285240201806" class="w-full bg-[#0b0f19] border border-gray-800 rounded-xl p-2.5 text-xs text-white focus:border-blue-500 focus:outline-none">
                                 </div>
-                                <div class="sm:col-span-2">
-                                    <label class="block text-xs font-bold text-gray-400 uppercase mb-1"><i class="fa-solid fa-cloud text-emerald-400 mr-1"></i> URL Google Apps Script Sync (Lintas Laptop &amp; HP)</label>
-                                    <input type="url" id="profCloudUrl" placeholder="https://script.google.com/macros/s/.../exec" class="w-full bg-[#0b0f19] border border-gray-800 rounded-xl p-2.5 text-xs text-white font-mono focus:border-blue-500 focus:outline-none">
-                                    <p class="text-[10px] text-gray-500 mt-1">URL Web App Google Apps Script sudah tertanam otomatis agar seluruh data Aktivitas &amp; Sesi Client tersinkronisasi lintas perangkat.</p>
+                                <div class="sm:col-span-2 space-y-2">
+                                    <div class="flex flex-wrap justify-between items-center gap-2">
+                                        <label class="block text-xs font-bold text-gray-400 uppercase"><i class="fa-solid fa-cloud text-emerald-400 mr-1"></i> URL Google Apps Script Sync (Lintas Laptop &amp; HP)</label>
+                                        <button type="button" onclick="openGasHelperModal()" class="text-[11px] font-extrabold text-amber-400 hover:text-amber-300 flex items-center gap-1 transition">
+                                            <i class="fa-solid fa-code"></i> Kode `Code.gs` &amp; Panduan Deploy (Anyone)
+                                        </button>
+                                    </div>
+                                    <div class="flex gap-2">
+                                        <input type="url" id="profCloudUrl" placeholder="https://script.google.com/macros/s/.../exec" class="flex-1 bg-[#0b0f19] border border-gray-800 rounded-xl p-2.5 text-xs text-white font-mono focus:border-blue-500 focus:outline-none">
+                                        <button type="button" onclick="testCloudConnection()" class="bg-sky-600/25 hover:bg-sky-600/40 text-sky-300 border border-sky-500/40 font-bold px-3.5 py-2 rounded-xl text-xs transition shrink-0">
+                                            <i class="fa-solid fa-plug-circle-check mr-1"></i> Tes Koneksi
+                                        </button>
+                                    </div>
+                                    <p class="text-[10px] text-gray-400 leading-relaxed">
+                                        Jika muncul galat <span class="text-red-400 font-semibold">"Failed to fetch"</span> pada Portal Trainer atau Manager, buka Google Apps Script Anda &rarr; <strong>Deploy &gt; Manage deployments</strong> &rarr; pastikan <strong>Who has access (Yang memiliki akses)</strong> diatur ke <strong class="text-emerald-400">Anyone (Siapa saja)</strong>.
+                                    </p>
                                 </div>
                             </div>
                             <div class="flex flex-wrap items-center justify-between gap-2 pt-2">
@@ -1586,6 +1627,43 @@
                 </div>
             </section>
         </main>
+    </div>
+</div>
+
+<!-- MODAL PANDUAN & KODE BACKEND GOOGLE APPS SCRIPT (FIX FAILED TO FETCH) -->
+<div id="gasHelperModal" class="fixed inset-0 bg-black/85 backdrop-blur-sm z-[60] flex items-center justify-center hidden p-4">
+    <div class="bg-[#111827] border border-gray-800 w-full max-w-3xl rounded-2xl shadow-2xl overflow-hidden max-h-[92vh] flex flex-col">
+        <div class="bg-[#0b0f19] text-white p-4 flex justify-between items-center border-b border-gray-800 shrink-0">
+            <h3 class="font-bold text-sm flex items-center gap-2">
+                <i class="fa-solid fa-cloud-bolt text-emerald-400"></i>
+                <span>Solusi Galat "Failed to fetch" &amp; Kode Backend Google Apps Script (Code.gs)</span>
+            </h3>
+            <button type="button" onclick="closeGasHelperModal()" class="text-gray-400 hover:text-white text-xl">&times;</button>
+        </div>
+        <div class="p-5 space-y-4 overflow-y-auto text-xs text-gray-300">
+            <div class="bg-amber-950/35 border border-amber-700/60 rounded-xl p-3.5 space-y-2">
+                <p class="font-extrabold text-amber-300"><i class="fa-solid fa-circle-info mr-1"></i> Mengapa muncul "Error: Failed to fetch" pada Portal Trainer &amp; Manager?</p>
+                <ol class="list-decimal list-inside space-y-1 text-gray-200 leading-relaxed">
+                    <li><strong>Izin Akses Web App belum "Anyone" (Siapa saja):</strong> Jika diatur ke <em>Only myself</em> atau <em>Anyone within organization</em>, Google mengarahkan request ke halaman login sehingga browser memblokirnya dengan galat <code>Failed to fetch</code>.</li>
+                    <li><strong>Belum membuat versi deployment baru setelah edit kode:</strong> Setiap kali mengubah isi <code>Code.gs</code>, wajib klik <strong>Deploy &gt; Manage deployments &gt; ikon Pensil (Edit) &gt; Version: New version &gt; Deploy</strong>.</li>
+                    <li><strong>Fungsi <code>doGet(e)</code> belum mengembalikan JSON:</strong> Script harus mengembalikan <code>ContentService.createTextOutput(...).setMimeType(ContentService.MimeType.JSON)</code>.</li>
+                </ol>
+            </div>
+
+            <div class="space-y-2">
+                <div class="flex flex-wrap justify-between items-center gap-2">
+                    <span class="font-bold text-white">Kode Lengkap <code>Code.gs</code> (Kompatibel Portal Trainer &amp; Manager):</span>
+                    <button type="button" onclick="copyGasBackendCode()" class="bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold px-3.5 py-1.5 rounded-xl text-xs transition shadow flex items-center gap-1.5">
+                        <i class="fa-solid fa-copy"></i> Salin Kode Code.gs
+                    </button>
+                </div>
+                <textarea id="gasBackendCodeTextarea" readonly rows="12" class="w-full bg-[#0b0f19] border border-gray-800 rounded-xl p-3 text-[11px] font-mono text-emerald-300 focus:outline-none"></textarea>
+            </div>
+
+            <div class="flex justify-end gap-2 pt-2 border-t border-gray-800">
+                <button type="button" onclick="closeGasHelperModal()" class="bg-gray-800 hover:bg-gray-700 text-gray-300 font-bold px-4 py-2 rounded-xl text-xs transition">Tutup</button>
+            </div>
+        </div>
     </div>
 </div>
 
@@ -1827,7 +1905,151 @@
 
 <script>
     // === KONFIGURASI DEFAULT CLOUD SYNC (PERMANEN) ===
-    const DEFAULT_GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxBWf7bXErRz0rpAW3Q95mMJq3Klz94V0H3JNCWqJAaf5L63Z6BisXZPnI9tg_rTUqL/exec";
+    const DEFAULT_GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwdf7dyKVM5qEkYNZJIma0DqiPdmO0GpqbchiJsYz3jcm1Pc28EFq7cgKH7pRSkRkqx/exec";
+
+    const GAS_BACKEND_TEMPLATE_CODE = `// =========================================================================
+// GOOGLE APPS SCRIPT BACKEND - FTL BLUE DEPOK LAMA (TRAINER & MANAGER)
+// Cara Deploy:
+// 1. Buka script.google.com -> Tempel kode ini ke Code.gs -> Simpan (Ctrl+S)
+// 2. Klik Deploy > New deployment (atau Manage deployments > Edit > New version)
+// 3. Pilih Type: Web app | Execute as: Me | Who has access: Anyone (Siapa saja)
+// 4. Klik Deploy lalu salin URL /exec ke Portal Trainer & Portal Manager
+// =========================================================================
+
+function getOrCreateSheet(ss, name, headers) {
+  var sheet = ss.getSheetByName(name);
+  if (!sheet) {
+    sheet = ss.insertSheet(name);
+    if (headers && headers.length) sheet.appendRow(headers);
+  }
+  return sheet;
+}
+
+function doGet(e) {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var actSheet = getOrCreateSheet(ss, 'Aktivitas', ['id', 'date', 'trainer', 'points', 'bundling', 'conduct', 'ra', 'maint', 'followupGO']);
+  var cliSheet = getOrCreateSheet(ss, 'Client_PT', ['json_payload']);
+
+  var actRows = actSheet.getDataRange().getValues();
+  var activities = [];
+  for (var i = 1; i < actRows.length; i++) {
+    var r = actRows[i];
+    if (!r[2]) continue;
+    activities.push({
+      id: r[0] || (i + 1000),
+      date: r[1] instanceof Date ? Utilities.formatDate(r[1], 'Asia/Jakarta', 'yyyy-MM-dd') : String(r[1]),
+      trainer: String(r[2]),
+      points: Number(r[3]) || 0,
+      bundling: Number(r[4]) || 0,
+      conduct: Number(r[5]) || 0,
+      ra: Number(r[6]) || 0,
+      tasks: { maint: r[7] === true || r[7] === 'Ya', followupGO: r[8] === true || r[8] === 'Ya' }
+    });
+  }
+
+  var clients = [];
+  var cliRows = cliSheet.getDataRange().getValues();
+  if (cliRows.length > 1 && cliRows[1][0]) {
+    try { clients = JSON.parse(cliRows[1][0]); } catch (err) {}
+  }
+
+  var payload = {
+    status: 'success',
+    activities: activities,
+    data: activities,
+    clients: clients
+  };
+
+  return ContentService
+    .createTextOutput(JSON.stringify(payload))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+
+function doPost(e) {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var actSheet = getOrCreateSheet(ss, 'Aktivitas', ['id', 'date', 'trainer', 'points', 'bundling', 'conduct', 'ra', 'maint', 'followupGO']);
+  var cliSheet = getOrCreateSheet(ss, 'Client_PT', ['json_payload']);
+
+  var body = {};
+  try {
+    body = JSON.parse(e.postData.contents || '{}');
+  } catch (err) {
+    return ContentService.createTextOutput(JSON.stringify({ status: 'error', message: err.toString() }))
+      .setMimeType(ContentService.MimeType.JSON);
+  }
+
+  var action = body.action || 'add_activity';
+
+  if (action === 'add_activity' && body.trainer) {
+    actSheet.appendRow([
+      body.id || Date.now(),
+      body.date || '',
+      body.trainer || '',
+      Number(body.points) || 0,
+      Number(body.bundling) || 0,
+      Number(body.conduct) || 0,
+      Number(body.ra) || 0,
+      body.tasks && body.tasks.maint ? 'Ya' : 'Tidak',
+      body.tasks && body.tasks.followupGO ? 'Ya' : 'Tidak'
+    ]);
+  } else if (action === 'sync_clients' && Array.isArray(body.clients)) {
+    cliSheet.clear();
+    cliSheet.appendRow(['json_payload']);
+    cliSheet.appendRow([JSON.stringify(body.clients)]);
+  } else if (action === 'bulk_sync') {
+    if (Array.isArray(body.activities)) {
+      actSheet.clear();
+      actSheet.appendRow(['id', 'date', 'trainer', 'points', 'bundling', 'conduct', 'ra', 'maint', 'followupGO']);
+      body.activities.forEach(function(item) {
+        actSheet.appendRow([
+          item.id || Date.now(),
+          item.date || '',
+          item.trainer || '',
+          Number(item.points) || 0,
+          Number(item.bundling) || 0,
+          Number(item.conduct) || 0,
+          Number(item.ra) || 0,
+          item.tasks && item.tasks.maint ? 'Ya' : 'Tidak',
+          item.tasks && item.tasks.followupGO ? 'Ya' : 'Tidak'
+        ]);
+      });
+    }
+    if (Array.isArray(body.clients)) {
+      cliSheet.clear();
+      cliSheet.appendRow(['json_payload']);
+      cliSheet.appendRow([JSON.stringify(body.clients)]);
+    }
+  }
+
+  return ContentService
+    .createTextOutput(JSON.stringify({ status: 'success' }))
+    .setMimeType(ContentService.MimeType.JSON);
+}`;
+
+    // === HELPER ID UNIK & ESCAPE HTML ===
+    let _idSequence = 0;
+    function generateUniqueId() {
+        _idSequence = (_idSequence + 1) % 1000;
+        return `${Date.now()}_${_idSequence}_${Math.floor(Math.random() * 10000)}`;
+    }
+
+    function escapeHtmlAttr(val) {
+        return String(val ?? '')
+            .replace(/&/g, '&amp;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;');
+    }
+
+    function escapeJsStr(val) {
+        return String(val ?? '')
+            .replace(/\\/g, '\\\\')
+            .replace(/'/g, "\\'")
+            .replace(/"/g, '\\"')
+            .replace(/\r/g, '')
+            .replace(/\n/g, ' ');
+    }
 
     function getCloudScriptUrl() {
         const savedUrl = (
@@ -1847,6 +2069,82 @@
 
     setCloudScriptUrl(getCloudScriptUrl());
 
+    function openGasHelperModal() {
+        const ta = document.getElementById('gasBackendCodeTextarea');
+        if (ta) ta.value = GAS_BACKEND_TEMPLATE_CODE;
+        const modal = document.getElementById('gasHelperModal');
+        if (modal) modal.classList.remove('hidden');
+    }
+
+    function closeGasHelperModal() {
+        const modal = document.getElementById('gasHelperModal');
+        if (modal) modal.classList.add('hidden');
+    }
+
+    function copyGasBackendCode() {
+        const ta = document.getElementById('gasBackendCodeTextarea');
+        const codeText = ta ? ta.value : GAS_BACKEND_TEMPLATE_CODE;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(codeText).then(() => {
+                showToast('Kode Code.gs berhasil disalin! Tempel ke script.google.com lalu Deploy (Anyone).', 'success');
+            }).catch(() => {
+                if (ta) { ta.select(); document.execCommand('copy'); }
+                showToast('Kode Code.gs disalin ke clipboard!', 'success');
+            });
+        } else if (ta) {
+            ta.select();
+            document.execCommand('copy');
+            showToast('Kode Code.gs disalin ke clipboard!', 'success');
+        }
+    }
+
+    function updateCloudStatusUI(state, detailMsg = '') {
+        const badge = document.getElementById('cloudConnectionStatusBadge');
+        const banner = document.getElementById('cloudErrorAlertBanner');
+        const bannerTitle = document.getElementById('cloudErrorAlertTitle');
+
+        if (state === 'ok') {
+            if (badge) {
+                badge.innerText = 'Status Cloud: Terhubung Aktif';
+                badge.className = 'bg-emerald-950/70 text-emerald-400 border border-emerald-700 text-[10px] font-bold px-2.5 py-0.5 rounded-full';
+            }
+            if (banner) banner.classList.add('hidden');
+        } else if (state === 'error') {
+            if (badge) {
+                badge.innerText = 'Status Cloud: Gagal (Cek Deploy Anyone)';
+                badge.className = 'bg-red-950/80 text-red-400 border border-red-700 text-[10px] font-bold px-2.5 py-0.5 rounded-full';
+            }
+            if (banner) banner.classList.remove('hidden');
+            if (bannerTitle && detailMsg) bannerTitle.innerText = detailMsg;
+        }
+    }
+
+    async function testCloudConnection() {
+        const urlInp = document.getElementById('profCloudUrl');
+        let scriptUrl = (urlInp && urlInp.value.trim()) ? urlInp.value.trim() : getCloudScriptUrl();
+        if (!scriptUrl) {
+            showToast('Masukkan URL Web App Google Apps Script terlebih dahulu.', 'warning');
+            return;
+        }
+        scriptUrl = setCloudScriptUrl(scriptUrl);
+        showToast('Menguji koneksi ke server Google Apps Script...', 'info');
+
+        try {
+            const sep = scriptUrl.includes('?') ? '&' : '?';
+            const res = await fetch(`${scriptUrl}${sep}ping=1&t=${Date.now()}`, {
+                method: 'GET',
+                redirect: 'follow'
+            });
+            const text = await res.text();
+            JSON.parse(text);
+            updateCloudStatusUI('ok');
+            showToast('Koneksi Cloud BERHASIL! Web App merespons JSON dengan normal.', 'success');
+        } catch (err) {
+            updateCloudStatusUI('error', `Gagal terhubung ke server Cloud. Pastikan Google Script sudah di-deploy sebagai Web App (Anyone). (${err.message || 'Failed to fetch'})`);
+            showToast('Tes koneksi gagal (Failed to fetch). Buka panduan & kode Code.gs untuk memperbaiki izin Anyone.', 'error');
+        }
+    }
+
     // === STATE UTAMA PORTAL ===
     let appData = [];
     try {
@@ -1857,7 +2155,12 @@
     let clientData = [];
     try {
         const parsedCli = JSON.parse(localStorage.getItem('clientData'));
-        if (Array.isArray(parsedCli)) clientData = parsedCli;
+        if (Array.isArray(parsedCli)) {
+            clientData = parsedCli.map(c => ({
+                ...c,
+                id: c && c.id !== undefined && c.id !== null ? String(c.id) : generateUniqueId()
+            }));
+        }
     } catch (e) {}
 
     function localDateStr(d) {
@@ -1879,12 +2182,12 @@
     let trainerChartInstance = null;
     let lastPastedHtmlMatrix = null;
 
-    // State Pagination & Seleksi Tabel Aktivitas
+    // State Pagination & Seleksi Tabel Aktivitas (menggunakan String ID)
     let recentPage = 1;
     let recentLimit = '25';
     let selectedActivityIds = new Set();
 
-    // State Pagination, Filter & Pipeline Database Client
+    // State Pagination, Filter & Pipeline Database Client (menggunakan String ID)
     let clientPage = 1;
     let clientLimit = '25';
     let selectedClientIds = new Set();
@@ -2258,8 +2561,10 @@
         const normalizedDate = normalizeEntryDateStr(raw.date || raw.Date || raw.tanggal || raw.Tanggal || '');
         if (!canonicalTrainer || !normalizedDate) return null;
 
+        const rawId = raw.id !== undefined && raw.id !== null && raw.id !== '' ? String(raw.id) : generateUniqueId();
+
         return {
-            id: raw.id || (Date.now() + Math.random()),
+            id: rawId,
             trainer: canonicalTrainer,
             date: normalizedDate,
             points: parseFloat(raw.points ?? raw.Points ?? raw.poin ?? raw.Poin ?? 0) || 0,
@@ -2285,7 +2590,7 @@
         appData.forEach(item => {
             const norm = normalizeActivityRecord(item);
             if (norm) {
-                if (norm.date !== item.date || norm.trainer !== item.trainer) changed = true;
+                if (norm.date !== item.date || norm.trainer !== item.trainer || String(norm.id) !== String(item.id)) changed = true;
                 normalizedList.push(norm);
             }
         });
@@ -2610,13 +2915,22 @@
 
     // --- KELOLA CLIENT MODAL & FORM ---
     function openEditClientModal(clientId) {
-        const client = clientData.find(c => c.id === clientId);
+        const client = clientData.find(c => String(c.id) === String(clientId));
         if (!client) return;
         refreshAllTrainerUI();
-        document.getElementById('editClientId').value = client.id;
+
+        const trainerSel = document.getElementById('editClientTrainer');
+        if (trainerSel && client.trainer && !trainerList.includes(client.trainer)) {
+            const opt = document.createElement('option');
+            opt.value = client.trainer;
+            opt.text = client.trainer;
+            trainerSel.appendChild(opt);
+        }
+
+        document.getElementById('editClientId').value = String(client.id);
         document.getElementById('editClientName').value = client.name || '';
         document.getElementById('editClientMemberId').value = client.memberId || '';
-        document.getElementById('editClientTrainer').value = client.trainer || '';
+        if (trainerSel) trainerSel.value = client.trainer || '';
         document.getElementById('editClientPaket').value = client.paket || '';
         document.getElementById('editClientStartDate').value = client.startDate || '';
         document.getElementById('editClientEndDate').value = client.endDate || '';
@@ -2634,7 +2948,7 @@
 
     function saveEditClient(e) {
         e.preventDefault();
-        const id = parseFloat(document.getElementById('editClientId').value);
+        const id = String(document.getElementById('editClientId').value);
         const name = document.getElementById('editClientName').value.trim();
         const memberId = document.getElementById('editClientMemberId').value.trim();
         const trainer = document.getElementById('editClientTrainer').value;
@@ -2647,7 +2961,7 @@
         const renewalStatus = document.getElementById('editClientRenewalStatus').value || 'belum_dihubungi';
         const isEarlyRenewal = document.getElementById('editClientEarlyRenewal').checked;
 
-        clientData = clientData.map(c => c.id === id ? {
+        clientData = clientData.map(c => String(c.id) === id ? {
             ...c,
             name,
             memberId,
@@ -2718,7 +3032,7 @@
         }
 
         const newEntry = {
-            id: Date.now() + Math.random(),
+            id: generateUniqueId(),
             trainer,
             date,
             points,
@@ -2772,18 +3086,19 @@
     }
 
     function toggleSingleActivitySelect(id, checked) {
-        if (checked) selectedActivityIds.add(id);
-        else selectedActivityIds.delete(id);
+        const sid = String(id);
+        if (checked) selectedActivityIds.add(sid);
+        else selectedActivityIds.delete(sid);
         updateSelectedActivityBulkBtn();
     }
 
     function toggleSelectAllActivity(masterCb) {
         const boxes = document.querySelectorAll('.activity-row-checkbox');
         boxes.forEach(cb => {
-            const id = parseFloat(cb.dataset.id);
+            const sid = String(cb.dataset.id);
             cb.checked = masterCb.checked;
-            if (masterCb.checked) selectedActivityIds.add(id);
-            else selectedActivityIds.delete(id);
+            if (masterCb.checked) selectedActivityIds.add(sid);
+            else selectedActivityIds.delete(sid);
         });
         updateSelectedActivityBulkBtn();
     }
@@ -2792,7 +3107,7 @@
         if (selectedActivityIds.size === 0) return;
         const ok = await showConfirmModal(`Hapus ${selectedActivityIds.size} data aktivitas terpilih secara permanen?`, 'Hapus Aktivitas Terpilih');
         if (!ok) return;
-        appData = appData.filter(item => !selectedActivityIds.has(item.id));
+        appData = appData.filter(item => !selectedActivityIds.has(String(item.id)));
         selectedActivityIds.clear();
         localStorage.setItem('trainerData', JSON.stringify(appData));
         updateSelectedActivityBulkBtn();
@@ -2803,10 +3118,11 @@
     }
 
     async function deleteSingleActivity(id) {
+        const sid = String(id);
         const ok = await showConfirmModal('Hapus catatan aktivitas ini?', 'Hapus Aktivitas');
         if (!ok) return;
-        appData = appData.filter(item => item.id !== id);
-        selectedActivityIds.delete(id);
+        appData = appData.filter(item => String(item.id) !== sid);
+        selectedActivityIds.delete(sid);
         localStorage.setItem('trainerData', JSON.stringify(appData));
         updateSelectedActivityBulkBtn();
         renderRecentTable();
@@ -2816,7 +3132,7 @@
     }
 
     function sendActivityRowWA(id) {
-        const entry = appData.find(d => d.id === id);
+        const entry = appData.find(d => String(d.id) === String(id));
         if (!entry) return;
         const waPhone = getFormattedTrainerWA(entry.trainer);
         const msg =
@@ -2838,7 +3154,7 @@
         const trainerF = document.getElementById('recentTrainerFilter')?.value || 'all';
 
         const filtered = [...appData]
-            .sort((a, b) => normalizeEntryDateStr(b.date).localeCompare(normalizeEntryDateStr(a.date)) || (b.id - a.id))
+            .sort((a, b) => normalizeEntryDateStr(b.date).localeCompare(normalizeEntryDateStr(a.date)) || String(b.id).localeCompare(String(a.id)))
             .filter(item => {
                 if (trainerF !== 'all' && !isSameTrainerName(item.trainer, trainerF)) return false;
                 if (searchQ) {
@@ -2888,12 +3204,15 @@
             const ra = parseInt(item.ra, 10) || 0;
             const maintOk = item.tasks && item.tasks.maint;
             const goOk = item.tasks && item.tasks.followupGO;
-            const isChecked = selectedActivityIds.has(item.id);
+            const sid = String(item.id);
+            const safeIdJs = escapeJsStr(sid);
+            const safeIdAttr = escapeHtmlAttr(sid);
+            const isChecked = selectedActivityIds.has(sid);
 
             return `
                 <tr class="hover:bg-gray-800/40 transition text-xs">
                     <td class="p-3 text-center">
-                        <input type="checkbox" data-id="${item.id}" ${isChecked ? 'checked' : ''} onchange="toggleSingleActivitySelect(${item.id}, this.checked)" class="activity-row-checkbox w-4 h-4 text-blue-600 bg-gray-900 border-gray-700 rounded focus:ring-blue-500 cursor-pointer">
+                        <input type="checkbox" data-id="${safeIdAttr}" ${isChecked ? 'checked' : ''} onchange="toggleSingleActivitySelect('${safeIdJs}', this.checked)" class="activity-row-checkbox w-4 h-4 text-blue-600 bg-gray-900 border-gray-700 rounded focus:ring-blue-500 cursor-pointer">
                     </td>
                     <td class="p-3 font-mono text-gray-300 whitespace-nowrap">${normalizeEntryDateStr(item.date)}</td>
                     <td class="p-3 font-bold text-white">${item.trainer}</td>
@@ -2909,10 +3228,10 @@
                     </td>
                     <td class="p-3 text-center whitespace-nowrap">
                         <div class="inline-flex items-center gap-1.5">
-                            <button type="button" onclick="sendActivityRowWA(${item.id})" title="Kirim Konfirmasi WA ke Trainer" class="bg-emerald-600/20 hover:bg-emerald-600 text-emerald-300 hover:text-white border border-emerald-700/60 px-2 py-1 rounded-lg text-[11px] font-bold transition">
+                            <button type="button" onclick="sendActivityRowWA('${safeIdJs}')" title="Kirim Konfirmasi WA ke Trainer" class="bg-emerald-600/20 hover:bg-emerald-600 text-emerald-300 hover:text-white border border-emerald-700/60 px-2 py-1 rounded-lg text-[11px] font-bold transition">
                                 <i class="fa-brands fa-whatsapp"></i>
                             </button>
-                            <button type="button" onclick="deleteSingleActivity(${item.id})" title="Hapus Data" class="bg-red-950/60 hover:bg-red-800 text-red-300 border border-red-800/60 px-2 py-1 rounded-lg text-[11px] font-bold transition">
+                            <button type="button" onclick="deleteSingleActivity('${safeIdJs}')" title="Hapus Data" class="bg-red-950/60 hover:bg-red-800 text-red-300 border border-red-800/60 px-2 py-1 rounded-lg text-[11px] font-bold transition">
                                 <i class="fa-solid fa-trash-can"></i>
                             </button>
                         </div>
@@ -2929,7 +3248,7 @@
         }
         const headers = ['ID', 'Tanggal', 'Trainer', 'Poin', 'Unit_Bundling', 'Conduct', 'RA', 'Maintenance', 'Followup_GO'];
         const rows = appData.map(d => [
-            d.id,
+            `"${String(d.id || '').replace(/"/g, '""')}"`,
             normalizeEntryDateStr(d.date),
             `"${String(d.trainer || '').replace(/"/g, '""')}"`,
             d.points || 0,
@@ -2939,68 +3258,123 @@
             d.tasks && d.tasks.maint ? 'Ya' : 'Tidak',
             d.tasks && d.tasks.followupGO ? 'Ya' : 'Tidak'
         ].join(','));
-        const csvContent = 'data:text/csv;charset=utf-8,' + [headers.join(','), ...rows].join('\n');
+        const csvString = '\uFEFF' + [headers.join(','), ...rows].join('\n');
+        const blob = new Blob([csvString], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
         const link = document.createElement('a');
-        link.setAttribute('href', encodeURI(csvContent));
-        link.setAttribute('download', `Aktivitas_Trainer_FTL_${localDateStr()}.csv`);
+        link.href = url;
+        link.download = `Aktivitas_Trainer_FTL_${localDateStr()}.csv`;
         document.body.appendChild(link);
         link.click();
         document.body.removeChild(link);
+        URL.revokeObjectURL(url);
         showToast('File CSV aktivitas berhasil diunduh!', 'success');
+    }
+
+    function splitCsvLineSafe(line) {
+        const result = [];
+        let current = '';
+        let inQuotes = false;
+        for (let i = 0; i < line.length; i++) {
+            const ch = line[i];
+            if (ch === '"') {
+                if (inQuotes && line[i + 1] === '"') {
+                    current += '"';
+                    i++;
+                } else {
+                    inQuotes = !inQuotes;
+                }
+            } else if (ch === ',' && !inQuotes) {
+                result.push(current.trim());
+                current = '';
+            } else {
+                current += ch;
+            }
+        }
+        result.push(current.trim());
+        return result;
     }
 
     function importActivityFile(event) {
         const file = event.target.files[0];
         if (!file) return;
 
+        const isExcel = /\.(xlsx|xls)$/i.test(file.name);
         const reader = new FileReader();
+
         reader.onload = function(e) {
-            const lines = String(e.target.result || '').split(/\r?\n/).filter(l => l.trim());
-            if (lines.length === 0) {
-                showToast('File CSV aktivitas kosong.', 'warning');
-                return;
-            }
-
-            let startIdx = 0;
-            if (/tanggal|date|trainer|poin/i.test(lines[0])) startIdx = 1;
-
-            let added = 0;
-            for (let i = startIdx; i < lines.length; i++) {
-                const cols = lines[i].split(',').map(c => c.replace(/^"|"$/g, '').trim());
-                if (cols.length < 3) continue;
-
-                const hasIdCol = /^\d{10,}$/.test(cols[0]);
-                const rawDateVal = hasIdCol ? cols[1] : cols[0];
-                const rawTrainer = hasIdCol ? cols[2] : cols[1];
-                const pointsVal = parseFloat(hasIdCol ? cols[3] : cols[2]) || 0;
-                const bundlingVal = parseInt(hasIdCol ? cols[4] : cols[3], 10) || 0;
-                const conductVal = parseInt(hasIdCol ? cols[5] : cols[4], 10) || 0;
-                const raVal = Math.min(parseInt(hasIdCol ? cols[6] : cols[5], 10) || 0, 20);
-
-                const dateVal = normalizeEntryDateStr(rawDateVal);
-                const trainerVal = normalizeTrainerNameForImport(rawTrainer);
-                if (dateVal && trainerVal) {
-                    appData.push({
-                        id: Date.now() + i,
-                        date: dateVal,
-                        trainer: trainerVal,
-                        points: pointsVal,
-                        bundling: bundlingVal,
-                        conduct: conductVal,
-                        ra: raVal,
-                        tasks: { maint: true, followupGO: true }
-                    });
-                    added++;
+            try {
+                let matrix = [];
+                if (isExcel && typeof XLSX !== 'undefined') {
+                    const data = new Uint8Array(e.target.result);
+                    const wb = XLSX.read(data, { type: 'array' });
+                    const firstSheet = wb.Sheets[wb.SheetNames[0]];
+                    matrix = XLSX.utils.sheet_to_json(firstSheet, { header: 1, defval: '' });
+                } else {
+                    const text = isExcel
+                        ? new TextDecoder().decode(e.target.result)
+                        : String(e.target.result || '');
+                    matrix = text.split(/\r?\n/).filter(l => l.trim()).map(splitCsvLineSafe);
                 }
-            }
 
-            localStorage.setItem('trainerData', JSON.stringify(appData));
-            renderRecentTable();
-            renderDashboard();
-            renderAnalytics();
-            showToast(added > 0 ? `Berhasil mengimpor ${added} catatan aktivitas!` : 'Tidak ada baris valid pada file CSV.', added > 0 ? 'success' : 'warning');
+                if (matrix.length === 0) {
+                    showToast('File aktivitas kosong.', 'warning');
+                    return;
+                }
+
+                let startIdx = 0;
+                const headerSample = (matrix[0] || []).join(' ').toLowerCase();
+                if (/tanggal|date|trainer|poin/.test(headerSample)) startIdx = 1;
+
+                let added = 0;
+                for (let i = startIdx; i < matrix.length; i++) {
+                    const cols = (matrix[i] || []).map(c => String(c ?? '').replace(/^"|"$/g, '').trim());
+                    if (cols.length < 3) continue;
+
+                    const firstColStr = String(cols[0] || '');
+                    const hasIdCol = /^\d{10,}/.test(firstColStr) || firstColStr.includes('_');
+                    const rawDateVal = hasIdCol ? cols[1] : cols[0];
+                    const rawTrainer = hasIdCol ? cols[2] : cols[1];
+                    const pointsVal = parseFloat(hasIdCol ? cols[3] : cols[2]) || 0;
+                    const bundlingVal = parseInt(hasIdCol ? cols[4] : cols[3], 10) || 0;
+                    const conductVal = parseInt(hasIdCol ? cols[5] : cols[4], 10) || 0;
+                    const raVal = Math.min(parseInt(hasIdCol ? cols[6] : cols[5], 10) || 0, 20);
+                    const maintRaw = String(hasIdCol ? (cols[7] || 'Ya') : (cols[6] || 'Ya')).toLowerCase();
+                    const goRaw = String(hasIdCol ? (cols[8] || 'Ya') : (cols[7] || 'Ya')).toLowerCase();
+
+                    const dateVal = normalizeEntryDateStr(rawDateVal);
+                    const trainerVal = normalizeTrainerNameForImport(rawTrainer);
+                    if (dateVal && trainerVal) {
+                        appData.push({
+                            id: generateUniqueId(),
+                            date: dateVal,
+                            trainer: trainerVal,
+                            points: pointsVal,
+                            bundling: bundlingVal,
+                            conduct: conductVal,
+                            ra: raVal,
+                            tasks: {
+                                maint: maintRaw !== 'tidak' && maintRaw !== 'false' && maintRaw !== '0',
+                                followupGO: goRaw !== 'tidak' && goRaw !== 'false' && goRaw !== '0'
+                            }
+                        });
+                        added++;
+                    }
+                }
+
+                localStorage.setItem('trainerData', JSON.stringify(appData));
+                renderRecentTable();
+                renderDashboard();
+                renderAnalytics();
+                showToast(added > 0 ? `Berhasil mengimpor ${added} catatan aktivitas!` : 'Tidak ada baris valid pada file tersebut.', added > 0 ? 'success' : 'warning');
+            } catch (err) {
+                console.error(err);
+                showToast('Gagal memproses file aktivitas. Pastikan format kolom benar.', 'error');
+            }
         };
-        reader.readAsText(file);
+
+        if (isExcel) reader.readAsArrayBuffer(file);
+        else reader.readAsText(file);
         event.target.value = '';
     }
 
@@ -3043,8 +3417,14 @@
             if (yr < 100) yr += 2000;
             if (monIdx !== undefined) return new Date(yr, monIdx, day);
         }
-        const iso = clean.match(/^(\d{4})-(\d{2})-(\d{2})/);
+        const iso = clean.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})/);
         if (iso) return new Date(parseInt(iso[1], 10), parseInt(iso[2], 10) - 1, parseInt(iso[3], 10));
+        const dmy = clean.match(/^(\d{1,2})[-/](\d{1,2})[-/](\d{2,4})$/);
+        if (dmy) {
+            let yr = parseInt(dmy[3], 10);
+            if (yr < 100) yr += 2000;
+            return new Date(yr, parseInt(dmy[2], 10) - 1, parseInt(dmy[1], 10));
+        }
         return null;
     }
 
@@ -3216,7 +3596,7 @@
                     updatedCount++;
                 } else {
                     const newRecord = {
-                        id: Date.now() + Math.random(),
+                        id: generateUniqueId(),
                         ...recordPayload
                     };
                     clientData.push(newRecord);
@@ -3324,7 +3704,7 @@
 
         if (!name || !trainer) return;
         clientData.push({
-            id: Date.now() + Math.random(),
+            id: generateUniqueId(),
             name,
             memberId,
             trainer,
@@ -3426,7 +3806,8 @@
     }
 
     function updateClientRenewalStatus(clientId, newStatus) {
-        clientData = clientData.map(c => c.id === clientId ? { ...c, renewalStatus: newStatus } : c);
+        const sid = String(clientId);
+        clientData = clientData.map(c => String(c.id) === sid ? { ...c, renewalStatus: newStatus } : c);
         localStorage.setItem('clientData', JSON.stringify(clientData));
         syncClientDataToCloud();
         renderClientTable();
@@ -3434,8 +3815,9 @@
     }
 
     function adjustClientSession(clientId, delta) {
+        const sid = String(clientId);
         clientData = clientData.map(c => {
-            if (c.id !== clientId) return c;
+            if (String(c.id) !== sid) return c;
             const curSisa = parseInt(c.sessions, 10) || 0;
             const nextSisa = Math.max(0, curSisa + delta);
             const total = parseInt(c.totalSessions, 10) || 0;
@@ -3448,7 +3830,7 @@
     }
 
     function sendClientRenewalWA(clientId) {
-        const c = clientData.find(item => item.id === clientId);
+        const c = clientData.find(item => String(item.id) === String(clientId));
         if (!c) return;
         const waPhone = getFormattedTrainerWA(c.trainer);
         const msg =
@@ -3527,17 +3909,18 @@
     }
 
     function toggleSingleClientSelect(id, checked) {
-        if (checked) selectedClientIds.add(id);
-        else selectedClientIds.delete(id);
+        const sid = String(id);
+        if (checked) selectedClientIds.add(sid);
+        else selectedClientIds.delete(sid);
         updateSelectedClientBulkBtn();
     }
 
     function toggleSelectAllClient(masterCb) {
         document.querySelectorAll('.client-row-checkbox').forEach(cb => {
-            const id = parseFloat(cb.dataset.id);
+            const sid = String(cb.dataset.id);
             cb.checked = masterCb.checked;
-            if (masterCb.checked) selectedClientIds.add(id);
-            else selectedClientIds.delete(id);
+            if (masterCb.checked) selectedClientIds.add(sid);
+            else selectedClientIds.delete(sid);
         });
         updateSelectedClientBulkBtn();
     }
@@ -3546,7 +3929,7 @@
         if (selectedClientIds.size === 0) return;
         const ok = await showConfirmModal(`Hapus ${selectedClientIds.size} data client terpilih dari database?`, 'Hapus Client Terpilih');
         if (!ok) return;
-        clientData = clientData.filter(c => !selectedClientIds.has(c.id));
+        clientData = clientData.filter(c => !selectedClientIds.has(String(c.id)));
         selectedClientIds.clear();
         localStorage.setItem('clientData', JSON.stringify(clientData));
         syncClientDataToCloud();
@@ -3556,10 +3939,11 @@
     }
 
     async function deleteSingleClient(id) {
+        const sid = String(id);
         const ok = await showConfirmModal('Hapus data client ini dari database?', 'Hapus Client');
         if (!ok) return;
-        clientData = clientData.filter(c => c.id !== id);
-        selectedClientIds.delete(id);
+        clientData = clientData.filter(c => String(c.id) !== sid);
+        selectedClientIds.delete(sid);
         localStorage.setItem('clientData', JSON.stringify(clientData));
         syncClientDataToCloud();
         updateSelectedClientBulkBtn();
@@ -3580,7 +3964,7 @@
         const scope = document.getElementById('pipelineScopeSelect')?.value || 'smart';
         const pipeMonth = document.getElementById('pipelineMonthSelect')?.value || currentMonthKey();
 
-        // 1. Hitung Pipeline Renewal Bulan Ini (mempertimbangkan filter trainer & early renewal)
+        // 1. Hitung Pipeline Renewal Bulan Ini
         const baseForPipeline = clientData.filter(c => {
             if (trainerFilter !== 'all' && !isSameTrainerName(c.trainer, trainerFilter)) return false;
             if (renewalEarlyFilter === 'exclude' && c.isEarlyRenewal) return false;
@@ -3747,13 +4131,16 @@
                 }
                 const chipsEl = document.getElementById('clientNotificationChips');
                 if (chipsEl) {
-                    chipsEl.innerHTML = expiringLe10.slice(0, 30).map(c => `
-                        <button type="button" onclick="openEditClientModal(${c.id})" class="bg-[#0b0f19] hover:bg-gray-800 border border-gray-700 rounded-lg px-2.5 py-1 text-[11px] text-gray-200 flex items-center gap-1.5 transition">
+                    chipsEl.innerHTML = expiringLe10.slice(0, 30).map(c => {
+                        const safeCid = escapeJsStr(String(c.id));
+                        return `
+                        <button type="button" onclick="openEditClientModal('${safeCid}')" class="bg-[#0b0f19] hover:bg-gray-800 border border-gray-700 rounded-lg px-2.5 py-1 text-[11px] text-gray-200 flex items-center gap-1.5 transition">
                             <span class="font-bold">${c.name}</span>
                             <span class="px-1.5 py-0.2 rounded text-[10px] font-black ${c.sessions <= 1 ? 'bg-red-950 text-red-400' : c.sessions <= 3 ? 'bg-orange-950 text-orange-400' : 'bg-amber-950 text-amber-300'}">${c.sessions} sesi</span>
                             <span class="text-gray-500">(${c.trainer.split(' ')[0]})</span>
                         </button>
-                    `).join('');
+                    `;
+                    }).join('');
                 }
             } else {
                 bannerEl.classList.add('hidden');
@@ -3761,7 +4148,7 @@
         }
 
         // 3. Filter Tabel Utama Client
-        const pipelinePoolIds = new Set(baseForPipeline.map(c => c.id));
+        const pipelinePoolIds = new Set(baseForPipeline.map(c => String(c.id)));
         const filteredClients = trainerScopedClients.filter(c => {
             const sisa = parseInt(c.sessions, 10) || 0;
             const st = c.renewalStatus || 'belum_dihubungi';
@@ -3770,7 +4157,7 @@
             if (renewalEarlyFilter === 'only' && !c.isEarlyRenewal) return false;
 
             if (pipelineStageFilter !== 'all') {
-                if (!pipelinePoolIds.has(c.id)) return false;
+                if (!pipelinePoolIds.has(String(c.id))) return false;
                 if (pipelineStageFilter === 'belum_perpanjang' && st === 'renewed') return false;
                 if (pipelineStageFilter !== 'pool' && pipelineStageFilter !== 'belum_perpanjang' && st !== pipelineStageFilter) return false;
             }
@@ -3835,7 +4222,10 @@
             const sisa = parseInt(c.sessions, 10) || 0;
             const used = total > 0 ? Math.max(total - sisa, 0) : (parseInt(c.usedSessions, 10) || 0);
             const expired = isClientEndDateExpired(c.endDate);
-            const isChecked = selectedClientIds.has(c.id);
+            const sid = String(c.id);
+            const safeIdJs = escapeJsStr(sid);
+            const safeIdAttr = escapeHtmlAttr(sid);
+            const isChecked = selectedClientIds.has(sid);
             const st = c.renewalStatus || 'belum_dihubungi';
 
             let sisaBadgeClass = 'bg-emerald-950/70 text-emerald-400 border-emerald-800';
@@ -3847,7 +4237,7 @@
             return `
                 <tr class="hover:bg-gray-800/40 transition text-xs">
                     <td class="p-3 text-center">
-                        <input type="checkbox" data-id="${c.id}" ${isChecked ? 'checked' : ''} onchange="toggleSingleClientSelect(${c.id}, this.checked)" class="client-row-checkbox w-4 h-4 text-blue-600 bg-gray-900 border-gray-700 rounded focus:ring-blue-500 cursor-pointer">
+                        <input type="checkbox" data-id="${safeIdAttr}" ${isChecked ? 'checked' : ''} onchange="toggleSingleClientSelect('${safeIdJs}', this.checked)" class="client-row-checkbox w-4 h-4 text-blue-600 bg-gray-900 border-gray-700 rounded focus:ring-blue-500 cursor-pointer">
                     </td>
                     <td class="p-3">
                         <div class="font-bold text-white">${c.name}</div>
@@ -3869,7 +4259,7 @@
                         <span class="px-2 py-0.5 rounded-full text-[11px] font-black border ${sisaBadgeClass}">${sisa} Sesi</span>
                     </td>
                     <td class="p-3">
-                        <select onchange="updateClientRenewalStatus(${c.id}, this.value)" class="bg-[#0b0f19] border border-gray-700 rounded-lg px-2 py-1 text-[11px] font-bold text-gray-200 focus:border-blue-500 focus:outline-none">
+                        <select onchange="updateClientRenewalStatus('${safeIdJs}', this.value)" class="bg-[#0b0f19] border border-gray-700 rounded-lg px-2 py-1 text-[11px] font-bold text-gray-200 focus:border-blue-500 focus:outline-none">
                             <option value="belum_dihubungi" ${st === 'belum_dihubungi' ? 'selected' : ''}>Belum Dihubungi</option>
                             <option value="butuh_fu1" ${st === 'butuh_fu1' ? 'selected' : ''}>Butuh FU 1</option>
                             <option value="butuh_fu2" ${st === 'butuh_fu2' ? 'selected' : ''}>Butuh FU 2</option>
@@ -3881,19 +4271,19 @@
                     </td>
                     <td class="p-3 text-center whitespace-nowrap">
                         <div class="inline-flex items-center gap-1">
-                            <button type="button" onclick="adjustClientSession(${c.id}, -1)" title="Kurangi 1 Sesi" class="w-6 h-6 rounded bg-red-950/70 hover:bg-red-800 text-red-300 border border-red-800/70 font-black transition">-1</button>
-                            <button type="button" onclick="adjustClientSession(${c.id}, 1)" title="Tambah 1 Sesi" class="w-6 h-6 rounded bg-emerald-950/70 hover:bg-emerald-800 text-emerald-300 border border-emerald-800/70 font-black transition">+1</button>
+                            <button type="button" onclick="adjustClientSession('${safeIdJs}', -1)" title="Kurangi 1 Sesi" class="w-6 h-6 rounded bg-red-950/70 hover:bg-red-800 text-red-300 border border-red-800/70 font-black transition">-1</button>
+                            <button type="button" onclick="adjustClientSession('${safeIdJs}', 1)" title="Tambah 1 Sesi" class="w-6 h-6 rounded bg-emerald-950/70 hover:bg-emerald-800 text-emerald-300 border border-emerald-800/70 font-black transition">+1</button>
                         </div>
                     </td>
                     <td class="p-3 text-center whitespace-nowrap">
                         <div class="inline-flex items-center gap-1.5">
-                            <button type="button" onclick="openEditClientModal(${c.id})" title="Edit Data Member" class="bg-blue-600/20 hover:bg-blue-600 text-blue-300 hover:text-white border border-blue-700/60 px-2 py-1 rounded-lg text-[11px] font-bold transition">
+                            <button type="button" onclick="openEditClientModal('${safeIdJs}')" title="Edit Data Member" class="bg-blue-600/20 hover:bg-blue-600 text-blue-300 hover:text-white border border-blue-700/60 px-2 py-1 rounded-lg text-[11px] font-bold transition">
                                 <i class="fa-solid fa-pen"></i>
                             </button>
-                            <button type="button" onclick="sendClientRenewalWA(${c.id})" title="Kirim Pengingat Renewal ke PT via WA" class="bg-emerald-600/20 hover:bg-emerald-600 text-emerald-300 hover:text-white border border-emerald-700/60 px-2 py-1 rounded-lg text-[11px] font-bold transition">
+                            <button type="button" onclick="sendClientRenewalWA('${safeIdJs}')" title="Kirim Pengingat Renewal ke PT via WA" class="bg-emerald-600/20 hover:bg-emerald-600 text-emerald-300 hover:text-white border border-emerald-700/60 px-2 py-1 rounded-lg text-[11px] font-bold transition">
                                 <i class="fa-brands fa-whatsapp"></i>
                             </button>
-                            <button type="button" onclick="deleteSingleClient(${c.id})" title="Hapus Member" class="bg-red-950/60 hover:bg-red-800 text-red-300 border border-red-800/60 px-2 py-1 rounded-lg text-[11px] font-bold transition">
+                            <button type="button" onclick="deleteSingleClient('${safeIdJs}')" title="Hapus Member" class="bg-red-950/60 hover:bg-red-800 text-red-300 border border-red-800/60 px-2 py-1 rounded-lg text-[11px] font-bold transition">
                                 <i class="fa-solid fa-trash-can"></i>
                             </button>
                         </div>
@@ -4114,13 +4504,13 @@
     function refreshAllTrainerUI() {
         document.querySelectorAll('.trainer-dropdown').forEach(sel => {
             const prev = sel.value;
-            sel.innerHTML = trainerList.map(t => `<option value="${t}">${t}</option>`).join('');
+            sel.innerHTML = trainerList.map(t => `<option value="${escapeHtmlAttr(t)}">${t}</option>`).join('');
             if (prev && trainerList.includes(prev)) sel.value = prev;
         });
 
         document.querySelectorAll('.trainer-filter-dropdown').forEach(sel => {
             const prev = sel.value || 'all';
-            sel.innerHTML = `<option value="all">Semua Trainer</option>` + trainerList.map(t => `<option value="${t}">${t}</option>`).join('');
+            sel.innerHTML = `<option value="all">Semua Trainer</option>` + trainerList.map(t => `<option value="${escapeHtmlAttr(t)}">${t}</option>`).join('');
             if (prev === 'all' || trainerList.includes(prev)) sel.value = prev;
         });
 
@@ -4138,7 +4528,7 @@
                     <div class="flex items-center gap-1.5">
                         <div class="relative flex items-center">
                             <i class="fa-brands fa-whatsapp text-emerald-400 text-[11px] absolute left-2 pointer-events-none"></i>
-                            <input type="text" value="${savedWa}" onchange="updateTrainerPhoneNumber(${idx}, this.value)" placeholder="No. WA (628...)" title="Opsional: isi nomor WA agar tombol WA langsung membuka chat trainer ini" class="w-32 bg-[#111827] border border-gray-800 focus:border-emerald-500 rounded-lg pl-6 pr-2 py-1 text-[11px] text-gray-200 placeholder-gray-600 focus:outline-none">
+                            <input type="text" value="${escapeHtmlAttr(savedWa)}" onchange="updateTrainerPhoneNumber(${idx}, this.value)" placeholder="No. WA (628...)" title="Opsional: isi nomor WA agar tombol WA langsung membuka chat trainer ini" class="w-32 bg-[#111827] border border-gray-800 focus:border-emerald-500 rounded-lg pl-6 pr-2 py-1 text-[11px] text-gray-200 placeholder-gray-600 focus:outline-none">
                         </div>
                         ${t !== 'Manager' ? `
                             <button type="button" onclick="removeTrainerFromSettings(${idx})" class="text-gray-500 hover:text-red-400 p-1 transition" title="Hapus dari daftar">
@@ -4225,7 +4615,10 @@
                     localStorage.setItem('trainerData', JSON.stringify(appData));
                 }
                 if (Array.isArray(parsed.clientData)) {
-                    clientData = parsed.clientData;
+                    clientData = parsed.clientData.map(c => ({
+                        ...c,
+                        id: c && c.id !== undefined && c.id !== null ? String(c.id) : generateUniqueId()
+                    }));
                     localStorage.setItem('clientData', JSON.stringify(clientData));
                 }
                 if (Array.isArray(parsed.trainerList) && parsed.trainerList.length > 0) {
@@ -4532,7 +4925,7 @@
         if (!tbody) return;
 
         tbody.innerHTML = filteredRows.map(r => {
-            const safeTrainer = r.trainer.replace(/'/g, "\\'");
+            const safeTrainer = escapeJsStr(r.trainer);
             if (r.isReported) {
                 const isNonCompliantRA = r.cnd < 5 && r.ra < 1;
                 const needsOptimization = isNonCompliantRA || r.pts <= 0 || r.bdl <= 0 || r.cnd < 5 || r.ra < 10;
@@ -4974,7 +5367,7 @@
         const rangeCount = rangeEl ? parseInt(rangeEl.value, 10) || 6 : 6;
         const monthKeys = getRecentMonthKeys(rangeCount);
 
-        let csv = "data:text/csv;charset=utf-8,Trainer," + monthKeys.map(k => formatMonthLabel(k)).join(",") + ",Perubahan_MoM,Perubahan_MoM_Pct,Total,Rata_Rata\n";
+        let csvLines = ["Trainer," + monthKeys.map(k => `"${formatMonthLabel(k)}"`).join(",") + ",Perubahan_MoM,Perubahan_MoM_Pct,Total,Rata_Rata"];
         trainerList.filter(t => t !== 'Manager').forEach(t => {
             let sum = 0;
             const vals = monthKeys.map(k => {
@@ -4991,15 +5384,19 @@
                 ? (prevVal > 0 ? ((momDelta / prevVal) * 100).toFixed(1) + "%" : (latestVal > 0 ? "100.0%" : "0.0%"))
                 : "0.0%";
             const avg = Math.round(sum / monthKeys.length);
-            csv += `"${t}",${vals.join(",")},${momDelta},"${momPct}",${sum},${avg}\n`;
+            csvLines.push(`"${t.replace(/"/g, '""')}",${vals.join(",")},${momDelta},"${momPct}",${sum},${avg}`);
         });
 
+        const blob = new Blob(['\uFEFF' + csvLines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
         const link = document.createElement("a");
-        link.setAttribute("href", encodeURI(csv));
-        link.setAttribute("download", `Evaluasi_Bulanan_Trainer_${selectedMonth}.csv`);
+        link.href = url;
+        link.download = `Evaluasi_Bulanan_Trainer_${selectedMonth}.csv`;
         document.body.appendChild(link);
         link.click();
         document.body.removeChild(link);
+        URL.revokeObjectURL(url);
+        showToast('CSV Evaluasi Bulanan berhasil diunduh!', 'success');
     }
 
     function updateCharts(filteredData, trainerScores) {
@@ -5193,8 +5590,8 @@
                     messages: Array.isArray(savedEntry.messages) ? savedEntry.messages : []
                 };
 
-                const safeTrainerJs = u.name.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
-                const safeSavedKeyJs = savedKey.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+                const safeTrainerJs = escapeJsStr(u.name);
+                const safeSavedKeyJs = escapeJsStr(savedKey);
                 const domId = `coach-card-${idx}`;
 
                 const chatHtml = swotData.messages.length > 0
@@ -5219,7 +5616,7 @@
 
                         <div class="flex flex-wrap items-center gap-1.5 pt-1">
                             <button type="button" onclick="toggleCoachingPanel('${domId}', 'swot')" class="bg-[#0b0f19] hover:bg-gray-800 text-amber-300 border border-amber-800/60 px-2.5 py-1 rounded-lg text-[10px] font-extrabold transition flex items-center gap-1">
-                                <i class="fa-solid fa-grid-2"></i> Analisa SWOT
+                                <i class="fa-solid fa-table-cells-large"></i> Analisa SWOT
                             </button>
                             <button type="button" onclick="toggleCoachingPanel('${domId}', 'chat')" class="bg-[#0b0f19] hover:bg-gray-800 text-sky-300 border border-sky-800/60 px-2.5 py-1 rounded-lg text-[10px] font-extrabold transition flex items-center gap-1">
                                 <i class="fa-solid fa-comments"></i> Chat Coaching (<span id="chat-count-${idx}">${swotData.messages.length}</span>)
@@ -5351,15 +5748,39 @@
             margin: 0.4,
             filename: `Laporan_Eksekutif_FTL_DepokLama_${localDateStr()}.pdf`,
             image: { type: 'jpeg', quality: 0.98 },
-            html2canvas: { scale: 2, useCORS: true, backgroundColor: '#111827' },
+            html2canvas: { scale: 2, useCORS: true, backgroundColor: '#111827', windowWidth: 1280 },
             jsPDF: { unit: 'in', format: 'a4', orientation: 'landscape' }
         };
         html2pdf().set(opt).from(element).save();
+        showToast('Membuat laporan PDF eksekutif...', 'info');
     }
 
     // =========================================================================
     // TAB 4: AI TEAM & COMMAND CENTER (DENGAN KATA SANDI & KEAMANAN AKSES)
     // =========================================================================
+    const AI_COLOR_CLASSES = {
+        blue: {
+            iconWrap: 'bg-blue-950 border-blue-700/60 text-blue-400',
+            roleText: 'text-blue-400'
+        },
+        emerald: {
+            iconWrap: 'bg-emerald-950 border-emerald-700/60 text-emerald-400',
+            roleText: 'text-emerald-400'
+        },
+        amber: {
+            iconWrap: 'bg-amber-950 border-amber-700/60 text-amber-400',
+            roleText: 'text-amber-400'
+        },
+        purple: {
+            iconWrap: 'bg-purple-950 border-purple-700/60 text-purple-400',
+            roleText: 'text-purple-400'
+        },
+        sky: {
+            iconWrap: 'bg-sky-950 border-sky-700/60 text-sky-400',
+            roleText: 'text-sky-400'
+        }
+    };
+
     const DEFAULT_AI_AGENTS = [
         {
             id: 'agent-sales',
@@ -5890,7 +6311,7 @@
                             <tbody class="bg-[#111827]">${rows}</tbody>
                         </table>
                     </div>
-                ` : `<p class="text-xs text-gray-400 mt-2">Belum ada data client yang diinput pada tab Kelola Client.</p>`
+                ` : `<p class="text-xs text-gray-400 mt-2">Belum ada data client yang diinput pada tab Sesi Client.</p>`
             };
         }
 
@@ -5990,7 +6411,7 @@
         const items = [];
         if (snap.notReportedToday.length > 0) {
             items.push({
-                id: 'act-' + Date.now() + '-1',
+                id: 'act-' + generateUniqueId(),
                 title: `Follow-Up Input Laporan Harian (${snap.notReportedToday.length} Trainer Belum Lapor)`,
                 pic: snap.notReportedToday.slice(0, 3).join(', ') + (snap.notReportedToday.length > 3 ? ' & Tim' : ''),
                 kpi: `100% laporan harian (${snap.todayStr}) masuk sebelum 18:00 WIB`,
@@ -6002,7 +6423,7 @@
         if (snap.underPaceTrainers.length > 0) {
             const targetTrainer = snap.underPaceTrainers[0];
             items.push({
-                id: 'act-' + Date.now() + '-2',
+                id: 'act-' + generateUniqueId(),
                 title: `Coaching 1-on-1 & Roleplay Bundling: ${targetTrainer.name}`,
                 pic: `${managerProfile.alias || 'Manager'} & ${targetTrainer.name}`,
                 kpi: `Kejar defisit -${targetTrainer.runRateGap.toLocaleString('id-ID')} poin (Target W${snap.currentWeek}: ${snap.runRateTarget.toLocaleString('id-ID')} pts)`,
@@ -6014,7 +6435,7 @@
         if (snap.lowSessionClients.length > 0) {
             const topClient = snap.lowSessionClients[0];
             items.push({
-                id: 'act-' + Date.now() + '-3',
+                id: 'act-' + generateUniqueId(),
                 title: `Closing Renewal Paket PT Client Kritis (${snap.lowSessionClients.length} Client <= 3 Sesi)`,
                 pic: topClient.trainer,
                 kpi: `Amankan renewal ${topClient.name} (sisa ${topClient.sessions} sesi) & client kritis lainnya`,
@@ -6024,7 +6445,7 @@
             });
         }
         items.push({
-            id: 'act-' + Date.now() + '-4',
+            id: 'act-' + generateUniqueId(),
             title: `Sprint Penjualan Harian Divisi (${managerProfile.branch})`,
             pic: 'Seluruh Tim Personal Trainer',
             kpi: `Minimal ${snap.dailyTargetNeeded.toLocaleString('id-ID')} poin/hari & +1 unit bundling/trainer`,
@@ -6092,7 +6513,7 @@
         const extractedActions = extractActionItemsFromSnapshot(snap, promptText);
 
         const reportObj = {
-            id: 'rep-' + Date.now(),
+            id: 'rep-' + generateUniqueId(),
             timestamp: new Date().toLocaleString('id-ID'),
             periodLabel: snap.periodLabel,
             prompt: promptText,
@@ -6139,11 +6560,12 @@
         const breakdownEl = document.getElementById('aiAgentBreakdownList');
         breakdownEl.innerHTML = report.agentResults.map(res => {
             const ag = res.agent;
+            const cStyle = AI_COLOR_CLASSES[ag.color] || AI_COLOR_CLASSES.blue;
             return `
                 <div class="bg-[#0b0f19] p-4 rounded-xl border border-gray-800 space-y-2">
                     <div class="flex items-center justify-between">
                         <div class="flex items-center space-x-2">
-                            <span class="w-7 h-7 rounded-lg bg-${ag.color}-950 border border-${ag.color}-700/60 flex items-center justify-center text-${ag.color}-400 text-xs">
+                            <span class="w-7 h-7 rounded-lg border flex items-center justify-center text-xs ${cStyle.iconWrap}">
                                 <i class="fa-solid ${ag.icon}"></i>
                             </span>
                             <div>
@@ -6192,7 +6614,7 @@
         if (!lastAIReportObj || !lastAIReportObj.extractedActions[actionIdx]) return;
         const act = lastAIReportObj.extractedActions[actionIdx];
         aiKanbanTasks.unshift({
-            id: 'kb-' + Date.now() + '-' + Math.floor(Math.random() * 1000),
+            id: 'kb-' + generateUniqueId(),
             title: act.title,
             pic: act.pic,
             kpi: act.kpi,
@@ -6208,9 +6630,9 @@
 
     function sendAllExtractedToKanban() {
         if (!lastAIReportObj || !lastAIReportObj.extractedActions.length) return;
-        lastAIReportObj.extractedActions.forEach((act, idx) => {
+        lastAIReportObj.extractedActions.forEach((act) => {
             aiKanbanTasks.unshift({
-                id: 'kb-' + Date.now() + '-' + idx + '-' + Math.floor(Math.random() * 1000),
+                id: 'kb-' + generateUniqueId(),
                 title: act.title,
                 pic: act.pic,
                 kpi: act.kpi,
@@ -6254,13 +6676,27 @@
     function copyLastAIReport() {
         if (!lastAIReportObj) return;
         const text = formatAIReportPlainText(lastAIReportObj);
-        const ta = document.createElement('textarea');
-        ta.value = text;
-        document.body.appendChild(ta);
-        ta.select();
-        document.execCommand('copy');
-        document.body.removeChild(ta);
-        showToast('Hasil analisis AI Team berhasil disalin ke clipboard!', 'success');
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(() => {
+                showToast('Hasil analisis AI Team berhasil disalin ke clipboard!', 'success');
+            }).catch(() => {
+                const ta = document.createElement('textarea');
+                ta.value = text;
+                document.body.appendChild(ta);
+                ta.select();
+                document.execCommand('copy');
+                document.body.removeChild(ta);
+                showToast('Hasil analisis AI Team berhasil disalin ke clipboard!', 'success');
+            });
+        } else {
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            document.body.removeChild(ta);
+            showToast('Hasil analisis AI Team berhasil disalin ke clipboard!', 'success');
+        }
     }
 
     function shareLastAIReportWA() {
@@ -6284,17 +6720,19 @@
         }
 
         if (!grid) return;
-        grid.innerHTML = aiAgents.map((ag, idx) => `
+        grid.innerHTML = aiAgents.map((ag, idx) => {
+            const cStyle = AI_COLOR_CLASSES[ag.color] || AI_COLOR_CLASSES.blue;
+            return `
             <div class="bg-[#0b0f19] p-4 rounded-2xl border ${ag.active ? 'border-blue-800/60' : 'border-gray-800 opacity-65'} flex flex-col justify-between space-y-3 transition">
                 <div class="space-y-2">
                     <div class="flex items-start justify-between">
                         <div class="flex items-center space-x-3">
-                            <div class="w-10 h-10 rounded-xl bg-${ag.color}-950 border border-${ag.color}-700/60 flex items-center justify-center text-${ag.color}-400 text-base">
+                            <div class="w-10 h-10 rounded-xl border flex items-center justify-center text-base ${cStyle.iconWrap}">
                                 <i class="fa-solid ${ag.icon}"></i>
                             </div>
                             <div>
                                 <h4 class="text-sm font-extrabold text-white">${ag.name}</h4>
-                                <p class="text-[11px] font-bold text-${ag.color}-400">${ag.role}</p>
+                                <p class="text-[11px] font-bold ${cStyle.roleText}">${ag.role}</p>
                             </div>
                         </div>
                         <label class="inline-flex items-center cursor-pointer">
@@ -6307,12 +6745,13 @@
                     <span class="${ag.active ? 'text-emerald-400 font-bold' : 'text-gray-500'}">
                         <i class="fa-solid fa-circle text-[8px] mr-1"></i> ${ag.active ? 'Aktif dalam Kolaborasi' : 'Nonaktif'}
                     </span>
-                    <button type="button" onclick="selectSingleAgentAndRun('${ag.id}')" class="text-blue-400 hover:text-blue-300 font-bold">
+                    <button type="button" onclick="selectSingleAgentAndRun('${escapeJsStr(ag.id)}')" class="text-blue-400 hover:text-blue-300 font-bold">
                         Tugaskan &rarr;
                     </button>
                 </div>
             </div>
-        `).join('');
+        `;
+        }).join('');
     }
 
     function toggleAIAgentActive(idx) {
@@ -6362,7 +6801,7 @@
         if (!title || !pic || !kpi) return;
 
         aiKanbanTasks.unshift({
-            id: 'kb-' + Date.now(),
+            id: 'kb-' + generateUniqueId(),
             title,
             pic,
             kpi,
@@ -6379,7 +6818,7 @@
     }
 
     function moveKanbanTask(taskId, newStatus) {
-        aiKanbanTasks = aiKanbanTasks.map(t => t.id === taskId ? { ...t, status: newStatus } : t);
+        aiKanbanTasks = aiKanbanTasks.map(t => String(t.id) === String(taskId) ? { ...t, status: newStatus } : t);
         localStorage.setItem('FTL_AI_KANBAN', JSON.stringify(aiKanbanTasks));
         renderAIKanban();
     }
@@ -6387,7 +6826,7 @@
     async function deleteKanbanTask(taskId) {
         const ok = await showConfirmModal('Hapus tugas ini dari papan Kanban?', 'Hapus Tugas Kanban');
         if (!ok) return;
-        aiKanbanTasks = aiKanbanTasks.filter(t => t.id !== taskId);
+        aiKanbanTasks = aiKanbanTasks.filter(t => String(t.id) !== String(taskId));
         localStorage.setItem('FTL_AI_KANBAN', JSON.stringify(aiKanbanTasks));
         renderAIKanban();
         showToast('Tugas Kanban dihapus.', 'info');
@@ -6415,17 +6854,18 @@
                 if (t.priority === 'HIGH') prioClass = 'bg-red-950 text-red-400 border-red-800';
                 if (t.priority === 'MEDIUM') prioClass = 'bg-amber-950 text-amber-400 border-amber-800';
 
+                const safeTid = escapeJsStr(String(t.id));
                 const nextBtns = [];
-                if (status !== 'backlog') nextBtns.push(`<button type="button" onclick="moveKanbanTask('${t.id}', 'backlog')" class="text-[10px] bg-gray-800 hover:bg-gray-700 text-gray-300 px-2 py-0.5 rounded">Backlog</button>`);
-                if (status !== 'progress') nextBtns.push(`<button type="button" onclick="moveKanbanTask('${t.id}', 'progress')" class="text-[10px] bg-blue-950 hover:bg-blue-900 text-blue-300 px-2 py-0.5 rounded">Progress</button>`);
-                if (status !== 'review') nextBtns.push(`<button type="button" onclick="moveKanbanTask('${t.id}', 'review')" class="text-[10px] bg-amber-950 hover:bg-amber-900 text-amber-300 px-2 py-0.5 rounded">Review</button>`);
-                if (status !== 'done') nextBtns.push(`<button type="button" onclick="moveKanbanTask('${t.id}', 'done')" class="text-[10px] bg-emerald-950 hover:bg-emerald-900 text-emerald-300 px-2 py-0.5 rounded">Done</button>`);
+                if (status !== 'backlog') nextBtns.push(`<button type="button" onclick="moveKanbanTask('${safeTid}', 'backlog')" class="text-[10px] bg-gray-800 hover:bg-gray-700 text-gray-300 px-2 py-0.5 rounded">Backlog</button>`);
+                if (status !== 'progress') nextBtns.push(`<button type="button" onclick="moveKanbanTask('${safeTid}', 'progress')" class="text-[10px] bg-blue-950 hover:bg-blue-900 text-blue-300 px-2 py-0.5 rounded">Progress</button>`);
+                if (status !== 'review') nextBtns.push(`<button type="button" onclick="moveKanbanTask('${safeTid}', 'review')" class="text-[10px] bg-amber-950 hover:bg-amber-900 text-amber-300 px-2 py-0.5 rounded">Review</button>`);
+                if (status !== 'done') nextBtns.push(`<button type="button" onclick="moveKanbanTask('${safeTid}', 'done')" class="text-[10px] bg-emerald-950 hover:bg-emerald-900 text-emerald-300 px-2 py-0.5 rounded">Done</button>`);
 
                 return `
                     <div class="bg-[#111827] p-3 rounded-xl border border-gray-800 space-y-2 shadow">
                         <div class="flex items-center justify-between">
                             <span class="text-[9px] font-extrabold px-1.5 py-0.5 rounded border ${prioClass}">${t.priority}</span>
-                            <button type="button" onclick="deleteKanbanTask('${t.id}')" class="text-gray-600 hover:text-red-400 text-xs" title="Hapus"><i class="fa-solid fa-xmark"></i></button>
+                            <button type="button" onclick="deleteKanbanTask('${safeTid}')" class="text-gray-600 hover:text-red-400 text-xs" title="Hapus"><i class="fa-solid fa-xmark"></i></button>
                         </div>
                         <p class="text-xs font-bold text-white leading-snug">${t.title}</p>
                         <div class="text-[10px] text-gray-400 space-y-0.5">
@@ -6553,7 +6993,7 @@
                 document.getElementById('authModalOverlay').classList.add('hidden');
                 btn.innerHTML = `<span>Masuk Dashboard</span> <i class="fa-solid fa-arrow-right text-xs"></i>`;
                 if (managerProfile.autoSync !== false) {
-                    syncCloudToManager();
+                    syncCloudToManager(true);
                 }
             }, 400);
         } else {
@@ -6584,14 +7024,14 @@
         }
     }
 
-    // --- CLOUD SYNC LOGIC (GOOGLE APPS SCRIPT LINTAS LAPTOP & HP) ---
+    // --- CLOUD SYNC LOGIC (CORS-SAFE GOOGLE APPS SCRIPT LINTAS LAPTOP & HP) ---
     function syncSingleEntryToCloud(entry) {
         const scriptUrl = getCloudScriptUrl();
         if (!scriptUrl) return;
         fetch(scriptUrl, {
             method: 'POST',
             mode: 'no-cors',
-            headers: { 'Content-Type': 'application/json' },
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
             body: JSON.stringify({ action: 'add_activity', ...entry })
         }).catch(err => console.warn("Sync error:", err));
     }
@@ -6602,7 +7042,7 @@
         fetch(scriptUrl, {
             method: 'POST',
             mode: 'no-cors',
-            headers: { 'Content-Type': 'application/json' },
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
             body: JSON.stringify({
                 action: 'sync_clients',
                 clients: clientData
@@ -6624,7 +7064,7 @@
             await fetch(scriptUrl, {
                 method: 'POST',
                 mode: 'no-cors',
-                headers: { 'Content-Type': 'application/json' },
+                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
                 body: JSON.stringify({
                     action: 'bulk_sync',
                     activities: appData,
@@ -6639,143 +7079,102 @@
     }
 
     async function syncCloudToManager(isSilent = false) {
-  const urlInp = document.getElementById('profCloudUrl');
-  let scriptUrl = (urlInp && urlInp.value.trim()) ? urlInp.value.trim() : getCloudScriptUrl();
-  if (!scriptUrl) {
-    if (!isSilent && typeof showToast === 'function') {
-      showToast("URL Google Apps Script belum diisi.", "warning");
-      if (typeof switchTab === 'function') switchTab('settings');
-    }
-    return;
-  }
-  if (typeof setCloudScriptUrl === 'function') {
-    scriptUrl = setCloudScriptUrl(scriptUrl);
-  }
-
-  const syncText = document.getElementById('syncBtnText');
-  const prevBtnText = syncText ? syncText.innerText : "Sync Cloud";
-  if (syncText) syncText.innerText = "Syncing...";
-
-  try {
-    const sep = scriptUrl.includes('?') ? '&' : '?';
-
-    // Tarik Laporan Harian (utama) & Sesi Client (?type=clients) secara bersamaan
-    const [dailyRes, clientRes] = await Promise.all([
-      fetch(scriptUrl, { cache: 'no-store' }),
-      fetch(scriptUrl + sep + 'type=clients', { cache: 'no-store' })
-    ]);
-
-    const rawCloud = await dailyRes.json();
-    const rawClients = await clientRes.json();
-
-    let incomingActivities = [];
-    let incomingClients = [];
-
-    if (Array.isArray(rawCloud)) {
-      incomingActivities = rawCloud;
-    } else if (rawCloud && typeof rawCloud === 'object') {
-      if (Array.isArray(rawCloud.activities)) incomingActivities = rawCloud.activities;
-      else if (Array.isArray(rawCloud.trainerData)) incomingActivities = rawCloud.trainerData;
-      else if (Array.isArray(rawCloud.data)) incomingActivities = rawCloud.data;
-      if (Array.isArray(rawCloud.clients)) incomingClients = rawCloud.clients;
-      else if (Array.isArray(rawCloud.clientData)) incomingClients = rawCloud.clientData;
-    }
-
-    if (Array.isArray(rawClients) && rawClients.length > 0) {
-      incomingClients = rawClients;
-    } else if (rawClients && typeof rawClients === 'object') {
-      if (Array.isArray(rawClients.clientData)) incomingClients = rawClients.clientData;
-      else if (Array.isArray(rawClients.clients)) incomingClients = rawClients.clients;
-    }
-
-    // 1. Gabungkan & perbarui data Laporan Harian
-    let addedAct = 0;
-    if (incomingActivities.length > 0 && Array.isArray(appData)) {
-      const existingIds = new Set(appData.map(x => String(x.id)));
-      incomingActivities.forEach(item => {
-        if (!existingIds.has(String(item.id))) {
-          appData.push(item);
-          addedAct++;
+        const urlInp = document.getElementById('profCloudUrl');
+        let scriptUrl = (urlInp && urlInp.value.trim()) ? urlInp.value.trim() : getCloudScriptUrl();
+        if (!scriptUrl) {
+            if (!isSilent) {
+                showToast("URL Google Apps Script belum diisi.", "warning");
+                switchTab('settings');
+            }
+            return;
         }
-      });
-      if (typeof saveData === 'function') saveData();
-      else localStorage.setItem('ftl_manager_data', JSON.stringify(appData));
+        scriptUrl = setCloudScriptUrl(scriptUrl);
+
+        const syncText = document.getElementById('syncBtnText');
+        if (syncText) syncText.innerText = "Syncing...";
+
+        try {
+            const sep = scriptUrl.includes('?') ? '&' : '?';
+            const res = await fetch(`${scriptUrl}${sep}t=${Date.now()}`, {
+                method: 'GET',
+                redirect: 'follow'
+            });
+            const rawText = await res.text();
+            const rawCloud = JSON.parse(rawText);
+
+            let incomingActivities = [];
+            let incomingClients = [];
+
+            if (Array.isArray(rawCloud)) {
+                incomingActivities = rawCloud;
+            } else if (rawCloud && typeof rawCloud === 'object') {
+                if (Array.isArray(rawCloud.activities)) incomingActivities = rawCloud.activities;
+                else if (Array.isArray(rawCloud.data)) incomingActivities = rawCloud.data;
+                if (Array.isArray(rawCloud.clients)) incomingClients = rawCloud.clients;
+            }
+
+            let addedAct = 0;
+            if (incomingActivities.length > 0) {
+                incomingActivities.forEach(item => {
+                    const norm = normalizeActivityRecord(item);
+                    if (!norm) return;
+                    const exists = appData.some(local =>
+                        (local.id && norm.id && String(local.id) === String(norm.id)) ||
+                        (isSameTrainerName(local.trainer, norm.trainer) && normalizeEntryDateStr(local.date) === norm.date && Number(local.points) === Number(norm.points))
+                    );
+                    if (!exists) {
+                        appData.push(norm);
+                        addedAct++;
+                    }
+                });
+                localStorage.setItem('trainerData', JSON.stringify(appData));
+            }
+
+            let addedCli = 0;
+            let updatedCli = 0;
+            if (incomingClients.length > 0) {
+                incomingClients.forEach(c => {
+                    if (!c || !c.name) return;
+                    const incomingId = c.id !== undefined && c.id !== null ? String(c.id) : generateUniqueId();
+                    const idx = clientData.findIndex(local =>
+                        (c.memberId && local.memberId && String(local.memberId) === String(c.memberId)) ||
+                        (local.name.toLowerCase() === String(c.name).toLowerCase() && isSameTrainerName(local.trainer, c.trainer))
+                    );
+                    if (idx !== -1) {
+                        clientData[idx] = { ...clientData[idx], ...c, id: String(clientData[idx].id) };
+                        updatedCli++;
+                    } else {
+                        clientData.push({ ...c, id: incomingId });
+                        addedCli++;
+                    }
+                });
+                localStorage.setItem('clientData', JSON.stringify(clientData));
+            }
+
+            normalizeAllStoredActivities();
+            renderRecentTable();
+            renderClientTable();
+            renderDashboard();
+            renderAnalytics();
+            updateCloudStatusUI('ok');
+
+            if (!isSilent) {
+                if (addedAct > 0 || addedCli > 0 || updatedCli > 0) {
+                    showToast(`Sync Cloud berhasil! +${addedAct} aktivitas, +${addedCli} member baru (${updatedCli} diperbarui).`, "success");
+                } else {
+                    showToast("Data laptop & HP sudah sinkron dengan Cloud terbaru.", "info");
+                }
+            }
+        } catch (err) {
+            console.warn("Cloud fetch warning:", err);
+            updateCloudStatusUI('error', `Gagal terhubung ke server Cloud. Pastikan Google Script sudah di-deploy sebagai Web App (Anyone). (${err.message || 'Failed to fetch'})`);
+            if (!isSilent) {
+                showToast("Gagal menarik data dari Cloud (Failed to fetch). Klik tombol 'Perbaiki & Kode Script' di banner atas.", "error");
+            }
+        } finally {
+            if (syncText) syncText.innerText = "Sync Cloud";
+        }
     }
-
-    // 2. Perbarui data Sesi Client dari tab Sesi_Client
-    if (Array.isArray(incomingClients) && incomingClients.length > 0) {
-      clientData = incomingClients;
-      if (typeof saveClientData === 'function') saveClientData();
-      localStorage.setItem('ftl_client_data', JSON.stringify(clientData));
-    }
-
-    // 3. Render ulang seluruh tampilan Dashboard & Sesi Client
-    if (typeof refreshAllViews === 'function') {
-      refreshAllViews();
-    } else {
-      if (typeof updateDashboard === 'function') updateDashboard();
-      if (typeof renderRecentTable === 'function') renderRecentTable();
-      if (typeof renderDailyAuditTable === 'function') renderDailyAuditTable();
-      if (typeof renderClientTable === 'function') renderClientTable();
-      if (typeof updateClientSummary === 'function') updateClientSummary();
-      if (typeof renderRenewalPipeline === 'function') renderRenewalPipeline();
-    }
-
-    if (!isSilent && typeof showToast === 'function') {
-      const totalClients = Array.isArray(clientData) ? clientData.length : 0;
-      showToast(`Sync berhasil! (${addedAct} laporan baru, ${totalClients} sesi client dimuat)`, "success");
-    }
-  } catch (err) {
-    console.error("Sync Cloud error:", err);
-    if (!isSilent && typeof showToast === 'function') {
-      showToast("Gagal sinkronisasi Cloud: " + err.message, "error");
-    }
-  } finally {
-    if (syncText) syncText.innerText = prevBtnText;
-  }
-}
-
-async function syncClientDataToCloud() {
-  const scriptUrl = typeof getCloudScriptUrl === 'function'
-    ? getCloudScriptUrl()
-    : (localStorage.getItem('ftl_google_script_url') || '').trim();
-
-  if (!scriptUrl || !Array.isArray(clientData)) return;
-
-  try {
-    await fetch(scriptUrl, {
-      method: 'POST',
-      mode: 'no-cors',
-      headers: { 'Content-Type': 'text/plain' },
-      body: JSON.stringify({
-        action: 'sync_clients',
-        clientData: clientData
-      })
-    });
-  } catch (err) {
-    console.error("Gagal kirim data Sesi Client ke Cloud:", err);
-  }
-}
-
-async function pushAllLocalDataToCloud() {
-  const scriptUrl = typeof getCloudScriptUrl === 'function'
-    ? getCloudScriptUrl()
-    : (localStorage.getItem('ftl_google_script_url') || '').trim();
-
-  if (!scriptUrl) {
-    if (typeof showToast === 'function') showToast("URL Google Apps Script belum diisi.", "warning");
-    return;
-  }
-
-  try {
-    await syncClientDataToCloud();
-    if (typeof showToast === 'function') {
-      showToast(`Berhasil mengirim ${Array.isArray(clientData) ? clientData.length : 0} data Sesi Client ke Cloud!`, "success");
-    }
-  } catch (err) {
-    if (typeof showToast === 'function') showToast("Gagal push ke Cloud: " + err.message, "error");
-  }
-}
 
     // --- REALTIME CLOCK WIB & ALARM 18:00 ---
     let lastAlarmTriggeredDate = '';
@@ -6850,535 +7249,10 @@ async function pushAllLocalDataToCloud() {
         // Tarik data terbaru dari Cloud secara otomatis 1 detik setelah halaman dimuat
         setTimeout(() => {
             if (localStorage.getItem('FTL_IS_AUTHENTICATED') === 'true' && managerProfile.autoSync !== false) {
-                syncCloudToManager();
+                syncCloudToManager(true);
             }
         }, 1000);
     });
-</script>
-    <!-- === MODUL RESPONSIVITAS, KEAMANAN & ANTI-BUG FTL BLUE === -->
-<style>
-  /* 1. Responsivitas Mobile & Tablet */
-  html {
-    scroll-behavior: smooth;
-    -webkit-text-size-adjust: 100%;
-  }
-
-  @media (max-width: 768px) {
-    /* Cegah auto-zoom pada iOS/Android saat fokus input */
-    input, select, textarea {
-      font-size: 16px !important;
-      min-height: 42px;
-    }
-
-    /* Area sentuh tombol lebih nyaman di layar sentuh */
-    button, .btn, [role="button"] {
-      min-height: 40px;
-      touch-action: manipulation;
-    }
-
-    /* Tabel mulus digeser horizontal & kolom nama member tetap terlihat */
-    table {
-      display: block;
-      overflow-x: auto;
-      -webkit-overflow-scrolling: touch;
-      white-space: nowrap;
-    }
-
-    table thead th:first-child,
-    table tbody td:first-child {
-      position: sticky;
-      left: 0;
-      z-index: 2;
-      background-color: #0f172a;
-      box-shadow: 2px 0 6px rgba(0, 0, 0, 0.35);
-    }
-  }
-
-  /* Optimasi performa render untuk daftar 500+ member */
-  tbody tr {
-    content-visibility: auto;
-    contain-intrinsic-size: 48px;
-  }
-</style>
-
-<script>
-(function () {
-  "use strict";
-
-  const SECRET_STORAGE_KEY = "ftl_cloud_secret_key";
-  const IDLE_LIMIT_MS = 30 * 60 * 1000;
-
-  window.escapeHTML = function (str) {
-    return String(str || "")
-      .replace(/&/g, "&amp;")
-      .replace(/</g, "&lt;")
-      .replace(/>/g, "&gt;")
-      .replace(/"/g, "&quot;")
-      .replace(/'/g, "&#39;");
-  };
-
-  window.getCloudSecretKey = function () {
-    return (localStorage.getItem(SECRET_STORAGE_KEY) || "").trim();
-  };
-
-  window.setCloudSecretKey = function (val) {
-    const clean = String(val || "").trim();
-    localStorage.setItem(SECRET_STORAGE_KEY, clean);
-    return clean;
-  };
-
-  function normalizeIsoDate(val) {
-    if (!val) return "";
-    const s = String(val).trim();
-    if (/^\d{4}-\d{2}-\d{2}/.test(s)) return s.slice(0, 10);
-    const parts = s.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})$/);
-    if (parts) {
-      let p1 = parseInt(parts[1], 10);
-      let p2 = parseInt(parts[2], 10);
-      const yyyy = parts[3];
-      let dd = p1, mm = p2;
-      if (p2 > 12) { mm = p1; dd = p2; }
-      return `${yyyy}-${String(mm).padStart(2, "0")}-${String(dd).padStart(2, "0")}`;
-    }
-    const d = new Date(s);
-    if (!isNaN(d.getTime())) {
-      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-    }
-    return s;
-  }
-
-  function getDailyArrayRef() {
-    if (typeof activities !== "undefined" && Array.isArray(activities)) return activities;
-    if (typeof activityData !== "undefined" && Array.isArray(activityData)) return activityData;
-    if (typeof appData !== "undefined" && Array.isArray(appData)) return appData;
-    if (typeof dailyData !== "undefined" && Array.isArray(dailyData)) return dailyData;
-    if (typeof dailyReports !== "undefined" && Array.isArray(dailyReports)) return dailyReports;
-    if (typeof records !== "undefined" && Array.isArray(records)) return records;
-    if (Array.isArray(window.activities)) return window.activities;
-    if (Array.isArray(window.appData)) return window.appData;
-    return null;
-  }
-
-  function findDailyStorageKey() {
-    for (let i = 0; i < localStorage.length; i++) {
-      const k = localStorage.key(i);
-      if (!k || k.includes("client") || k.includes("secret") || k.includes("url") || k.includes("profile")) continue;
-      const v = localStorage.getItem(k) || "";
-      if (v.startsWith("[")) {
-        try {
-          const arr = JSON.parse(v);
-          if (Array.isArray(arr) && (arr.length === 0 || "points" in arr[0] || "poin" in arr[0] || "conduct" in arr[0])) {
-            return k;
-          }
-        } catch (e) {}
-      }
-    }
-    return "ftl_manager_data";
-  }
-
-  function persistDailyData(targetDaily) {
-    if (typeof saveData === "function") saveData();
-    if (typeof saveActivities === "function") saveActivities();
-    if (targetDaily) {
-      localStorage.setItem(findDailyStorageKey(), JSON.stringify(targetDaily));
-    }
-  }
-
-  function rerenderDailyViews() {
-    if (typeof renderRecentTable === "function") renderRecentTable();
-    if (typeof renderDashboard === "function") renderDashboard();
-    if (typeof updateDashboard === "function") updateDashboard();
-    if (typeof renderDailyAuditTable === "function") renderDailyAuditTable();
-  }
-
-  function getClientDataRef() {
-    if (typeof clientData !== "undefined" && Array.isArray(clientData)) return clientData;
-    if (Array.isArray(window.clientData)) return window.clientData;
-    return [];
-  }
-
-  function replaceClientDataRef(newList) {
-    if (typeof clientData !== "undefined" && Array.isArray(clientData)) {
-      clientData.length = 0;
-      newList.forEach(item => clientData.push(item));
-    } else {
-      window.clientData = newList;
-    }
-  }
-
-  // Interceptor Fetch: pastikan setiap POST delete menyertakan apiKey
-  const origFetch = window.fetch.bind(window);
-  window.fetch = function (resource, init) {
-    try {
-      if (init && String(init.method || "").toUpperCase() === "POST" && typeof init.body === "string") {
-        const parsed = JSON.parse(init.body);
-        if (parsed && parsed.action === "delete") {
-          parsed.apiKey = window.getCloudSecretKey();
-          init = Object.assign({}, init, {
-            mode: "no-cors",
-            headers: { "Content-Type": "text/plain" },
-            body: JSON.stringify(parsed)
-          });
-        }
-      }
-    } catch (e) {}
-    return origFetch(resource, init);
-  };
-
-  // Tangkap Klik Tombol Hapus Merah pada Tabel Pusat Data Terinput
-  document.addEventListener("click", async function (e) {
-    const btn = e.target.closest("button");
-    if (!btn) return;
-
-    const row = btn.closest("tr");
-    const cell = btn.closest("td");
-    if (!row || !cell) return;
-
-    const cells = row.querySelectorAll("td");
-    if (cells.length < 4) return;
-
-    // Pastikan baris ini adalah baris Laporan Harian (memiliki kolom tanggal YYYY-MM-DD)
-    let rowDate = "";
-    let dateCellIdx = -1;
-    for (let i = 0; i < Math.min(3, cells.length); i++) {
-      const txt = cells[i].innerText.trim();
-      if (/^\d{4}-\d{2}-\d{2}$/.test(txt)) {
-        rowDate = txt;
-        dateCellIdx = i;
-        break;
-      }
-    }
-    if (!rowDate) return;
-
-    // Pastikan tombol berada di kolom aksi terakhir dan BUKAN tombol WhatsApp hijau
-    if (cell !== cells[cells.length - 1]) return;
-    const btnMeta = [
-      btn.getAttribute("onclick") || "",
-      btn.getAttribute("title") || "",
-      btn.getAttribute("aria-label") || "",
-      btn.className || ""
-    ].join(" ");
-    if (/whatsapp|kirim|wa\b/i.test(btnMeta)) return;
-
-    const cellButtons = Array.from(cell.querySelectorAll("button"));
-    if (cellButtons.length >= 2 && btn === cellButtons[0]) return;
-
-    e.preventDefault();
-    e.stopPropagation();
-
-    const trainerName = (cells[dateCellIdx + 1]?.innerText || "").trim();
-    const pointsText = (cells[dateCellIdx + 2]?.innerText || "0").replace(/[^\d.\-]/g, "");
-    const rowPoints = parseFloat(pointsText) || 0;
-
-    const onclickAttr = btn.getAttribute("onclick") || "";
-    const idMatch = onclickAttr.match(/\(\s*['"]?([^'")\s]+)['"]?\s*\)/);
-    const clickedId = btn.dataset.id || (idMatch ? idMatch[1] : "");
-
-    if (!confirm(`Hapus laporan "${trainerName}" tanggal ${rowDate} (${rowPoints} Poin) secara permanen?`)) {
-      return;
-    }
-
-    // 1. Hapus dari memori array aktif & localStorage
-    const targetDaily = getDailyArrayRef();
-    let deletedItem = null;
-
-    if (targetDaily) {
-      let idx = -1;
-      if (clickedId) {
-        idx = targetDaily.findIndex(x => String(x.id) === String(clickedId));
-      }
-      if (idx === -1) {
-        idx = targetDaily.findIndex(x =>
-          normalizeIsoDate(x.date || x.tanggal) === rowDate &&
-          String(x.trainer || x.nama || "").trim() === trainerName &&
-          Math.abs((Number(x.points ?? x.poin ?? 0) || 0) - rowPoints) < 0.01
-        );
-      }
-
-      if (idx !== -1) {
-        deletedItem = targetDaily.splice(idx, 1)[0];
-        persistDailyData(targetDaily);
-      }
-    }
-
-    // Hapus langsung dari cadangan localStorage jika variabel tidak terekspos global
-    const storageKey = findDailyStorageKey();
-    try {
-      const storedArr = JSON.parse(localStorage.getItem(storageKey) || "[]");
-      if (Array.isArray(storedArr) && storedArr.length > 0) {
-        let sIdx = clickedId ? storedArr.findIndex(x => String(x.id) === String(clickedId)) : -1;
-        if (sIdx === -1) {
-          sIdx = storedArr.findIndex(x =>
-            normalizeIsoDate(x.date || x.tanggal) === rowDate &&
-            String(x.trainer || x.nama || "").trim() === trainerName &&
-            Math.abs((Number(x.points ?? x.poin ?? 0) || 0) - rowPoints) < 0.01
-          );
-        }
-        if (sIdx !== -1) {
-          if (!deletedItem) deletedItem = storedArr[sIdx];
-          storedArr.splice(sIdx, 1);
-          localStorage.setItem(storageKey, JSON.stringify(storedArr));
-        }
-      }
-    } catch (err) {}
-
-    // Hapus baris dari tampilan tabel seketika & perbarui tampilan
-    row.remove();
-    rerenderDailyViews();
-
-    // 2. Kirim perintah hapus ke Google Sheets dengan Kunci Keamanan
-    const scriptUrl = (typeof getCloudScriptUrl === "function"
-      ? getCloudScriptUrl()
-      : (localStorage.getItem("ftl_google_script_url") || "")).trim();
-    const apiKey = window.getCloudSecretKey();
-
-    if (scriptUrl) {
-      try {
-        await origFetch(scriptUrl, {
-          method: "POST",
-          mode: "no-cors",
-          headers: { "Content-Type": "text/plain" },
-          body: JSON.stringify({
-            action: "delete",
-            apiKey: apiKey,
-            id: deletedItem ? String(deletedItem.id || clickedId) : clickedId,
-            date: rowDate,
-            trainer: trainerName,
-            points: rowPoints
-          })
-        });
-      } catch (err) {
-        console.error("[FTL Delete Cloud]", err);
-      }
-    }
-
-    if (typeof showToast === "function") {
-      showToast(`Laporan ${trainerName} (${rowDate}) berhasil dihapus dari sistem & Cloud.`, "success");
-    }
-  }, true);
-
-  window.addEventListener("error", function (e) {
-    console.warn("[FTL Guard] Error tertangani:", e.message);
-  });
-
-  window.addEventListener("unhandledrejection", function (e) {
-    console.warn("[FTL Guard] Promise error tertangani:", e.reason);
-    e.preventDefault();
-  });
-
-  function injectSecuritySettingUI() {
-    const cloudUrlInput = document.getElementById("profCloudUrl");
-    if (!cloudUrlInput || document.getElementById("profCloudSecretKey")) return;
-
-    const wrapper = document.createElement("div");
-    wrapper.style.marginTop = "12px";
-    wrapper.innerHTML = `
-      <label for="profCloudSecretKey" style="display:block;font-size:12px;font-weight:600;color:#93c5fd;margin-bottom:6px;">
-        <i class="fa-solid fa-shield-halved"></i> Kunci Keamanan Cloud (MANAGER_SECRET)
-      </label>
-      <div style="display:flex;gap:8px;align-items:center;">
-        <input type="password" id="profCloudSecretKey" placeholder="Masukkan kunci keamanan"
-          value="${window.escapeHTML(window.getCloudSecretKey())}"
-          style="flex:1;padding:10px 12px;border-radius:8px;border:1px solid rgba(59,130,246,0.4);background:#0f172a;color:#f8fafc;">
-        <button type="button" id="toggleSecretVisBtn"
-          style="padding:10px 12px;border-radius:8px;border:1px solid rgba(148,163,184,0.3);background:#1e293b;color:#cbd5e1;cursor:pointer;">
-          Lihat
-        </button>
-        <button type="button" id="saveSecretKeyBtn"
-          style="padding:10px 14px;border-radius:8px;border:none;background:#2563eb;color:#fff;font-weight:600;cursor:pointer;">
-          Simpan Kunci
-        </button>
-      </div>
-      <small style="display:block;color:#94a3b8;margin-top:4px;font-size:11px;">
-        Wajib sama dengan <code>MANAGER_SECRET</code> di Google Apps Script.
-      </small>
-    `;
-
-    cloudUrlInput.parentElement.appendChild(wrapper);
-
-    document.getElementById("toggleSecretVisBtn").addEventListener("click", function () {
-      const inp = document.getElementById("profCloudSecretKey");
-      inp.type = inp.type === "password" ? "text" : "password";
-      this.textContent = inp.type === "password" ? "Lihat" : "Sembunyi";
-    });
-
-    document.getElementById("saveSecretKeyBtn").addEventListener("click", function () {
-      const val = document.getElementById("profCloudSecretKey").value;
-      window.setCloudSecretKey(val);
-      if (typeof showToast === "function") {
-        showToast("Kunci Keamanan Cloud berhasil disimpan.", "success");
-      } else {
-        alert("Kunci Keamanan Cloud berhasil disimpan.");
-      }
-    });
-  }
-
-  let clientSyncTimer = null;
-
-  window.syncClientDataToCloud = function () {
-    clearTimeout(clientSyncTimer);
-    clientSyncTimer = setTimeout(async function () {
-      const scriptUrl = (typeof getCloudScriptUrl === "function"
-        ? getCloudScriptUrl()
-        : (localStorage.getItem("ftl_google_script_url") || "")).trim();
-      const apiKey = window.getCloudSecretKey();
-      const currentClients = getClientDataRef();
-
-      if (!scriptUrl || !Array.isArray(currentClients) || currentClients.length === 0) return;
-
-      for (let attempt = 1; attempt <= 2; attempt++) {
-        try {
-          await origFetch(scriptUrl, {
-            method: "POST",
-            mode: "no-cors",
-            headers: { "Content-Type": "text/plain" },
-            body: JSON.stringify({
-              action: "sync_clients",
-              apiKey: apiKey,
-              clientData: currentClients
-            })
-          });
-          break;
-        } catch (err) {
-          if (attempt === 2) console.error("[FTL Sync] Gagal:", err);
-          await new Promise(r => setTimeout(r, 1500));
-        }
-      }
-    }, 1500);
-  };
-
-  window.syncCloudToManager = async function (isSilent = false) {
-    const urlInp = document.getElementById("profCloudUrl");
-    let scriptUrl = (urlInp && urlInp.value.trim()) ? urlInp.value.trim()
-      : (typeof getCloudScriptUrl === "function" ? getCloudScriptUrl() : (localStorage.getItem("ftl_google_script_url") || "").trim());
-
-    if (!scriptUrl) {
-      if (!isSilent && typeof showToast === "function") {
-        showToast("URL Google Apps Script belum diisi.", "warning");
-      }
-      return;
-    }
-
-    const apiKey = window.getCloudSecretKey();
-    if (!apiKey) {
-      if (!isSilent && typeof showToast === "function") {
-        showToast("Isi Kunci Keamanan Cloud di Pengaturan & Profil terlebih dahulu.", "warning");
-        if (typeof switchTab === "function") switchTab("settings");
-      }
-      return;
-    }
-
-    const syncText = document.getElementById("syncBtnText");
-    const prevBtnText = syncText ? syncText.innerText : "Sync Cloud";
-    if (syncText) syncText.innerText = "Syncing...";
-
-    try {
-      const sep = scriptUrl.includes("?") ? "&" : "?";
-      const encodedKey = encodeURIComponent(apiKey);
-
-      const [dailyRes, clientRes] = await Promise.all([
-        origFetch(`${scriptUrl}${sep}key=${encodedKey}&t=${Date.now()}`, { cache: "no-store" }),
-        origFetch(`${scriptUrl}${sep}type=clients&key=${encodedKey}&t=${Date.now()}`, { cache: "no-store" })
-      ]);
-
-      const rawCloud = await dailyRes.json();
-      const rawClients = await clientRes.json();
-
-      if ((rawCloud && rawCloud.result === "unauthorized") || (rawClients && rawClients.result === "unauthorized")) {
-        throw new Error("Kunci Keamanan Cloud salah! Periksa di menu Pengaturan & Profil.");
-      }
-
-      const incomingActivities = Array.isArray(rawCloud)
-        ? rawCloud
-        : (Array.isArray(rawCloud.trainerData) ? rawCloud.trainerData : (Array.isArray(rawCloud.activities) ? rawCloud.activities : []));
-
-      const incomingClients = Array.isArray(rawClients)
-        ? rawClients
-        : (Array.isArray(rawClients.clientData) ? rawClients.clientData : []);
-
-      let addedAct = 0;
-      const targetDaily = getDailyArrayRef();
-      if (incomingActivities.length > 0 && targetDaily) {
-        const existingMap = new Map(targetDaily.map(x => [String(x.id), x]));
-
-        incomingActivities.forEach((item, idx) => {
-          const cleanDate = normalizeIsoDate(item.date || item.tanggal);
-          const trainerName = String(item.trainer || item.nama || "").trim();
-          const rawId = String(item.id || "").trim();
-          const itemId = rawId || String(Date.now() + idx);
-
-          const normalizedEntry = Object.assign({}, item, {
-            id: !isNaN(Number(itemId)) ? Number(itemId) : itemId,
-            date: cleanDate,
-            tanggal: cleanDate,
-            trainer: trainerName,
-            nama: trainerName,
-            points: Number(item.points ?? item.poin ?? 0) || 0,
-            poin: Number(item.poin ?? item.points ?? 0) || 0,
-            bundling: Number(item.bundling) || 0,
-            conduct: Number(item.conduct) || 0,
-            ra: Number(item.ra) || 0,
-            tasks: item.tasks || { maint: false, followupGO: false }
-          });
-
-          if (!existingMap.has(itemId)) {
-            targetDaily.push(normalizedEntry);
-            existingMap.set(itemId, normalizedEntry);
-            addedAct++;
-          } else {
-            Object.assign(existingMap.get(itemId), normalizedEntry);
-          }
-        });
-
-        persistDailyData(targetDaily);
-      }
-
-      if (incomingClients.length > 0) {
-        replaceClientDataRef(incomingClients);
-        if (typeof saveClientData === "function") saveClientData();
-        localStorage.setItem("ftl_client_data", JSON.stringify(getClientDataRef()));
-      }
-
-      rerenderDailyViews();
-      if (typeof renderClientTable === "function") renderClientTable();
-      if (typeof updateClientSummary === "function") updateClientSummary();
-      if (typeof renderRenewalPipeline === "function") renderRenewalPipeline();
-
-      if (!isSilent && typeof showToast === "function") {
-        const totalClients = getClientDataRef().length;
-        showToast(`Sync berhasil! (${incomingActivities.length} total laporan, ${addedAct} baru, ${totalClients} client)`, "success");
-      }
-    } catch (err) {
-      console.error("[FTL Secure Sync]", err);
-      if (!isSilent && typeof showToast === "function") {
-        showToast(err.message || "Gagal sinkronisasi Cloud.", "error");
-      }
-    } finally {
-      if (syncText) syncText.innerText = prevBtnText;
-    }
-  };
-
-  let idleTimer = null;
-  function resetIdleTimer() {
-    clearTimeout(idleTimer);
-    idleTimer = setTimeout(function () {
-      const loginOverlay = document.getElementById("loginScreen") || document.getElementById("authModal");
-      if (loginOverlay && loginOverlay.style.display === "none") {
-        sessionStorage.clear();
-        location.reload();
-      }
-    }, IDLE_LIMIT_MS);
-  }
-
-  ["click", "keydown", "touchstart", "scroll"].forEach(evt => {
-    window.addEventListener(evt, resetIdleTimer, { passive: true });
-  });
-
-  document.addEventListener("DOMContentLoaded", function () {
-    injectSecuritySettingUI();
-    resetIdleTimer();
-  });
-})();
 </script>
 </body>
 </html>
