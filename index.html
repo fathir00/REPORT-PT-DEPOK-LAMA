@@ -6893,7 +6893,10 @@ function doPost(e) {
             review: aiKanbanTasks.filter(t => t.status === 'review'),
             done: aiKanbanTasks.filter(t => t.status === 'done')
         };
-        const fmt = (arr) => arr.length ? arr.map(t => `• *${t.title}* (PIC: ${t.pic} | Target: ${t.kpi})`).join('\n') : '_Tidak ada tugas_';
+        const fmt = (arr) => arr.length
+            ? arr.map(t => `• *${t.title}* (PIC: ${t.pic} | Target: ${t.kpi})`).join('\n')
+            : '_Tidak ada tugas_';
+
         const msg =
             `*UPDATE KANBAN EKSEKUSI TIM - ${managerProfile.branch.toUpperCase()}*\n` +
             `👤 *Manager:* ${managerProfile.fullName}\n` +
@@ -6901,8 +6904,8 @@ function doPost(e) {
             `🔵 *IN PROGRESS (${groups.progress.length}):*\n${fmt(groups.progress)}\n\n` +
             `🟡 *REVIEW (${groups.review.length}):*\n${fmt(groups.review)}\n\n` +
             `⚪ *BACKLOG (${groups.backlog.length}):*\n${fmt(groups.backlog)}\n\n` +
-            `🟢 *DONE (${groups.done.length}):*\n${fmt(groups.done)}\n\n` +
-            `_Dikirim dari AI Team & Command Center FTL Blue_`;
+            `✅ *DONE (${groups.done.length}):*\n${fmt(groups.done)}`;
+
         window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank');
     }
 
@@ -6914,153 +6917,201 @@ function doPost(e) {
         if (!container) return;
 
         if (aiReportArchive.length === 0) {
-            container.innerHTML = `<div class="bg-[#0b0f19] p-6 rounded-xl border border-gray-800 text-center text-xs text-gray-500">Belum ada riwayat sesi AI Team. Jalankan instruksi pada tab Command Prompt untuk menyimpan laporan otomatis.</div>`;
+            container.innerHTML = `<div class="p-6 text-center text-xs text-gray-500 border border-dashed border-gray-800 rounded-xl">Belum ada riwayat analisis AI yang tersimpan.</div>`;
             return;
         }
 
         container.innerHTML = aiReportArchive.map((rep, idx) => `
             <div class="bg-[#0b0f19] p-4 rounded-xl border border-gray-800 flex flex-wrap justify-between items-center gap-3">
-                <div class="space-y-1">
-                    <div class="flex items-center space-x-2 text-[10px] text-gray-400">
+                <div class="space-y-1 min-w-0 flex-1">
+                    <div class="flex items-center gap-2 text-[10px] text-gray-400">
                         <span class="bg-blue-950 text-blue-300 border border-blue-800 px-2 py-0.5 rounded font-bold">${rep.mode}</span>
                         <span>${rep.timestamp}</span>
                         <span>• Periode ${rep.periodLabel}</span>
                     </div>
-                    <p class="text-xs font-bold text-white">"${rep.prompt}"</p>
+                    <p class="text-xs font-bold text-white truncate">"${rep.prompt}"</p>
                 </div>
-                <div class="flex items-center space-x-2">
-                    <button type="button" onclick="openArchivedAIReport(${idx})" class="bg-blue-600/20 hover:bg-blue-600/40 text-blue-300 border border-blue-500/40 font-bold px-3 py-1.5 rounded-lg text-xs transition">
+                <div class="flex items-center gap-2 shrink-0">
+                    <button type="button" onclick="loadArchivedAIReport(${idx})" class="bg-blue-600/20 hover:bg-blue-600 text-blue-300 hover:text-white border border-blue-500/40 px-3 py-1.5 rounded-lg text-xs font-bold transition">
                         Buka Laporan
+                    </button>
+                    <button type="button" onclick="deleteArchivedAIReport(${idx})" class="bg-red-950/60 hover:bg-red-800 text-red-300 border border-red-800/60 px-2.5 py-1.5 rounded-lg text-xs transition">
+                        <i class="fa-solid fa-trash-can"></i>
                     </button>
                 </div>
             </div>
         `).join('');
     }
 
-    function openArchivedAIReport(idx) {
+    function loadArchivedAIReport(idx) {
         const rep = aiReportArchive[idx];
         if (!rep) return;
         lastAIReportObj = rep;
         switchAISubTab('command');
         renderAIOutput(rep);
+        showToast('Laporan arsip dimuat kembali.', 'info');
+    }
+
+    function deleteArchivedAIReport(idx) {
+        aiReportArchive.splice(idx, 1);
+        localStorage.setItem('FTL_AI_ARCHIVE', JSON.stringify(aiReportArchive));
+        renderAIArchive();
     }
 
     async function clearAIArchive() {
-        const ok = await showConfirmModal('Hapus seluruh riwayat arsip analisis AI Team?', 'Bersihkan Arsip AI');
+        if (aiReportArchive.length === 0) return;
+        const ok = await showConfirmModal('Hapus seluruh riwayat arsip analisis AI?', 'Bersihkan Arsip AI');
         if (!ok) return;
         aiReportArchive = [];
         localStorage.setItem('FTL_AI_ARCHIVE', JSON.stringify(aiReportArchive));
         renderAIArchive();
-        showToast('Arsip laporan AI berhasil dibersihkan.', 'info');
+        showToast('Seluruh arsip AI dibersihkan.', 'info');
     }
 
-    // --- AUTH SYSTEM LOGIC ---
-    function toggleAuthForm(mode) {
-        const signInContainer = document.getElementById('signInContainer');
-        const signUpContainer = document.getElementById('signUpContainer');
-        if (mode === 'signUp') {
-            signInContainer.classList.add('hidden');
-            signUpContainer.classList.remove('hidden');
-        } else {
-            signUpContainer.classList.add('hidden');
-            signInContainer.classList.remove('hidden');
-        }
-    }
+    // =========================================================================
+    // SINKRONISASI CLOUD GOOGLE APPS SCRIPT (2 ARAH: PULL & PUSH)
+    // =========================================================================
+    let isSyncingCloud = false;
 
-    function checkAuthState() {
-        const isAuth = localStorage.getItem('FTL_IS_AUTHENTICATED');
-        const overlay = document.getElementById('authModalOverlay');
-        if (isAuth === 'true') {
-            overlay.classList.add('hidden');
-        } else {
-            overlay.classList.remove('hidden');
-        }
-    }
-
-    function handleAuthSignIn(e) {
-        e.preventDefault();
-        const email = document.getElementById('signInEmail').value.trim().toLowerCase();
-        const pass = document.getElementById('signInPassword').value;
-        const btn = document.getElementById('btnSignIn');
-
-        const savedPass = localStorage.getItem('FTL_AUTH_PASSWORD') || "admin123";
-        const managerEmail = (managerProfile.email || "mfatihin96@gmail.com").toLowerCase();
-
-        if ((email === managerEmail || email === 'mfatihin96@gmail.com' || email === 'admin' || email === 'manager') && pass === savedPass) {
-            btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin mr-2"></i> Mengakses...`;
-            setTimeout(() => {
-                localStorage.setItem('FTL_IS_AUTHENTICATED', 'true');
-                document.getElementById('authModalOverlay').classList.add('hidden');
-                btn.innerHTML = `<span>Masuk Dashboard</span> <i class="fa-solid fa-arrow-right text-xs"></i>`;
-                if (managerProfile.autoSync !== false) {
-                    syncCloudToManager(true);
-                }
-            }, 400);
-        } else {
-            showToast(`Email atau kata sandi salah! Gunakan email: ${managerEmail} (Sandi default: admin123).`, "error");
-        }
-    }
-
-    function handleAuthSignUp(e) {
-        e.preventDefault();
-        const name = document.getElementById('signUpName').value;
-        const email = document.getElementById('signUpEmail').value;
-        const btn = document.getElementById('btnSignUp');
-
-        btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin mr-2"></i> Mengirim...`;
-
-        setTimeout(() => {
-            showToast(`Permintaan registrasi dikirim atas nama ${name} (${email}).`, "success");
-            toggleAuthForm('signIn');
-            btn.innerHTML = `<span>Kirim Permintaan Verifikasi</span> <i class="fa-solid fa-paper-plane text-xs"></i>`;
-        }, 700);
-    }
-
-    async function showLogoutConfirmation() {
-        const ok = await showConfirmModal("Apakah Anda yakin ingin keluar dari Portal Manager?", "Keluar Portal");
-        if (ok) {
-            localStorage.removeItem('FTL_IS_AUTHENTICATED');
-            document.getElementById('authModalOverlay').classList.remove('hidden');
-        }
-    }
-
-    // --- CLOUD SYNC LOGIC (CORS-SAFE GOOGLE APPS SCRIPT LINTAS LAPTOP & HP) ---
-    function syncSingleEntryToCloud(entry) {
+    async function syncCloudToManager(silent = false) {
+        if (isSyncingCloud) return;
         const scriptUrl = getCloudScriptUrl();
         if (!scriptUrl) return;
-        fetch(scriptUrl, {
-            method: 'POST',
-            mode: 'no-cors',
-            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-            body: JSON.stringify({ action: 'add_activity', ...entry })
-        }).catch(err => console.warn("Sync error:", err));
+
+        isSyncingCloud = true;
+        const syncTextEl = document.getElementById('syncBtnText');
+        if (syncTextEl) syncTextEl.innerText = 'Syncing...';
+
+        try {
+            const sep = scriptUrl.includes('?') ? '&' : '?';
+            const res = await fetch(`${scriptUrl}${sep}action=get_all&t=${Date.now()}`, {
+                method: 'GET',
+                redirect: 'follow'
+            });
+            const rawText = await res.text();
+            const json = JSON.parse(rawText);
+
+            const cloudActivities = Array.isArray(json.activities)
+                ? json.activities
+                : (Array.isArray(json.data) ? json.data : null);
+
+            let updatedItems = 0;
+
+            if (cloudActivities) {
+                const mapByKey = new Map();
+                appData.forEach(item => {
+                    const norm = normalizeActivityRecord(item);
+                    if (norm) mapByKey.set(String(norm.id), norm);
+                });
+
+                cloudActivities.forEach(raw => {
+                    const norm = normalizeActivityRecord(raw);
+                    if (!norm) return;
+                    const key = String(norm.id);
+                    if (!mapByKey.has(key)) {
+                        mapByKey.set(key, norm);
+                        updatedItems++;
+                    } else {
+                        mapByKey.set(key, { ...mapByKey.get(key), ...norm });
+                    }
+                });
+
+                appData = Array.from(mapByKey.values());
+                localStorage.setItem('trainerData', JSON.stringify(appData));
+            }
+
+            if (Array.isArray(json.clients) && json.clients.length > 0) {
+                const clientMap = new Map();
+                clientData.forEach(c => {
+                    const k = c.memberId ? `MID_${c.memberId}` : `${c.name.toLowerCase()}_${c.trainer.toLowerCase()}`;
+                    clientMap.set(k, c);
+                });
+                json.clients.forEach(c => {
+                    if (!c || !c.name) return;
+                    const normalizedClient = {
+                        ...c,
+                        id: c.id !== undefined && c.id !== null ? String(c.id) : generateUniqueId()
+                    };
+                    const k = normalizedClient.memberId
+                        ? `MID_${normalizedClient.memberId}`
+                        : `${normalizedClient.name.toLowerCase()}_${(normalizedClient.trainer || '').toLowerCase()}`;
+                    if (!clientMap.has(k)) {
+                        clientMap.set(k, normalizedClient);
+                        updatedItems++;
+                    } else {
+                        const existing = clientMap.get(k);
+                        clientMap.set(k, { ...existing, ...normalizedClient, id: existing.id });
+                    }
+                });
+                clientData = Array.from(clientMap.values());
+                localStorage.setItem('clientData', JSON.stringify(clientData));
+            }
+
+            updateCloudStatusUI('ok');
+            populateMonthSelects();
+            renderDashboard();
+            renderRecentTable();
+            renderClientTable();
+            renderAnalytics();
+
+            if (!silent) {
+                showToast(
+                    updatedItems > 0
+                        ? `Sync Cloud berhasil! ${updatedItems} data baru disinkronkan.`
+                        : 'Sync Cloud berhasil! Semua data sudah mutakhir.',
+                    'success'
+                );
+            }
+        } catch (err) {
+            console.error('Cloud Sync Error:', err);
+            updateCloudStatusUI('error', `Gagal terhubung ke server Cloud. Pastikan Google Script sudah di-deploy sebagai Web App (Anyone). (${err.message || 'Failed to fetch'})`);
+            if (!silent) {
+                showToast('Gagal sinkronisasi ke Cloud. Cek pengaturan Web App (Anyone).', 'error');
+            }
+        } finally {
+            isSyncingCloud = false;
+            if (syncTextEl) syncTextEl.innerText = 'Sync Cloud';
+        }
     }
 
-    function syncClientDataToCloud() {
+    async function syncSingleEntryToCloud(entry) {
+        const scriptUrl = getCloudScriptUrl();
+        if (!scriptUrl || !entry) return;
+        try {
+            await fetch(scriptUrl, {
+                method: 'POST',
+                mode: 'no-cors',
+                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                body: JSON.stringify({ action: 'add_activity', ...entry })
+            });
+        } catch (err) {
+            console.warn('Background single entry sync gagal:', err);
+        }
+    }
+
+    async function syncClientDataToCloud() {
         const scriptUrl = getCloudScriptUrl();
         if (!scriptUrl) return;
-        fetch(scriptUrl, {
-            method: 'POST',
-            mode: 'no-cors',
-            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-            body: JSON.stringify({
-                action: 'sync_clients',
-                clients: clientData
-            })
-        }).catch(err => console.warn("Client sync error:", err));
+        try {
+            await fetch(scriptUrl, {
+                method: 'POST',
+                mode: 'no-cors',
+                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                body: JSON.stringify({ action: 'sync_clients', clients: clientData })
+            });
+        } catch (err) {
+            console.warn('Background client sync gagal:', err);
+        }
     }
 
     async function pushAllLocalDataToCloud() {
-        const urlInp = document.getElementById('profCloudUrl');
-        let scriptUrl = urlInp ? urlInp.value.trim() : getCloudScriptUrl();
+        const scriptUrl = getCloudScriptUrl();
         if (!scriptUrl) {
-            showToast("Isi terlebih dahulu URL Google Apps Script Sync pada kolom di atas.", "warning");
+            showToast('URL Google Apps Script belum diisi.', 'warning');
             return;
         }
-        scriptUrl = setCloudScriptUrl(scriptUrl);
-
+        showToast('Mengunggah seluruh database lokal ke Google Sheets...', 'info');
         try {
-            showToast("Mengunggah seluruh data Aktivitas & Sesi Client ke Cloud...", "info");
             await fetch(scriptUrl, {
                 method: 'POST',
                 mode: 'no-cors',
@@ -7068,191 +7119,203 @@ function doPost(e) {
                 body: JSON.stringify({
                     action: 'bulk_sync',
                     activities: appData,
-                    clients: clientData,
-                    trainerList: trainerList
+                    clients: clientData
                 })
             });
-            showToast(`Berhasil mengirim ${appData.length} aktivitas & ${clientData.length} member PT ke Cloud!`, "success");
+            updateCloudStatusUI('ok');
+            showToast('Push ke Cloud terkirim! Klik Sync Cloud beberapa detik lagi untuk verifikasi.', 'success');
         } catch (err) {
-            showToast("Gagal mengirim data ke Cloud. Periksa koneksi internet.", "error");
+            updateCloudStatusUI('error', `Gagal push data ke Cloud: ${err.message}`);
+            showToast('Gagal mengirim data ke Cloud.', 'error');
         }
     }
 
-    async function syncCloudToManager(isSilent = false) {
-        const urlInp = document.getElementById('profCloudUrl');
-        let scriptUrl = (urlInp && urlInp.value.trim()) ? urlInp.value.trim() : getCloudScriptUrl();
-        if (!scriptUrl) {
-            if (!isSilent) {
-                showToast("URL Google Apps Script belum diisi.", "warning");
-                switchTab('settings');
+    // =========================================================================
+    // AUTENTIKASI PORTAL (LOGIN, SIGN UP & LOGOUT)
+    // =========================================================================
+    function toggleAuthForm(mode) {
+        const signInBox = document.getElementById('signInContainer');
+        const signUpBox = document.getElementById('signUpContainer');
+        if (!signInBox || !signUpBox) return;
+        if (mode === 'signUp') {
+            signInBox.classList.add('hidden');
+            signUpBox.classList.remove('hidden');
+        } else {
+            signUpBox.classList.add('hidden');
+            signInBox.classList.remove('hidden');
+        }
+    }
+
+    function handleAuthSignIn(e) {
+        e.preventDefault();
+        const emailInp = document.getElementById('signInEmail').value.trim();
+        const passInp = document.getElementById('signInPassword').value;
+        const savedPass = localStorage.getItem('FTL_AUTH_PASSWORD') || 'admin123';
+
+        if (!emailInp || passInp !== savedPass) {
+            const card = document.querySelector('#authModalOverlay > div');
+            if (card) {
+                card.classList.remove('animate-shake');
+                void card.offsetWidth;
+                card.classList.add('animate-shake');
             }
+            showToast('Email atau Kata Sandi salah! (Default: admin123)', 'error');
             return;
         }
-        scriptUrl = setCloudScriptUrl(scriptUrl);
 
-        const syncText = document.getElementById('syncBtnText');
-        if (syncText) syncText.innerText = "Syncing...";
+        sessionStorage.setItem('FTL_MANAGER_LOGGED_IN', 'true');
+        const overlay = document.getElementById('authModalOverlay');
+        if (overlay) overlay.classList.add('hidden');
+        showToast(`Selamat datang kembali, ${managerProfile.alias || managerProfile.fullName}!`, 'success');
 
-        try {
-            const sep = scriptUrl.includes('?') ? '&' : '?';
-            const res = await fetch(`${scriptUrl}${sep}t=${Date.now()}`, {
-                method: 'GET',
-                redirect: 'follow'
-            });
-            const rawText = await res.text();
-            const rawCloud = JSON.parse(rawText);
-
-            let incomingActivities = [];
-            let incomingClients = [];
-
-            if (Array.isArray(rawCloud)) {
-                incomingActivities = rawCloud;
-            } else if (rawCloud && typeof rawCloud === 'object') {
-                if (Array.isArray(rawCloud.activities)) incomingActivities = rawCloud.activities;
-                else if (Array.isArray(rawCloud.data)) incomingActivities = rawCloud.data;
-                if (Array.isArray(rawCloud.clients)) incomingClients = rawCloud.clients;
-            }
-
-            let addedAct = 0;
-            if (incomingActivities.length > 0) {
-                incomingActivities.forEach(item => {
-                    const norm = normalizeActivityRecord(item);
-                    if (!norm) return;
-                    const exists = appData.some(local =>
-                        (local.id && norm.id && String(local.id) === String(norm.id)) ||
-                        (isSameTrainerName(local.trainer, norm.trainer) && normalizeEntryDateStr(local.date) === norm.date && Number(local.points) === Number(norm.points))
-                    );
-                    if (!exists) {
-                        appData.push(norm);
-                        addedAct++;
-                    }
-                });
-                localStorage.setItem('trainerData', JSON.stringify(appData));
-            }
-
-            let addedCli = 0;
-            let updatedCli = 0;
-            if (incomingClients.length > 0) {
-                incomingClients.forEach(c => {
-                    if (!c || !c.name) return;
-                    const incomingId = c.id !== undefined && c.id !== null ? String(c.id) : generateUniqueId();
-                    const idx = clientData.findIndex(local =>
-                        (c.memberId && local.memberId && String(local.memberId) === String(c.memberId)) ||
-                        (local.name.toLowerCase() === String(c.name).toLowerCase() && isSameTrainerName(local.trainer, c.trainer))
-                    );
-                    if (idx !== -1) {
-                        clientData[idx] = { ...clientData[idx], ...c, id: String(clientData[idx].id) };
-                        updatedCli++;
-                    } else {
-                        clientData.push({ ...c, id: incomingId });
-                        addedCli++;
-                    }
-                });
-                localStorage.setItem('clientData', JSON.stringify(clientData));
-            }
-
-            normalizeAllStoredActivities();
-            renderRecentTable();
-            renderClientTable();
-            renderDashboard();
-            renderAnalytics();
-            updateCloudStatusUI('ok');
-
-            if (!isSilent) {
-                if (addedAct > 0 || addedCli > 0 || updatedCli > 0) {
-                    showToast(`Sync Cloud berhasil! +${addedAct} aktivitas, +${addedCli} member baru (${updatedCli} diperbarui).`, "success");
-                } else {
-                    showToast("Data laptop & HP sudah sinkron dengan Cloud terbaru.", "info");
-                }
-            }
-        } catch (err) {
-            console.warn("Cloud fetch warning:", err);
-            updateCloudStatusUI('error', `Gagal terhubung ke server Cloud. Pastikan Google Script sudah di-deploy sebagai Web App (Anyone). (${err.message || 'Failed to fetch'})`);
-            if (!isSilent) {
-                showToast("Gagal menarik data dari Cloud (Failed to fetch). Klik tombol 'Perbaiki & Kode Script' di banner atas.", "error");
-            }
-        } finally {
-            if (syncText) syncText.innerText = "Sync Cloud";
+        if (managerProfile.autoSync !== false) {
+            syncCloudToManager(true);
         }
     }
 
-    // --- REALTIME CLOCK WIB & ALARM 18:00 ---
-    let lastAlarmTriggeredDate = '';
-    function updateRealtimeClock() {
-        const now = new Date();
-        const dateEl = document.getElementById('realtimeDate');
-        const clockEl = document.getElementById('realtimeClock');
-
-        if (dateEl) {
-            dateEl.innerText = now.toLocaleDateString('id-ID', {
-                timeZone: 'Asia/Jakarta',
-                weekday: 'long',
-                day: 'numeric',
-                month: 'short',
-                year: 'numeric'
-            });
+    function handleAuthSignUp(e) {
+        e.preventDefault();
+        const name = document.getElementById('signUpName').value.trim();
+        const email = document.getElementById('signUpEmail').value.trim();
+        const pass = document.getElementById('signUpPassword').value;
+        if (!name || !email || pass.length < 4) {
+            showToast('Lengkapi data & kata sandi minimal 4 karakter.', 'warning');
+            return;
         }
-        if (clockEl) {
-            const timeStr = now.toLocaleTimeString('id-ID', {
-                timeZone: 'Asia/Jakarta',
-                hour: '2-digit',
-                minute: '2-digit',
-                second: '2-digit',
-                hour12: false
-            });
-            clockEl.innerText = `${timeStr} WIB`;
 
+        managerProfile.fullName = name;
+        managerProfile.email = email;
+        localStorage.setItem('FTL_MANAGER_PROFILE', JSON.stringify(managerProfile));
+        localStorage.setItem('FTL_AUTH_PASSWORD', pass);
+        applyManagerProfileUI();
+
+        document.getElementById('signInEmail').value = email;
+        toggleAuthForm('signIn');
+        showToast('Akun berhasil didaftarkan! Silakan masuk menggunakan sandi baru Anda.', 'success');
+    }
+
+    async function showLogoutConfirmation() {
+        const ok = await showConfirmModal('Keluar dari Portal Manager FTL Blue Depok Lama?', 'Konfirmasi Logout');
+        if (!ok) return;
+        sessionStorage.removeItem('FTL_MANAGER_LOGGED_IN');
+        isAITeamUnlocked = false;
+        refreshAILockUI();
+        const passInp = document.getElementById('signInPassword');
+        if (passInp) passInp.value = '';
+        const overlay = document.getElementById('authModalOverlay');
+        if (overlay) overlay.classList.remove('hidden');
+        showToast('Anda telah keluar dari portal.', 'info');
+    }
+
+    // =========================================================================
+    // REALTIME CLOCK, ALARM 18:00 WIB & SINKRONISASI ANTAR-TAB
+    // =========================================================================
+    let lastAlarmTriggeredDate = '';
+
+    function startRealtimeClockAndAlarm() {
+        const updateClock = () => {
+            const now = new Date();
+            const dateEl = document.getElementById('realtimeDate');
+            const clockEl = document.getElementById('realtimeClock');
+
+            if (dateEl) {
+                dateEl.innerText = now.toLocaleDateString('id-ID', {
+                    weekday: 'long',
+                    day: 'numeric',
+                    month: 'short',
+                    year: 'numeric'
+                });
+            }
+            if (clockEl) {
+                const hh = String(now.getHours()).padStart(2, '0');
+                const mm = String(now.getMinutes()).padStart(2, '0');
+                const ss = String(now.getSeconds()).padStart(2, '0');
+                clockEl.innerText = `${hh}:${mm}:${ss} WIB`;
+            }
+
+            // Trigger pengingat otomatis pukul 18:00 WIB
             const todayKey = localDateStr(now);
-            if (timeStr.startsWith('18:00:') && lastAlarmTriggeredDate !== todayKey) {
+            if (now.getHours() === 18 && now.getMinutes() === 0 && lastAlarmTriggeredDate !== todayKey) {
                 lastAlarmTriggeredDate = todayKey;
-                const dayLogs = appData.filter(d => normalizeEntryDateStr(d.date) === todayKey);
-                const missingCount = trainerList.filter(t => !dayLogs.some(d => isSameTrainerName(d.trainer, t))).length;
-                if (missingCount > 0) {
-                    showToast(`Alarm 18:00 WIB: Masih ada ${missingCount} personil yang belum input laporan hari ini!`, 'warning');
+                const todayLogs = appData.filter(d => normalizeEntryDateStr(d.date) === todayKey);
+                const unreported = trainerList.filter(t => !todayLogs.some(d => isSameTrainerName(d.trainer, t)));
+                if (unreported.length > 0) {
+                    showToast(`Alarm 18:00 WIB: Masih ada ${unreported.length} trainer belum lapor hari ini!`, 'warning');
                     if ('Notification' in window && Notification.permission === 'granted') {
-                        new Notification('Audit Laporan Harian FTL Blue (18:00 WIB)', {
-                            body: `Terdapat ${missingCount} personil yang belum melaporkan aktivitas hari ini.`
+                        new Notification('Audit Laporan Harian FTL Blue', {
+                            body: `${unreported.length} trainer belum input laporan hari ini (${unreported.slice(0, 3).join(', ')}).`
                         });
                     }
                 }
             }
-        }
+        };
+
+        updateClock();
+        setInterval(updateClock, 1000);
     }
+
+    // Sinkronisasi real-time jika user membuka portal di beberapa tab browser
+    window.addEventListener('storage', (e) => {
+        if (!e.key) return;
+        if (e.key === 'trainerData') {
+            try { appData = JSON.parse(e.newValue || '[]'); } catch (err) {}
+            normalizeAllStoredActivities();
+            populateMonthSelects();
+            renderDashboard();
+            renderRecentTable();
+            renderAnalytics();
+        } else if (e.key === 'clientData') {
+            try { clientData = JSON.parse(e.newValue || '[]'); } catch (err) {}
+            renderClientTable();
+        } else if (e.key === 'FTL_TRAINER_LIST') {
+            try { trainerList = JSON.parse(e.newValue || '[]'); } catch (err) {}
+            refreshAllTrainerUI();
+            renderDashboard();
+        }
+    });
 
     // =========================================================================
     // INISIALISASI PORTAL SAAT HALAMAN DIMUAT
     // =========================================================================
-    window.addEventListener('DOMContentLoaded', () => {
-        const urlInput = document.getElementById('profCloudUrl');
-        if (urlInput && !urlInput.value.trim()) {
-            urlInput.value = getCloudScriptUrl();
-        }
-
+    document.addEventListener('DOMContentLoaded', () => {
         normalizeAllStoredActivities();
-        checkAuthState();
-        ensureDefaultAIPasswordHash();
         applyManagerProfileUI();
         refreshAllTrainerUI();
+        populateMonthSelects();
         refreshAILockUI();
+        renderAIKanban();
+        renderAIArchive();
+        renderAIAgentRoster();
 
-        const initDateInp = document.getElementById('inputDate');
-        if (initDateInp && !initDateInp.value) initDateInp.value = localDateStr();
+        const inputDateEl = document.getElementById('inputDate');
+        if (inputDateEl && !inputDateEl.value) {
+            inputDateEl.value = localDateStr();
+        }
 
-        updateRealtimeClock();
-        setInterval(updateRealtimeClock, 1000);
+        if ('Notification' in window && Notification.permission === 'granted') {
+            const alarmTxt = document.getElementById('alarmStatusText');
+            if (alarmTxt) alarmTxt.innerText = 'Alarm 18:00 Aktif';
+        }
 
-        switchTab('dashboard');
-        renderRecentTable();
-        renderClientTable();
-        renderDashboard();
-
-        // Tarik data terbaru dari Cloud secara otomatis 1 detik setelah halaman dimuat
-        setTimeout(() => {
-            if (localStorage.getItem('FTL_IS_AUTHENTICATED') === 'true' && managerProfile.autoSync !== false) {
+        // Cek status sesi login
+        const isLoggedIn = sessionStorage.getItem('FTL_MANAGER_LOGGED_IN') === 'true';
+        const authOverlay = document.getElementById('authModalOverlay');
+        if (isLoggedIn && authOverlay) {
+            authOverlay.classList.add('hidden');
+            if (managerProfile.autoSync !== false) {
                 syncCloudToManager(true);
             }
-        }, 1000);
+        }
+
+        renderDashboard();
+        renderRecentTable();
+        renderClientTable();
+        renderAnalytics();
+        startRealtimeClockAndAlarm();
     });
+</script>
+</body>
+</html>
 </script>
 </body>
 </html>
