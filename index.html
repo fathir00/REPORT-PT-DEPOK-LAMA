@@ -224,8 +224,8 @@
                     <span class="text-[10px] font-bold uppercase tracking-widest text-gray-500 px-3 block mb-2">AKSI &amp; SINKRONISASI</span>
                     <div class="space-y-2 px-1">
                         <button type="button" onclick="syncCloudToManager(false)" class="w-full py-2 px-3 rounded-xl text-xs font-bold bg-emerald-900/40 hover:bg-emerald-900/60 text-emerald-400 border border-emerald-800/50 flex items-center justify-between transition">
-                            <span class="flex items-center"><i id="sidebarSyncIcon" class="fa-solid fa-rotate mr-2"></i><span id="syncBtnText">Sync Cloud</span></span>
-                            <span id="sidebarAutoSyncBadge" class="text-[9px] bg-emerald-500/20 text-emerald-300 px-1.5 py-0.5 rounded font-extrabold">AUTO 30s</span>
+                            <span class="flex items-center"><i class="fa-solid fa-rotate mr-2"></i><span id="syncBtnText">Sync Cloud</span></span>
+                            <i class="fa-solid fa-cloud text-[10px]"></i>
                         </button>
 
                         <button type="button" onclick="requestNotificationPermission()" id="btn-alarm" class="w-full py-2 px-3 rounded-xl text-xs font-bold bg-gray-800/60 hover:bg-gray-800 text-yellow-400 border border-gray-700/50 flex items-center justify-between transition">
@@ -282,15 +282,8 @@
                 <p class="text-[11px] text-gray-400">Análise e extração de métricas operacionais Depok Lama</p>
             </div>
 
-            <!-- REALTIME CLOCK, AUTO-SYNC STATUS & QUICK ACTIONS -->
-            <div class="flex flex-wrap items-center gap-2 sm:gap-3">
-                <button type="button" onclick="syncCloudToManager(false)" title="Klik untuk Sinkronisasi Manual Sekarang" class="bg-[#111827] hover:bg-gray-800 border border-gray-800 px-2.5 sm:px-3 py-1.5 rounded-xl text-left transition flex items-center gap-2">
-                    <i id="headerSyncIcon" class="fa-solid fa-rotate text-emerald-400 text-xs"></i>
-                    <div class="leading-tight">
-                        <div id="headerSyncStatusText" class="text-[10px] font-extrabold text-emerald-400">Auto-Sync Aktif (30 dtk)</div>
-                        <div id="headerLastSyncTime" class="text-[9px] text-gray-400 font-mono">Menghubungkan Cloud...</div>
-                    </div>
-                </button>
+            <!-- REALTIME CLOCK & QUICK ACTIONS -->
+            <div class="flex items-center space-x-3">
                 <button type="button" onclick="switchTab('settings')" title="Pengaturan & Profil" class="bg-[#111827] hover:bg-gray-800 border border-gray-800 px-3 py-2 rounded-xl text-xs text-gray-300 flex items-center space-x-2 transition">
                     <i class="fa-solid fa-user-circle text-blue-400"></i>
                     <span id="headerManagerBadge" class="hidden sm:inline font-bold">Fathir</span>
@@ -1261,18 +1254,15 @@
 
                 <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
                     <div class="lg:col-span-7 bg-[#111827] p-5 rounded-2xl border border-gray-800 shadow-xl space-y-4">
-                        <div class="flex flex-wrap justify-between items-center gap-2">
-                            <h4 class="text-sm font-black text-white">Matriks Run-Rate &amp; Proyeksi Komisi Smart Coach</h4>
-                            <span class="text-[10px] font-bold bg-emerald-950/70 text-emerald-300 border border-emerald-800/70 px-2.5 py-0.5 rounded-full">Skema Resmi Portal Trainer (Poin &times; Rp 1.000 + Conduct Tier)</span>
-                        </div>
+                        <h4 class="text-sm font-black text-white">Matriks Run-Rate &amp; Proyeksi Komisi Trainer</h4>
                         <div class="overflow-x-auto rounded-xl border border-gray-800">
                             <table class="w-full text-left text-xs sm:text-sm">
                                 <thead class="bg-[#0b0f19] text-gray-400 border-b border-gray-800 text-xs uppercase">
                                     <tr>
                                         <th class="p-3">Trainer</th>
                                         <th class="p-3">Poin / Run-Rate</th>
-                                        <th class="p-3">Bundling &amp; Conduct</th>
-                                        <th class="p-3">Est. Komisi (Smart Coach)</th>
+                                        <th class="p-3">Bundling</th>
+                                        <th class="p-3">Est. Komisi</th>
                                         <th class="p-3">Status Pace</th>
                                     </tr>
                                 </thead>
@@ -1562,7 +1552,7 @@
                             <div class="flex flex-wrap items-center justify-between gap-2 pt-2">
                                 <label class="inline-flex items-center gap-2 text-xs text-gray-300 cursor-pointer">
                                     <input type="checkbox" id="settingsAutoSyncToggle" onchange="saveAutoSyncPref()" class="w-4 h-4 rounded bg-gray-900 border-gray-700 text-blue-600">
-                                    <span>Auto-Sync Otomatis (Saat Buka Halaman, Tiap 30 Detik &amp; Kembali Aktif di HP/Laptop)</span>
+                                    <span>Auto-Sync Cloud saat login</span>
                                 </label>
                                 <div class="flex items-center gap-2">
                                     <button type="button" onclick="pushAllLocalDataToCloud()" class="bg-emerald-900/50 hover:bg-emerald-800 text-emerald-300 border border-emerald-700 font-bold px-3.5 py-2 rounded-xl text-xs transition">
@@ -2323,80 +2313,27 @@ function doPost(e) {
         return appData.filter(item => normalizeEntryDateStr(item.date).startsWith(selectedMonth));
     }
 
-    // Perhitungan Komisi Smart Coach (100% identik dengan Portal Trainer / trainer.html)
-    function calculateSmartCoachCommission(points, conduct) {
+    function calculateCommission(points, conduct) {
         const pts = parseFloat(points) || 0;
         const cnd = parseInt(conduct, 10) || 0;
-        let feePerSession = 0;
-        let code = "FC";
-
-        if (pts >= 4700) {
-            code = "AC";
-            feePerSession = 95000;
-        } else if (pts >= 3500) {
-            if (cnd >= 100) { code = "ZC1"; feePerSession = 92000; }
-            else { code = "ZC0"; feePerSession = 60000; }
-        } else if (pts >= 2700) {
-            if (cnd >= 100) { code = "YC1"; feePerSession = 88000; }
-            else { code = "YC0"; feePerSession = 55000; }
-        } else if (pts >= 2300) {
-            if (cnd > 110) { code = "XC2"; feePerSession = 82000; }
-            else if (cnd >= 70) { code = "XC1"; feePerSession = 50000; }
-            else { code = "XC0"; feePerSession = 35000; }
-        } else if (pts >= 2000) {
-            if (cnd > 110) { code = "WC2"; feePerSession = 75000; }
-            else if (cnd >= 70) { code = "WC1"; feePerSession = 45000; }
-            else { code = "WC0"; feePerSession = 0; }
-        } else if (pts >= 1600) {
-            if (cnd > 110) { code = "VC2"; feePerSession = 50000; }
-            else if (cnd >= 70) { code = "VC1"; feePerSession = 35000; }
-            else { code = "VC0"; feePerSession = 0; }
-        } else if (pts >= 700) {
-            if (cnd > 110) { code = "NC2"; feePerSession = 35000; }
-            else if (cnd >= 70) { code = "NC1"; feePerSession = 20000; }
-            else { code = "NC0"; feePerSession = 0; }
-        } else {
-            code = "FC";
-            feePerSession = 0;
+        let ratePerPoint = 15000;
+        let code = 'T1 (Base)';
+        if (pts >= 5000) {
+            ratePerPoint = 25000;
+            code = 'T4 (Elite)';
+        } else if (pts >= INDIVIDUAL_SOB_TARGET) {
+            ratePerPoint = 21000;
+            code = 'T3 (SOB+)';
+        } else if (pts >= 1500) {
+            ratePerPoint = 18000;
+            code = 'T2 (Mid)';
         }
-
-        const pointCommission = pts * 1000;
-        const conductCommission = cnd * feePerSession;
-        const totalCommission = Math.round(pointCommission + conductCommission);
-
-        let nextGoalText = "";
-        if (pts < 700) {
-            nextGoalText = "Kejar +" + (700 - pts).toLocaleString('id-ID') + " Poin lagi untuk capai Tier NC!";
-        } else if (feePerSession === 0 && cnd < 70) {
-            nextGoalText = "Kejar +" + (70 - cnd) + " Conduct lagi untuk buka Fee Sesi Tier " + code + "!";
-        } else if (pts < 1600) {
-            nextGoalText = "Kejar +" + (1600 - pts).toLocaleString('id-ID') + " Poin lagi untuk Tier VC!";
-        } else if (pts < 2000) {
-            nextGoalText = "Kejar +" + (2000 - pts).toLocaleString('id-ID') + " Poin lagi untuk Tier WC!";
-        } else if (pts < 2300) {
-            nextGoalText = "Kejar +" + (2300 - pts).toLocaleString('id-ID') + " Poin lagi untuk Tier XC!";
-        } else if (pts < 2700) {
-            nextGoalText = "Kejar +" + (2700 - pts).toLocaleString('id-ID') + " Poin lagi untuk Tier YC!";
-        } else if (pts < 3500) {
-            nextGoalText = "Kejar +" + (3500 - pts).toLocaleString('id-ID') + " Poin lagi untuk Tier ZC!";
-        } else if (pts < 4700) {
-            nextGoalText = "Kejar +" + (4700 - pts).toLocaleString('id-ID') + " Poin lagi untuk Tier Tertinggi AC!";
-        } else {
-            nextGoalText = "Tier Tertinggi (Tier AC)!";
-        }
-
+        const salesComm = pts * ratePerPoint;
+        const conductBonus = cnd * 35000;
         return {
-            feePerSession,
             code,
-            pointCommission: Math.round(pointCommission),
-            conductCommission: Math.round(conductCommission),
-            totalCommission,
-            nextGoalText
+            totalCommission: Math.round(salesComm + conductBonus)
         };
-    }
-
-    function calculateCommission(points, conduct) {
-        return calculateSmartCoachCommission(points, conduct);
     }
 
     // --- NAVIGASI TAB UTAMA & SUB-TAB DASHBOARD ---
@@ -2585,12 +2522,7 @@ function doPost(e) {
         }
         const dmyMatch = s.match(/^(\d{1,2})[-/](\d{1,2})[-/](\d{4})/);
         if (dmyMatch) {
-            const p1 = parseInt(dmyMatch[1], 10);
-            const p2 = parseInt(dmyMatch[2], 10);
-            const yyyy = dmyMatch[3];
-            let dd = p1, mm = p2;
-            if (p2 > 12) { mm = p1; dd = p2; }
-            return `${yyyy}-${String(mm).padStart(2, '0')}-${String(dd).padStart(2, '0')}`;
+            return `${dmyMatch[3]}-${dmyMatch[2].padStart(2, '0')}-${dmyMatch[1].padStart(2, '0')}`;
         }
         const dMonY = s.match(/^(\d{1,2})[-/\s]([A-Za-z]{3,})[-/\s](\d{2,4})/);
         if (dMonY) {
@@ -2646,21 +2578,6 @@ function doPost(e) {
                     followupGO: Boolean(raw.followupGO || raw.Followup_GO)
                 }
         };
-    }
-
-    // Signature unik entri aktivitas (disamakan dengan trainer.html agar laporan 0 poin dengan conduct/RA tetap akurat & anti-duplikat)
-    function getActivityEntrySignature(item) {
-        if (!item) return '';
-        if (item.id !== undefined && item.id !== null && String(item.id).trim() !== '') {
-            return `id:${String(item.id).trim()}`;
-        }
-        const name = normalizeIdentityKey(item.trainer || item.nama || '');
-        const dt = normalizeEntryDateStr(item.date || item.tanggal);
-        const pts = parseFloat(item.points) || 0;
-        const bnd = parseInt(item.bundling, 10) || 0;
-        const cnd = parseInt(item.conduct, 10) || 0;
-        const ra = parseInt(item.ra, 10) || 0;
-        return `sig:${name}|${dt}|${pts}|${bnd}|${cnd}|${ra}`;
     }
 
     function normalizeAllStoredActivities() {
@@ -5115,18 +5032,14 @@ function doPost(e) {
             const totalPts = tLogs.reduce((a, b) => a + (parseFloat(b.points) || 0), 0);
             const totalConduct = tLogs.reduce((a, b) => a + (parseInt(b.conduct, 10) || 0), 0);
             const totalBundling = tLogs.reduce((a, b) => a + (parseInt(b.bundling, 10) || 0), 0);
-            const commData = calculateSmartCoachCommission(totalPts, totalConduct);
+            const commData = calculateCommission(totalPts, totalConduct);
             return {
                 name: t,
                 points: totalPts,
                 conduct: totalConduct,
                 bundling: totalBundling,
                 commission: commData.totalCommission,
-                pointCommission: commData.pointCommission,
-                conductCommission: commData.conductCommission,
-                feePerSession: commData.feePerSession,
-                commCode: commData.code,
-                nextGoalText: commData.nextGoalText
+                commCode: commData.code
             };
         });
 
@@ -5165,8 +5078,8 @@ function doPost(e) {
                         <span class="font-semibold text-xs text-gray-200">${t.name}</span>
                     </div>
                     <div class="text-right">
-                        <div class="font-extrabold text-xs text-blue-400">${t.points.toLocaleString('id-ID')} Poin <span class="text-gray-500 font-normal">(${t.conduct} Sesi)</span></div>
-                        <div class="text-[10px] text-emerald-400 font-semibold">${t.commCode} (Rp ${t.feePerSession.toLocaleString('id-ID')}/sesi) &bull; Est. Rp ${t.commission.toLocaleString('id-ID')}</div>
+                        <div class="font-extrabold text-xs text-blue-400">${t.points.toLocaleString('id-ID')} Poin</div>
+                        <div class="text-[10px] text-emerald-400 font-semibold">${t.commCode} | Est. Rp ${t.commission.toLocaleString('id-ID')}</div>
                     </div>
                 </div>
             `;
@@ -5593,18 +5506,14 @@ function doPost(e) {
             const totalPts = tLogs.reduce((a, b) => a + (parseFloat(b.points) || 0), 0);
             const totalConduct = tLogs.reduce((a, b) => a + (parseInt(b.conduct, 10) || 0), 0);
             const totalBundling = tLogs.reduce((a, b) => a + (parseInt(b.bundling, 10) || 0), 0);
-            const commData = calculateSmartCoachCommission(totalPts, totalConduct);
+            const commData = calculateCommission(totalPts, totalConduct);
             return {
                 name: t,
                 points: totalPts,
                 conduct: totalConduct,
                 bundling: totalBundling,
                 commission: commData.totalCommission,
-                pointCommission: commData.pointCommission,
-                conductCommission: commData.conductCommission,
-                feePerSession: commData.feePerSession,
-                commCode: commData.code,
-                nextGoalText: commData.nextGoalText
+                commCode: commData.code
             };
         }).sort((a, b) => b.points - a.points);
 
@@ -5624,19 +5533,10 @@ function doPost(e) {
 
             return `
                 <tr class="${rowBg} transition">
-                    <td class="p-3 font-semibold text-white">
-                        <div>${s.name}</div>
-                        <div class="text-[10px] text-gray-400 font-normal mt-0.5">${s.nextGoalText}</div>
-                    </td>
+                    <td class="p-3 font-semibold text-white">${s.name}</td>
                     <td class="p-3 font-bold text-blue-400">${s.points.toLocaleString('id-ID')} / ${targetRunRate.toLocaleString('id-ID')}</td>
-                    <td class="p-3">
-                        <div class="font-semibold text-emerald-400">${s.bundling} Unit Bundling</div>
-                        <div class="text-[10px] text-sky-400 font-semibold">${s.conduct} Sesi Conduct</div>
-                    </td>
-                    <td class="p-3">
-                        <div class="font-extrabold text-emerald-400">${s.commCode} &bull; Rp ${s.commission.toLocaleString('id-ID')}</div>
-                        <div class="text-[10px] text-gray-400 mt-0.5">Poin: Rp ${s.pointCommission.toLocaleString('id-ID')} + Conduct: Rp ${s.conductCommission.toLocaleString('id-ID')} (Rp ${s.feePerSession.toLocaleString('id-ID')}/sesi)</div>
-                    </td>
+                    <td class="p-3 font-semibold text-emerald-400">${s.bundling} Unit</td>
+                    <td class="p-3 font-bold text-emerald-400">${s.commCode} | Rp ${s.commission.toLocaleString('id-ID')}</td>
                     <td class="p-3">${statusBadge}</td>
                 </tr>
             `;
@@ -6171,7 +6071,7 @@ function doPost(e) {
             const ra = logs.reduce((a, b) => a + (parseInt(b.ra, 10) || 0), 0);
             const nonRaDays = logs.filter(d => (parseInt(d.conduct, 10) || 0) < 5 && (parseInt(d.ra, 10) || 0) < 1).length;
             const reportedToday = appData.some(d => isSameTrainerName(d.trainer, t) && normalizeEntryDateStr(d.date) === todayStr);
-            const comm = calculateSmartCoachCommission(pts, cnd);
+            const comm = calculateCommission(pts, cnd);
             return {
                 name: t,
                 points: pts,
@@ -6183,11 +6083,7 @@ function doPost(e) {
                 sobGap: Math.max(INDIVIDUAL_SOB_TARGET - pts, 0),
                 runRateGap: Math.max(runRateTarget - pts, 0),
                 commission: comm.totalCommission,
-                pointCommission: comm.pointCommission,
-                conductCommission: comm.conductCommission,
-                feePerSession: comm.feePerSession,
-                commCode: comm.code,
-                nextGoalText: comm.nextGoalText
+                commCode: comm.code
             };
         }).sort((a, b) => b.points - a.points);
 
@@ -6338,18 +6234,15 @@ function doPost(e) {
                     <td class="p-2 text-right text-blue-400 font-bold">${t.points.toLocaleString('id-ID')}</td>
                     <td class="p-2 text-right text-emerald-400 font-bold">${t.bundling} Unit</td>
                     <td class="p-2 text-right text-gray-300">${t.conduct} Sesi</td>
-                    <td class="p-2 text-center"><span class="bg-blue-950 text-blue-300 border border-blue-800 px-1.5 py-0.5 rounded text-[10px] font-bold">${t.commCode} (Rp ${t.feePerSession.toLocaleString('id-ID')}/sesi)</span></td>
-                    <td class="p-2 text-right font-extrabold text-emerald-400">
-                        <div>Rp ${t.commission.toLocaleString('id-ID')}</div>
-                        <div class="text-[9px] text-gray-400 font-normal">Poin: Rp ${t.pointCommission.toLocaleString('id-ID')} + Conduct: Rp ${t.conductCommission.toLocaleString('id-ID')}</div>
-                    </td>
+                    <td class="p-2 text-center"><span class="bg-blue-950 text-blue-300 border border-blue-800 px-1.5 py-0.5 rounded text-[10px] font-bold">${t.commCode}</span></td>
+                    <td class="p-2 text-right font-extrabold text-emerald-400">Rp ${t.commission.toLocaleString('id-ID')}</td>
                 </tr>
             `).join('');
 
             return {
-                badge: 'JAWABAN LANGSUNG: EVALUASI BUNDLING & PROYEKSI KOMISI SMART COACH',
+                badge: 'JAWABAN LANGSUNG: EVALUASI BUNDLING & PROYEKSI KOMISI',
                 summaryHTML: `
-                    <p>Total penjualan divisi pada <strong>${snap.periodLabel}</strong> adalah <strong>${snap.divBundling} Unit Bundling</strong> dan <strong>${snap.divPoints.toLocaleString('id-ID')} Poin</strong> dengan total proyeksi komisi Smart Coach tim sebesar <strong>Rp ${totalEstComm.toLocaleString('id-ID')}</strong> (Komisi Poin Rp 1.000/poin + Komisi Sesi Conduct sesuai Tier).</p>
+                    <p>Total penjualan divisi pada <strong>${snap.periodLabel}</strong> adalah <strong>${snap.divBundling} Unit Bundling</strong> dan <strong>${snap.divPoints.toLocaleString('id-ID')} Poin</strong> dengan total proyeksi komisi tim sebesar <strong>Rp ${totalEstComm.toLocaleString('id-ID')}</strong>.</p>
                 `,
                 tableHTML: `
                     <div class="overflow-x-auto rounded-xl border border-gray-800 mt-3">
@@ -6361,7 +6254,7 @@ function doPost(e) {
                                     <th class="p-2 text-right">Poin</th>
                                     <th class="p-2 text-right">Bundling</th>
                                     <th class="p-2 text-right">Conduct</th>
-                                    <th class="p-2 text-center">Tier &amp; Fee/Sesi</th>
+                                    <th class="p-2 text-center">Tier</th>
                                     <th class="p-2 text-right">Est. Komisi</th>
                                 </tr>
                             </thead>
@@ -7131,150 +7024,30 @@ function doPost(e) {
         }
     }
 
-    // --- CLOUD SYNC & AUTO-SYNC ENGINE (REALTIME HP & LAPTOP, IDENTIK DENGAN TRAINER.HTML) ---
-    const MANAGER_PENDING_QUEUE_KEY = 'ftl_manager_pending_queue_v1';
-    const AUTO_SYNC_INTERVAL_MS = 30000; // 30 detik (sama persis dengan trainer.html)
-    let isManagerSyncing = false;
-    let autoSyncTimerId = null;
-
-    function getManagerPendingQueue() {
-        try {
-            const q = JSON.parse(localStorage.getItem(MANAGER_PENDING_QUEUE_KEY) || '[]');
-            return Array.isArray(q) ? q : [];
-        } catch (e) {
-            return [];
-        }
-    }
-
-    function saveManagerPendingQueue(queue) {
-        try {
-            localStorage.setItem(MANAGER_PENDING_QUEUE_KEY, JSON.stringify(queue));
-        } catch (e) {}
-    }
-
-    function updateSyncIndicators(status, customLabel = '') {
-        const headerStatusEl = document.getElementById('headerSyncStatusText');
-        const headerTimeEl = document.getElementById('headerLastSyncTime');
-        const headerIconEl = document.getElementById('headerSyncIcon');
-        const sidebarIconEl = document.getElementById('sidebarSyncIcon');
-        const syncTextEl = document.getElementById('syncBtnText');
-
-        const isAutoEnabled = managerProfile.autoSync !== false;
-        const autoTag = isAutoEnabled ? 'Auto-Sync 30 dtk' : 'Manual Sync';
-
-        if (status === 'syncing') {
-            if (headerIconEl) headerIconEl.className = 'fa-solid fa-rotate fa-spin text-blue-400 text-xs';
-            if (sidebarIconEl) sidebarIconEl.className = 'fa-solid fa-rotate fa-spin mr-2';
-            if (syncTextEl) syncTextEl.innerText = 'Syncing...';
-            if (headerStatusEl) {
-                headerStatusEl.innerText = 'Menyinkronkan Cloud...';
-                headerStatusEl.className = 'text-[10px] font-extrabold text-blue-400';
-            }
-        } else if (status === 'ok') {
-            const nowTime = new Date().toLocaleTimeString('id-ID', {
-                timeZone: 'Asia/Jakarta',
-                hour: '2-digit',
-                minute: '2-digit',
-                second: '2-digit',
-                hour12: false
-            });
-            if (headerIconEl) headerIconEl.className = 'fa-solid fa-cloud-check text-emerald-400 text-xs';
-            if (sidebarIconEl) sidebarIconEl.className = 'fa-solid fa-rotate mr-2';
-            if (syncTextEl) syncTextEl.innerText = 'Sync Cloud';
-            if (headerStatusEl) {
-                headerStatusEl.innerText = customLabel || `Cloud Sinkron (${autoTag})`;
-                headerStatusEl.className = 'text-[10px] font-extrabold text-emerald-400';
-            }
-            if (headerTimeEl) {
-                headerTimeEl.innerText = `Terakhir: ${nowTime} WIB`;
-            }
-        } else if (status === 'offline') {
-            if (headerIconEl) headerIconEl.className = 'fa-solid fa-wifi text-amber-400 text-xs';
-            if (sidebarIconEl) sidebarIconEl.className = 'fa-solid fa-rotate mr-2';
-            if (syncTextEl) syncTextEl.innerText = 'Sync Cloud';
-            if (headerStatusEl) {
-                headerStatusEl.innerText = 'Offline (Cache Lokal Aktif)';
-                headerStatusEl.className = 'text-[10px] font-extrabold text-amber-400';
-            }
-            if (headerTimeEl) {
-                headerTimeEl.innerText = 'Akan auto-sync saat online';
-            }
-        } else if (status === 'error') {
-            if (headerIconEl) headerIconEl.className = 'fa-solid fa-triangle-exclamation text-red-400 text-xs';
-            if (sidebarIconEl) sidebarIconEl.className = 'fa-solid fa-rotate mr-2';
-            if (syncTextEl) syncTextEl.innerText = 'Sync Cloud';
-            if (headerStatusEl) {
-                headerStatusEl.innerText = 'Sync Tertunda (Cek Koneksi)';
-                headerStatusEl.className = 'text-[10px] font-extrabold text-red-400';
-            }
-            if (headerTimeEl) {
-                headerTimeEl.innerText = customLabel || `Coba ulang (${autoTag})`;
-            }
-        }
-    }
-
-    async function flushManagerPendingQueue() {
-        const scriptUrl = getCloudScriptUrl();
-        if (!scriptUrl) return;
-        const queue = getManagerPendingQueue();
-        if (!queue.length) return;
-
-        const remaining = [];
-        for (const item of queue) {
-            try {
-                await fetch(scriptUrl, {
-                    method: 'POST',
-                    mode: 'no-cors',
-                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                    body: JSON.stringify(item.payload)
-                });
-            } catch (err) {
-                remaining.push(item);
-            }
-        }
-        saveManagerPendingQueue(remaining);
-    }
-
+    // --- CLOUD SYNC LOGIC (CORS-SAFE GOOGLE APPS SCRIPT LINTAS LAPTOP & HP) ---
     function syncSingleEntryToCloud(entry) {
         const scriptUrl = getCloudScriptUrl();
         if (!scriptUrl) return;
-        const payload = { action: 'add_activity', ...entry };
         fetch(scriptUrl, {
             method: 'POST',
             mode: 'no-cors',
             headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-            body: JSON.stringify(payload)
-        }).then(() => {
-            // Tarik ulang konfirmasi dari Cloud setelah 1.8 detik agar sinkron dengan Google Sheets
-            setTimeout(() => syncCloudToManager(true), 1800);
-        }).catch(err => {
-            console.warn("Sync error, masuk antrean offline:", err);
-            const q = getManagerPendingQueue();
-            q.push({ type: 'activity', payload, queuedAt: Date.now() });
-            saveManagerPendingQueue(q);
-            updateSyncIndicators('offline');
-        });
+            body: JSON.stringify({ action: 'add_activity', ...entry })
+        }).catch(err => console.warn("Sync error:", err));
     }
 
     function syncClientDataToCloud() {
         const scriptUrl = getCloudScriptUrl();
         if (!scriptUrl) return;
-        const payload = {
-            action: 'sync_clients',
-            clients: clientData
-        };
         fetch(scriptUrl, {
             method: 'POST',
             mode: 'no-cors',
             headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-            body: JSON.stringify(payload)
-        }).catch(err => {
-            console.warn("Client sync error, masuk antrean offline:", err);
-            const q = getManagerPendingQueue().filter(x => x.type !== 'clients');
-            q.push({ type: 'clients', payload, queuedAt: Date.now() });
-            saveManagerPendingQueue(q);
-            updateSyncIndicators('offline');
-        });
+            body: JSON.stringify({
+                action: 'sync_clients',
+                clients: clientData
+            })
+        }).catch(err => console.warn("Client sync error:", err));
     }
 
     async function pushAllLocalDataToCloud() {
@@ -7299,25 +7072,13 @@ function doPost(e) {
                     trainerList: trainerList
                 })
             });
-            saveManagerPendingQueue([]);
             showToast(`Berhasil mengirim ${appData.length} aktivitas & ${clientData.length} member PT ke Cloud!`, "success");
-            setTimeout(() => syncCloudToManager(true), 1500);
         } catch (err) {
             showToast("Gagal mengirim data ke Cloud. Periksa koneksi internet.", "error");
         }
     }
 
     async function syncCloudToManager(isSilent = false) {
-        if (isManagerSyncing) return;
-
-        if (typeof navigator !== 'undefined' && navigator.onLine === false) {
-            updateSyncIndicators('offline');
-            if (!isSilent) {
-                showToast("Perangkat sedang offline. Menampilkan data cache lokal.", "warning");
-            }
-            return;
-        }
-
         const urlInp = document.getElementById('profCloudUrl');
         let scriptUrl = (urlInp && urlInp.value.trim()) ? urlInp.value.trim() : getCloudScriptUrl();
         if (!scriptUrl) {
@@ -7329,18 +7090,14 @@ function doPost(e) {
         }
         scriptUrl = setCloudScriptUrl(scriptUrl);
 
-        isManagerSyncing = true;
-        updateSyncIndicators('syncing');
+        const syncText = document.getElementById('syncBtnText');
+        if (syncText) syncText.innerText = "Syncing...";
 
         try {
-            // Kirim ulang antrean offline (jika ada) sebelum menarik snapshot terbaru
-            await flushManagerPendingQueue();
-
             const sep = scriptUrl.includes('?') ? '&' : '?';
-            const res = await fetch(`${scriptUrl}${sep}type=trainer_stats&t=${Date.now()}`, {
+            const res = await fetch(`${scriptUrl}${sep}t=${Date.now()}`, {
                 method: 'GET',
-                redirect: 'follow',
-                cache: 'no-store'
+                redirect: 'follow'
             });
             const rawText = await res.text();
             const rawCloud = JSON.parse(rawText);
@@ -7353,44 +7110,20 @@ function doPost(e) {
             } else if (rawCloud && typeof rawCloud === 'object') {
                 if (Array.isArray(rawCloud.activities)) incomingActivities = rawCloud.activities;
                 else if (Array.isArray(rawCloud.data)) incomingActivities = rawCloud.data;
-                else if (Array.isArray(rawCloud.trainer_stats)) incomingActivities = rawCloud.trainer_stats;
                 if (Array.isArray(rawCloud.clients)) incomingClients = rawCloud.clients;
             }
 
             let addedAct = 0;
-            let updatedAct = 0;
             if (incomingActivities.length > 0) {
-                const existingSigSet = new Set(appData.map(item => getActivityEntrySignature(item)));
-                const existingById = new Map();
-                appData.forEach((item, idx) => {
-                    if (item && item.id !== undefined && item.id !== null) {
-                        existingById.set(String(item.id), idx);
-                    }
-                });
-
                 incomingActivities.forEach(item => {
                     const norm = normalizeActivityRecord(item);
                     if (!norm) return;
-                    const sig = getActivityEntrySignature(norm);
-
-                    if (existingById.has(String(norm.id))) {
-                        const idx = existingById.get(String(norm.id));
-                        const prev = appData[idx];
-                        if (
-                            prev.points !== norm.points ||
-                            prev.bundling !== norm.bundling ||
-                            prev.conduct !== norm.conduct ||
-                            prev.ra !== norm.ra ||
-                            prev.date !== norm.date ||
-                            prev.trainer !== norm.trainer
-                        ) {
-                            appData[idx] = norm;
-                            updatedAct++;
-                        }
-                    } else if (!existingSigSet.has(sig)) {
+                    const exists = appData.some(local =>
+                        (local.id && norm.id && String(local.id) === String(norm.id)) ||
+                        (isSameTrainerName(local.trainer, norm.trainer) && normalizeEntryDateStr(local.date) === norm.date && Number(local.points) === Number(norm.points))
+                    );
+                    if (!exists) {
                         appData.push(norm);
-                        existingSigSet.add(sig);
-                        existingById.set(String(norm.id), appData.length - 1);
                         addedAct++;
                     }
                 });
@@ -7408,11 +7141,8 @@ function doPost(e) {
                         (local.name.toLowerCase() === String(c.name).toLowerCase() && isSameTrainerName(local.trainer, c.trainer))
                     );
                     if (idx !== -1) {
-                        const merged = { ...clientData[idx], ...c, id: String(clientData[idx].id) };
-                        if (JSON.stringify(merged) !== JSON.stringify(clientData[idx])) {
-                            clientData[idx] = merged;
-                            updatedCli++;
-                        }
+                        clientData[idx] = { ...clientData[idx], ...c, id: String(clientData[idx].id) };
+                        updatedCli++;
                     } else {
                         clientData.push({ ...c, id: incomingId });
                         addedCli++;
@@ -7426,77 +7156,25 @@ function doPost(e) {
             renderClientTable();
             renderDashboard();
             renderAnalytics();
-            renderMonthlyEvaluation();
             updateCloudStatusUI('ok');
 
-            const pendingLeft = getManagerPendingQueue().length;
-            const statusLabel = pendingLeft > 0
-                ? `Cloud Sinkron (${pendingLeft} antrean)`
-                : `Cloud Sinkron • ${appData.length} Log`;
-            updateSyncIndicators('ok', statusLabel);
-
             if (!isSilent) {
-                if (addedAct > 0 || updatedAct > 0 || addedCli > 0 || updatedCli > 0) {
-                    showToast(`Sync Cloud berhasil! +${addedAct} aktivitas baru (${updatedAct} diperbarui), +${addedCli} member baru (${updatedCli} diperbarui).`, "success");
+                if (addedAct > 0 || addedCli > 0 || updatedCli > 0) {
+                    showToast(`Sync Cloud berhasil! +${addedAct} aktivitas, +${addedCli} member baru (${updatedCli} diperbarui).`, "success");
                 } else {
-                    showToast("Data HP & Laptop sudah sinkron 100% dengan Cloud terbaru.", "info");
+                    showToast("Data laptop & HP sudah sinkron dengan Cloud terbaru.", "info");
                 }
             }
         } catch (err) {
             console.warn("Cloud fetch warning:", err);
             updateCloudStatusUI('error', `Gagal terhubung ke server Cloud. Pastikan Google Script sudah di-deploy sebagai Web App (Anyone). (${err.message || 'Failed to fetch'})`);
-            updateSyncIndicators('error', 'Gagal terhubung ke Cloud');
             if (!isSilent) {
                 showToast("Gagal menarik data dari Cloud (Failed to fetch). Klik tombol 'Perbaiki & Kode Script' di banner atas.", "error");
             }
         } finally {
-            isManagerSyncing = false;
+            if (syncText) syncText.innerText = "Sync Cloud";
         }
     }
-
-    function startAutoSyncEngine() {
-        if (autoSyncTimerId) {
-            clearInterval(autoSyncTimerId);
-            autoSyncTimerId = null;
-        }
-
-        // Jalankan sync otomatis setiap 30 detik (saat tab aktif & autoSync aktif)
-        autoSyncTimerId = setInterval(() => {
-            if (managerProfile.autoSync !== false && !document.hidden && navigator.onLine !== false) {
-                syncCloudToManager(true);
-            }
-        }, AUTO_SYNC_INTERVAL_MS);
-    }
-
-    // Event lifecycle khusus HP (Android/iOS) & Laptop agar selalu auto-sync saat dibuka/kembali aktif
-    document.addEventListener('visibilitychange', () => {
-        if (!document.hidden && managerProfile.autoSync !== false) {
-            syncCloudToManager(true);
-        }
-    });
-
-    window.addEventListener('pageshow', (event) => {
-        if (managerProfile.autoSync !== false) {
-            syncCloudToManager(true);
-        }
-    });
-
-    window.addEventListener('focus', () => {
-        if (managerProfile.autoSync !== false && navigator.onLine !== false) {
-            syncCloudToManager(true);
-        }
-    });
-
-    window.addEventListener('online', () => {
-        if (managerProfile.autoSync !== false) {
-            showToast("Koneksi internet kembali aktif. Menyinkronkan data Cloud...", "info");
-            syncCloudToManager(true);
-        }
-    });
-
-    window.addEventListener('offline', () => {
-        updateSyncIndicators('offline');
-    });
 
     // --- REALTIME CLOCK WIB & ALARM 18:00 ---
     let lastAlarmTriggeredDate = '';
@@ -7542,7 +7220,7 @@ function doPost(e) {
     }
 
     // =========================================================================
-    // INISIALISASI PORTAL SAAT HALAMAN DIMUAT (AUTO-SYNC INSTAN DI HP & LAPTOP)
+    // INISIALISASI PORTAL SAAT HALAMAN DIMUAT
     // =========================================================================
     window.addEventListener('DOMContentLoaded', () => {
         const urlInput = document.getElementById('profCloudUrl');
@@ -7568,15 +7246,12 @@ function doPost(e) {
         renderClientTable();
         renderDashboard();
 
-        // Mulai mesin auto-sync (30 detik) & langsung tarik data Cloud saat halaman dibuka di HP/Laptop
-        startAutoSyncEngine();
-        if (managerProfile.autoSync !== false) {
-            setTimeout(() => {
+        // Tarik data terbaru dari Cloud secara otomatis 1 detik setelah halaman dimuat
+        setTimeout(() => {
+            if (localStorage.getItem('FTL_IS_AUTHENTICATED') === 'true' && managerProfile.autoSync !== false) {
                 syncCloudToManager(true);
-            }, 300);
-        } else {
-            updateSyncIndicators('ok', 'Manual Sync');
-        }
+            }
+        }, 1000);
     });
 </script>
 </body>
