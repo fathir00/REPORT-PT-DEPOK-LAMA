@@ -4,36 +4,92 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Portal Trainer & Dashboard Performa - FTL Blue</title>
+    <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <style> body { font-family: 'Inter', sans-serif; } </style>
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-canvas: #08090f;
+            --bg-shell: #0d0f18;
+            --bg-card: #141726;
+            --bg-card-inner: #0e101b;
+            --border-subtle: rgba(255, 255, 255, 0.07);
+            --accent-violet: #7c3aed;
+            --accent-indigo: #4f46e5;
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-canvas);
+            color: #e2e8f0;
+            background-image:
+                radial-gradient(circle at 12% 10%, rgba(124, 58, 237, 0.12), transparent 32%),
+                radial-gradient(circle at 88% 18%, rgba(244, 63, 94, 0.08), transparent 30%);
+        }
+        .finova-card {
+            background: linear-gradient(180deg, rgba(23, 26, 43, 0.96) 0%, rgba(18, 20, 34, 0.98) 100%);
+            border: 1px solid rgba(255, 255, 255, 0.07);
+            box-shadow: 0 18px 40px -15px rgba(0, 0, 0, 0.65), inset 0 1px 0 0 rgba(255, 255, 255, 0.05);
+        }
+        .finova-subcard {
+            background: rgba(12, 14, 24, 0.85);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+        }
+        .finova-violet-promo {
+            background: radial-gradient(circle at 85% 85%, rgba(168, 85, 247, 0.42) 0%, rgba(76, 29, 149, 0.52) 45%, rgba(15, 18, 32, 0.98) 100%);
+            border: 1px solid rgba(139, 92, 246, 0.30);
+            box-shadow: 0 18px 40px -15px rgba(109, 40, 217, 0.35), inset 0 1px 0 0 rgba(255, 255, 255, 0.08);
+        }
+        input[type="date"]::-webkit-calendar-picker-indicator {
+            filter: invert(0.85);
+            cursor: pointer;
+        }
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #0a0c14; }
+        ::-webkit-scrollbar-thumb { background: #262b42; border-radius: 9999px; }
+        ::-webkit-scrollbar-thumb:hover { background: #7c3aed; }
+    </style>
 </head>
-<body class="bg-gray-100 text-gray-800 pb-10">
+<body class="bg-[#08090f] text-gray-200 pb-10 min-h-screen">
 
-    <!-- Header Trainer -->
-    <header class="bg-black text-white shadow-xl sticky top-0 z-50 border-b-2 border-blue-600">
-        <div class="max-w-4xl mx-auto px-4 py-3 flex flex-wrap justify-between items-center gap-2">
+    <!-- TOAST NOTIFICATION CONTAINER (PENGGANTI ALERT) -->
+    <div id="toastContainer" class="fixed bottom-5 right-5 z-[10000] flex flex-col gap-2 max-w-sm pointer-events-none"></div>
+
+    <!-- Header Trainer (Selaras dengan Dashboard Manager) -->
+    <header class="bg-[#0d0f18]/90 backdrop-blur-md text-white sticky top-0 z-50 border-b border-white/[0.06]">
+        <div class="max-w-4xl mx-auto px-4 py-3.5 flex flex-wrap justify-between items-center gap-3">
             <div class="flex items-center space-x-3">
-                <div class="flex flex-col items-center justify-center bg-black px-2.5 py-1 rounded">
-                    <span class="text-2xl font-black italic tracking-tighter text-white leading-none" style="-webkit-text-stroke: 1px white; color: transparent;">FTL</span>
-                    <div class="w-full bg-gradient-to-r from-blue-900 via-blue-700 to-sky-400 mt-0.5 px-1 py-0.5 text-center transform -skew-x-12">
-                        <span class="text-[9px] font-black tracking-[0.2em] text-white uppercase block leading-none transform skew-x-12">BLUE</span>
-                    </div>
+                <div class="px-2.5 py-1.5 rounded-xl bg-[#111528] border border-blue-500/30 flex items-center justify-center shadow-lg shadow-blue-950/60 shrink-0">
+                    <svg class="w-[54px] h-[30px]" viewBox="0 0 220 112" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="FTL Blue Logo">
+                        <g transform="translate(38, 4) skewX(-19)">
+                            <!-- Huruf F, T, L -->
+                            <path d="M4 16 Q4 4 16 4 H56 V19 H20 V32 H48 V47 H20 V74 H4 Z" fill="#FFFFFF"/>
+                            <path d="M62 4 H118 V19 H98 V74 H82 V19 H62 Z" fill="#FFFFFF"/>
+                            <path d="M124 4 H140 V59 H174 V74 H136 Q124 74 124 62 Z" fill="#FFFFFF"/>
+                            <!-- Pita Bawah 3 Warna FTL BLUE -->
+                            <rect x="4" y="83" width="122" height="21" fill="#1B3B8B"/>
+                            <rect x="126" y="83" width="25" height="21" fill="#2563B8"/>
+                            <rect x="151" y="83" width="23" height="21" fill="#18A6E4"/>
+                            <text x="65" y="98.2" fill="#FFFFFF" font-family="Inter, sans-serif" font-weight="800" font-size="13.5" letter-spacing="4.5" text-anchor="middle">BLUE</text>
+                        </g>
+                    </svg>
                 </div>
                 <div>
-                    <h1 class="text-sm font-extrabold tracking-wider text-gray-100">PORTAL SMART COACH</h1>
-                    <p class="text-[10px] text-gray-400">Dashboard Performa &amp; Form Laporan Harian</p>
+                    <h1 class="text-sm sm:text-base font-black tracking-wide text-white uppercase leading-tight">PORTAL SMART COACH</h1>
+                    <p class="text-[11px] text-gray-400 font-medium">Dashboard Performa &amp; Form Laporan Harian</p>
                 </div>
             </div>
             
-            <div class="flex items-center space-x-2">
+            <div class="flex items-center space-x-2.5">
                 <!-- KOTAK JAM REAL-TIME -->
-                <div class="text-right bg-gray-900/80 px-3 py-1.5 rounded-lg border border-gray-700/60 shadow-inner inline-block">
-                    <div id="realtimeDateTrainer" class="text-[10px] text-gray-400 font-medium">Loading tanggal...</div>
-                    <div id="realtimeClockTrainer" class="text-xs sm:text-sm font-black text-yellow-400 font-mono tracking-wider">00:00:00 WIB</div>
+                <div class="text-right bg-[#141726] px-3.5 py-1.5 rounded-2xl border border-white/[0.07] inline-block">
+                    <div id="realtimeDateTrainer" class="text-[10px] text-gray-400 font-medium leading-tight">Loading tanggal...</div>
+                    <div id="realtimeClockTrainer" class="text-xs font-extrabold text-amber-400 font-mono tracking-wider leading-tight mt-0.5">00:00:00 WIB</div>
                 </div>
                 
-                <button id="btnManualSync" onclick="syncTrainerData(true)" class="bg-blue-600 hover:bg-blue-700 text-white font-bold px-3 py-2 rounded-lg text-xs transition shadow flex items-center">
+                <button type="button" id="btnManualSync" onclick="syncTrainerData(true)" class="bg-gradient-to-r from-violet-600 to-indigo-600 hover:opacity-95 text-white font-bold px-4 py-2.5 rounded-2xl text-xs transition shadow-lg shadow-violet-600/30 flex items-center">
                     <i id="syncIcon" class="fa-solid fa-rotate mr-1.5"></i> Refresh
                 </button>
             </div>
@@ -43,198 +99,208 @@
     <main class="max-w-4xl mx-auto px-4 py-6 space-y-6">
 
         <!-- PILIH NAMA TRAINER -->
-        <div class="bg-white p-4 rounded-xl shadow-md border-l-4 border-blue-600 flex flex-wrap justify-between items-center gap-3">
-            <div>
-                <label class="block text-xs font-black text-gray-500 uppercase tracking-wider mb-1"><i class="fa-solid fa-user-gear text-blue-600 mr-1"></i> Pilih Profil Trainer Anda:</label>
-                <select id="selectTrainerHeader" onchange="onTrainerChange(this.value)" class="border border-gray-300 rounded-lg p-2.5 text-xs font-bold bg-gray-50 focus:ring-2 focus:ring-blue-500 focus:outline-none w-full sm:w-80">
-                    <option value="">-- Pilih Nama Trainer --</option>
-                    <option value="Arini Permata Pahwandi">Arini Permata Pahwandi</option>
-                    <option value="Bima Aminulah">Bima Aminulah</option>
-                    <option value="Caraka Vira Satriya">Caraka Vira Satriya</option>
-                    <option value="Davara Cahya Alamanda">Davara Cahya Alamanda</option>
-                    <option value="Dedy Mawansyah">Dedy Mawansyah</option>
-                    <option value="Mega Putri Lusiana Sirait">Mega Putri Lusiana Sirait</option>
-                    <option value="Muhammad Alwansyah Arsathama">Muhammad Alwansyah Arsathama</option>
-                    <option value="Rindu Adji">Rindu Adji</option>
-                    <option value="Rosi Kurnia Ayu Indah Sari">Rosi Kurnia Ayu Indah Sari</option>
-                    <option value="Wahyu Setiawan">Wahyu Setiawan</option>
-                    <option value="Yomi David Armada Siahaan">Yomi David Armada Siahaan</option>
-                    <option value="Manager">Manager</option>
-                </select>
-            </div>
-            <div class="text-right space-y-0.5">
-                <div id="statusSyncBadge" class="text-[11px] text-gray-500 font-semibold">
-                    <span class="inline-flex items-center text-blue-600 font-bold"><i class="fa-solid fa-spinner fa-spin mr-1"></i> Menghubungkan Cloud...</span>
+        <div class="finova-card p-5 rounded-3xl flex flex-wrap justify-between items-center gap-4">
+            <div class="w-full sm:w-auto flex-1 max-w-md">
+                <label for="selectTrainerHeader" class="block text-xs font-extrabold text-violet-300 uppercase tracking-wider mb-2">
+                    <i class="fa-solid fa-user-gear text-violet-400 mr-1.5"></i> Pilih Profil Trainer Anda:
+                </label>
+                <div class="relative">
+                    <select id="selectTrainerHeader" onchange="onTrainerChange(this.value)" autocomplete="off" class="w-full bg-[#0b0d15] border border-white/[0.08] rounded-xl px-4 py-3 text-xs sm:text-sm font-bold text-white focus:border-violet-500 focus:ring-1 focus:ring-violet-500 focus:outline-none transition cursor-pointer appearance-none pr-10">
+                        <option value="" selected>-- Pilih Nama Trainer --</option>
+                        <option value="Arini Permata Pahwandi">Arini Permata Pahwandi</option>
+                        <option value="Bima Aminulah">Bima Aminulah</option>
+                        <option value="Caraka Vira Satriya">Caraka Vira Satriya</option>
+                        <option value="Davara Cahya Alamanda">Davara Cahya Alamanda</option>
+                        <option value="Dedy Mawansyah">Dedy Mawansyah</option>
+                        <option value="Mega Putri Lusiana Sirait">Mega Putri Lusiana Sirait</option>
+                        <option value="Muhammad Alwansyah Arsathama">Muhammad Alwansyah Arsathama</option>
+                        <option value="Rindu Adji">Rindu Adji</option>
+                        <option value="Rosi Kurnia Ayu Indah Sari">Rosi Kurnia Ayu Indah Sari</option>
+                        <option value="Wahyu Setiawan">Wahyu Setiawan</option>
+                        <option value="Yomi David Armada Siahaan">Yomi David Armada Siahaan</option>
+                        <option value="Manager">Manager</option>
+                    </select>
+                    <i class="fa-solid fa-chevron-down text-xs text-gray-400 absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
                 </div>
-                <div id="lastSyncTimeText" class="text-[10px] text-gray-400 font-mono">Auto-sync aktif (30 dtk)</div>
+            </div>
+            <div class="sm:text-right space-y-1">
+                <div id="statusSyncBadge" class="text-xs font-semibold">
+                    <span class="inline-flex items-center text-violet-300 font-bold bg-violet-950/60 border border-violet-700/50 px-3 py-1 rounded-full">
+                        <i class="fa-solid fa-spinner fa-spin mr-1.5"></i> Menghubungkan Cloud...
+                    </span>
+                </div>
+                <div id="lastSyncTimeText" class="text-[11px] text-gray-400 font-mono">Auto-sync aktif (30 dtk)</div>
             </div>
         </div>
 
         <!-- DASHBOARD TRAINER HALAMAN AWAL -->
-        <div id="summaryCard" class="bg-gradient-to-r from-gray-900 via-black to-gray-900 text-white p-5 sm:p-6 rounded-xl shadow-xl border-l-4 border-blue-600 space-y-5">
-            <div class="flex flex-wrap justify-between items-center border-b border-gray-800 pb-3 gap-2">
+        <div id="summaryCard" class="finova-card text-white p-5 sm:p-6 rounded-3xl space-y-5 relative overflow-hidden">
+            <div class="flex flex-wrap justify-between items-center border-b border-white/[0.07] pb-4 gap-3">
                 <div>
-                    <div class="flex items-center gap-2">
-                        <span class="bg-blue-600 text-white text-[9px] font-black px-2.5 py-0.5 rounded uppercase">Dashboard Performa Berjalan</span>
-                        <span id="summaryActivePeriod" class="text-[10px] text-gray-400 font-semibold"></span>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <span class="bg-gradient-to-r from-violet-600 to-indigo-600 text-white text-[10px] font-extrabold px-3 py-0.5 rounded-full uppercase tracking-wider shadow shadow-violet-600/30">Dashboard Performa Berjalan</span>
+                        <span id="summaryActivePeriod" class="text-xs text-gray-400 font-semibold"></span>
                     </div>
-                    <h2 id="summaryTrainerName" class="text-lg sm:text-xl font-black mt-1 text-yellow-400">Silakan Pilih Nama Trainer di Atas</h2>
+                    <h2 id="summaryTrainerName" class="text-lg sm:text-2xl font-black mt-1.5 text-amber-400 tracking-tight">Silakan Pilih Nama Trainer di Atas</h2>
                 </div>
-                <div class="text-right">
-                    <span class="text-xs text-gray-400 block"><i class="fa-solid fa-award text-yellow-400 mr-1"></i> Tier Komisi Aktif</span>
-                    <span id="summaryCurrentTierBadge" class="text-sm font-black text-sky-400">FC (Flat Rate)</span>
+                <div class="sm:text-right bg-[#0b0d15]/80 border border-white/[0.07] rounded-2xl px-4 py-2.5">
+                    <span class="text-[11px] text-gray-400 font-bold block"><i class="fa-solid fa-award text-amber-400 mr-1"></i> Tier Komisi Aktif</span>
+                    <span id="summaryCurrentTierBadge" class="text-sm font-black text-violet-300 mt-0.5 block">FC (Flat Rate)</span>
                 </div>
             </div>
 
             <!-- TOTAL ESTIMASI PENDAPATAN & TARGET BREAKDOWN -->
-            <div class="bg-gradient-to-r from-emerald-950 via-emerald-900 to-emerald-950 p-4 sm:p-5 rounded-xl border border-emerald-500/50 shadow-inner space-y-4">
-                <div class="flex flex-wrap justify-between items-center gap-3 border-b border-emerald-800/60 pb-3">
+            <div class="finova-violet-promo p-5 rounded-2xl space-y-4 relative overflow-hidden">
+                <div class="flex flex-wrap justify-between items-center gap-3 border-b border-white/10 pb-4">
                     <div>
-                        <p class="text-[10px] font-black text-emerald-300 uppercase tracking-wider"><i class="fa-solid fa-wallet mr-1"></i> Total Estimasi Pendapatan Berjalan</p>
-                        <h3 id="summaryTotalCommission" class="text-2xl sm:text-4xl font-black text-emerald-400 mt-0.5">Rp 0</h3>
+                        <p class="text-[11px] font-extrabold text-emerald-300 uppercase tracking-wider"><i class="fa-solid fa-wallet mr-1.5"></i> Total Estimasi Pendapatan Berjalan</p>
+                        <h3 id="summaryTotalCommission" class="text-3xl sm:text-4xl font-black text-emerald-400 mt-1 tracking-tight">Rp 0</h3>
                     </div>
-                    <div class="bg-black/50 px-3.5 py-2 rounded-lg border border-emerald-500/30 text-right">
-                        <p class="text-[10px] text-gray-300 font-bold">Pace Target SOB Harian</p>
-                        <p id="summaryBracketNextGoal" class="text-xs font-black text-yellow-300 mt-0.5">Kejar &gt; 700 Poin untuk buka Tier Fee!</p>
+                    <div class="bg-[#0b0d15]/85 backdrop-blur-md px-4 py-3 rounded-2xl border border-white/10 sm:text-right">
+                        <p class="text-[10px] text-gray-400 font-bold uppercase tracking-wider">Pace Target SOB Harian</p>
+                        <p id="summaryBracketNextGoal" class="text-xs font-extrabold text-amber-300 mt-0.5">Kejar &gt; 700 Poin untuk buka Tier Fee!</p>
                     </div>
                 </div>
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-                    <div class="bg-black/60 p-3 rounded-lg border border-emerald-500/30 flex justify-between items-center">
+                    <div class="finova-subcard p-3.5 rounded-2xl flex justify-between items-center">
                         <div>
-                            <span class="text-[10px] text-gray-300 font-bold block"><i class="fa-solid fa-coins text-yellow-400 mr-1"></i> Komisi Poin Sales</span>
-                            <span id="summaryPointCommDetail" class="text-[11px] text-emerald-300 font-semibold">0 Poin × Rp 1.000</span>
+                            <span class="text-xs text-gray-300 font-bold block"><i class="fa-solid fa-coins text-amber-400 mr-1.5"></i> Komisi Poin Sales</span>
+                            <span id="summaryPointCommDetail" class="text-[11px] text-emerald-400 font-semibold mt-0.5 block">0 Poin &times; Rp 1.000</span>
                         </div>
-                        <span id="summaryPointCommAmount" class="font-black text-yellow-400 text-sm sm:text-base">Rp 0</span>
+                        <span id="summaryPointCommAmount" class="font-black text-amber-400 text-sm sm:text-base">Rp 0</span>
                     </div>
 
-                    <div class="bg-black/60 p-3 rounded-lg border border-emerald-500/30 flex justify-between items-center">
+                    <div class="finova-subcard p-3.5 rounded-2xl flex justify-between items-center">
                         <div>
-                            <span class="text-[10px] text-gray-300 font-bold block"><i class="fa-solid fa-dumbbell text-sky-400 mr-1"></i> Komisi Sesi Conduct</span>
-                            <span id="summaryFeeBracketInfo" class="text-[11px] text-emerald-300 font-semibold">Tier: FC (Rp 0/Sesi)</span>
+                            <span class="text-xs text-gray-300 font-bold block"><i class="fa-solid fa-dumbbell text-violet-400 mr-1.5"></i> Komisi Sesi Conduct</span>
+                            <span id="summaryFeeBracketInfo" class="text-[11px] text-violet-300 font-semibold mt-0.5 block">Tier: FC (Rp 0/Sesi)</span>
                         </div>
-                        <span id="summaryConductCommAmount" class="font-black text-sky-400 text-sm sm:text-base">Rp 0</span>
+                        <span id="summaryConductCommAmount" class="font-black text-violet-300 text-sm sm:text-base">Rp 0</span>
                     </div>
                 </div>
             </div>
 
             <!-- METRIKS PERFORMA -->
-            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
-                <div class="bg-gray-800/90 p-3 rounded-lg border border-gray-700">
-                    <p class="text-[10px] text-gray-400 font-bold uppercase">Total Poin SOB</p>
-                    <p id="summaryTotalPoints" class="text-lg font-black text-yellow-400 mt-0.5">0 Poin</p>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3.5 text-center">
+                <div class="finova-subcard p-4 rounded-2xl">
+                    <p class="text-[10px] text-gray-400 font-extrabold uppercase tracking-wider">Total Poin SOB</p>
+                    <p id="summaryTotalPoints" class="text-lg font-black text-amber-400 mt-1">0 Poin</p>
                 </div>
-                <div class="bg-gray-800/90 p-3 rounded-lg border border-gray-700">
-                    <p class="text-[10px] text-gray-400 font-bold uppercase"><i class="fa-solid fa-box-open text-emerald-400 mr-1"></i> Unit Bundling</p>
-                    <p id="summaryTotalBundling" class="text-lg font-black text-emerald-400 mt-0.5">0 Unit</p>
+                <div class="finova-subcard p-4 rounded-2xl">
+                    <p class="text-[10px] text-gray-400 font-extrabold uppercase tracking-wider"><i class="fa-solid fa-box-open text-emerald-400 mr-1"></i> Unit Bundling</p>
+                    <p id="summaryTotalBundling" class="text-lg font-black text-emerald-400 mt-1">0 Unit</p>
                 </div>
-                <div class="bg-gray-800/90 p-3 rounded-lg border border-gray-700">
-                    <p class="text-[10px] text-gray-400 font-bold uppercase">Total Conduct</p>
-                    <p id="summaryTotalConduct" class="text-lg font-black text-sky-400 mt-0.5">0 Sesi</p>
+                <div class="finova-subcard p-4 rounded-2xl">
+                    <p class="text-[10px] text-gray-400 font-extrabold uppercase tracking-wider">Total Conduct</p>
+                    <p id="summaryTotalConduct" class="text-lg font-black text-violet-400 mt-1">0 Sesi</p>
                 </div>
-                <div class="bg-gray-800/90 p-3 rounded-lg border border-gray-700">
-                    <p class="text-[10px] text-gray-400 font-bold uppercase">Rata-Rata RA</p>
-                    <p id="summaryAvgRA" class="text-lg font-black text-purple-300 mt-0.5">0 / 20 RA</p>
+                <div class="finova-subcard p-4 rounded-2xl">
+                    <p class="text-[10px] text-gray-400 font-extrabold uppercase tracking-wider">Rata-Rata RA</p>
+                    <p id="summaryAvgRA" class="text-lg font-black text-pink-400 mt-1">0 / 20 RA</p>
                 </div>
             </div>
         </div>
 
         <!-- FORM INPUT LAPORAN -->
-        <div class="bg-white p-5 sm:p-6 rounded-xl shadow-md border-t-4 border-blue-600 space-y-4">
-            <h2 class="text-base sm:text-lg font-bold flex items-center text-gray-800">
-                <i class="fa-solid fa-pen-to-square text-blue-600 mr-2"></i> Form Input Laporan Harian Trainer
-            </h2>
+        <div class="finova-card p-5 sm:p-6 rounded-3xl space-y-5">
+            <div class="flex flex-wrap justify-between items-center gap-2 border-b border-white/[0.07] pb-3.5">
+                <h2 class="text-base sm:text-lg font-extrabold flex items-center text-white">
+                    <i class="fa-solid fa-pen-to-square text-violet-400 mr-2"></i> Form Input Laporan Harian Trainer
+                </h2>
+                <span class="text-[11px] font-semibold text-gray-400">Otomatis tersinkron ke Dashboard Manager</span>
+            </div>
             
             <form id="trainerActivityForm" class="space-y-4">
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
-                        <label class="block text-xs font-bold text-gray-700 mb-1">Nama Trainer</label>
-                        <input type="text" id="inputTrainerDisplay" readonly placeholder="Pilih nama trainer di atas..." class="w-full border-gray-300 rounded-lg p-2.5 text-xs bg-gray-100 font-bold text-gray-700 border focus:outline-none">
+                        <label class="block text-xs font-bold text-gray-400 uppercase mb-1.5">Nama Trainer</label>
+                        <input type="text" id="inputTrainerDisplay" readonly placeholder="Pilih nama trainer di atas..." class="w-full bg-[#0b0d15] border border-white/[0.08] rounded-xl p-3 text-xs sm:text-sm font-bold text-gray-200 placeholder-gray-600 focus:outline-none cursor-not-allowed">
                     </div>
                     <div>
-                        <label class="block text-xs font-bold text-gray-700 mb-1">Tanggal Laporan</label>
-                        <input type="date" id="inputDate" required class="w-full border-gray-300 rounded-lg p-2.5 text-xs bg-gray-50 border focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                        <label class="block text-xs font-bold text-gray-400 uppercase mb-1.5">Tanggal Laporan</label>
+                        <input type="date" id="inputDate" required class="w-full bg-[#0b0d15] border border-white/[0.08] rounded-xl p-3 text-xs sm:text-sm font-bold text-white focus:border-violet-500 focus:ring-1 focus:ring-violet-500 focus:outline-none transition">
                     </div>
                 </div>
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
-                        <label class="block text-xs font-bold text-gray-700 mb-1">Penjualan (Poin)</label>
-                        <input type="number" id="inputPoints" min="0" step="any" placeholder="Contoh: 150" required class="w-full border-gray-300 rounded-lg p-2.5 text-xs bg-gray-50 border focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                        <label class="block text-xs font-bold text-gray-400 uppercase mb-1.5">Penjualan (Poin)</label>
+                        <input type="number" id="inputPoints" min="0" step="any" placeholder="Contoh: 150" required class="w-full bg-[#0b0d15] border border-white/[0.08] rounded-xl p-3 text-xs sm:text-sm text-white placeholder-gray-600 focus:border-violet-500 focus:ring-1 focus:ring-violet-500 focus:outline-none transition">
                     </div>
                     <div>
-                        <label class="block text-xs font-bold text-gray-700 mb-1"><i class="fa-solid fa-box-open text-blue-600 mr-1"></i> Unit Bundling</label>
-                        <input type="number" id="inputBundling" min="0" step="1" placeholder="Jumlah unit bundling" required class="w-full border-gray-300 rounded-lg p-2.5 text-xs bg-gray-50 border focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                        <label class="block text-xs font-bold text-gray-400 uppercase mb-1.5"><i class="fa-solid fa-box-open text-violet-400 mr-1"></i> Unit Bundling</label>
+                        <input type="number" id="inputBundling" min="0" step="1" placeholder="Jumlah unit bundling" required class="w-full bg-[#0b0d15] border border-white/[0.08] rounded-xl p-3 text-xs sm:text-sm text-white placeholder-gray-600 focus:border-violet-500 focus:ring-1 focus:ring-violet-500 focus:outline-none transition">
                     </div>
                 </div>
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
-                        <div class="flex justify-between items-center mb-1">
-                            <label class="block text-xs font-bold text-gray-700">Jumlah Melatih (Conduct)</label>
-                            <span class="text-[10px] font-bold text-gray-500">Target: 5 Sesi/hari</span>
+                        <div class="flex justify-between items-center mb-1.5">
+                            <label class="block text-xs font-bold text-gray-400 uppercase">Jumlah Melatih (Conduct)</label>
+                            <span class="text-[11px] font-bold text-gray-500">Target: 5 Sesi/hari</span>
                         </div>
-                        <input type="number" id="inputConduct" min="0" step="1" placeholder="Jumlah sesi" required oninput="validateForm()" class="w-full border-gray-300 rounded-lg p-2.5 text-xs bg-gray-50 border focus:ring-2 focus:ring-blue-500 focus:outline-none">
-                        <p id="conductWarning" class="text-[11px] text-amber-600 hidden mt-1 font-semibold">
-                            <i class="fa-solid fa-triangle-exclamation"></i> Melatih &lt; 5 sesi harian! Wajib mengisi minimal 1 RA hari ini.
+                        <input type="number" id="inputConduct" min="0" step="1" placeholder="Jumlah sesi" required oninput="validateForm()" class="w-full bg-[#0b0d15] border border-white/[0.08] rounded-xl p-3 text-xs sm:text-sm text-white placeholder-gray-600 focus:border-violet-500 focus:ring-1 focus:ring-violet-500 focus:outline-none transition">
+                        <p id="conductWarning" class="text-xs text-amber-400 hidden mt-1.5 font-semibold">
+                            <i class="fa-solid fa-triangle-exclamation mr-1"></i> Melatih &lt; 5 sesi harian! Wajib mengisi minimal 1 RA hari ini.
                         </p>
                     </div>
 
                     <div>
-                        <div class="flex justify-between items-center mb-1">
-                            <label class="block text-xs font-bold text-gray-700">Jumlah RA Done (Maks. 20)</label>
-                            <span id="raCounter" class="text-[10px] font-bold text-blue-600">0 / 20 RA</span>
+                        <div class="flex justify-between items-center mb-1.5">
+                            <label class="block text-xs font-bold text-gray-400 uppercase">Jumlah RA Done (Maks. 20)</label>
+                            <span id="raCounter" class="text-xs font-extrabold text-violet-400">0 / 20 RA</span>
                         </div>
-                        <input type="number" id="inputRA" min="0" max="20" step="1" placeholder="Min. 1 (jika melatih < 5)" required oninput="validateForm()" class="w-full border-gray-300 rounded-lg p-2.5 text-xs bg-gray-50 border focus:ring-2 focus:ring-blue-500 focus:outline-none">
-                        <p id="raWarning" class="text-[11px] text-red-500 hidden mt-1 font-semibold">
-                            <i class="fa-solid fa-circle-exclamation"></i> <span id="raWarningText">Maksimal RA adalah 20!</span>
+                        <input type="number" id="inputRA" min="0" max="20" step="1" placeholder="Min. 1 (jika melatih < 5)" required oninput="validateForm()" class="w-full bg-[#0b0d15] border border-white/[0.08] rounded-xl p-3 text-xs sm:text-sm text-white placeholder-gray-600 focus:border-violet-500 focus:ring-1 focus:ring-violet-500 focus:outline-none transition">
+                        <p id="raWarning" class="text-xs text-rose-400 hidden mt-1.5 font-semibold">
+                            <i class="fa-solid fa-circle-exclamation mr-1"></i> <span id="raWarningText">Maksimal RA adalah 20!</span>
                         </p>
                     </div>
                 </div>
 
-                <div class="border-t pt-3">
-                    <label class="block text-xs font-bold text-gray-700 mb-2">Checklist Tugas Operasional Harian:</label>
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                        <label class="flex items-center space-x-2 p-2.5 bg-gray-50 border rounded-lg cursor-pointer hover:bg-blue-50 text-xs font-medium">
-                            <input type="checkbox" id="taskMaint" class="w-4 h-4 text-blue-600 rounded">
+                <div class="border-t border-white/[0.07] pt-4">
+                    <label class="block text-xs font-bold text-gray-400 uppercase mb-2.5">Checklist Tugas Operasional Harian:</label>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <label class="flex items-center space-x-2.5 p-3 bg-[#0b0d15] border border-white/[0.08] rounded-xl cursor-pointer hover:border-violet-500/60 text-xs font-semibold text-gray-200 transition">
+                            <input type="checkbox" id="taskMaint" class="w-4 h-4 rounded bg-gray-900 border-gray-700 text-violet-600 focus:ring-violet-500">
                             <span>Pengecekan Alat (Maintenance)</span>
                         </label>
-                        <label class="flex items-center space-x-2 p-2.5 bg-gray-50 border rounded-lg cursor-pointer hover:bg-blue-50 text-xs font-medium">
-                            <input type="checkbox" id="taskFollowupGO" class="w-4 h-4 text-blue-600 rounded">
+                        <label class="flex items-center space-x-2.5 p-3 bg-[#0b0d15] border border-white/[0.08] rounded-xl cursor-pointer hover:border-violet-500/60 text-xs font-semibold text-gray-200 transition">
+                            <input type="checkbox" id="taskFollowupGO" class="w-4 h-4 rounded bg-gray-900 border-gray-700 text-violet-600 focus:ring-violet-500">
                             <span>Follow-up GO</span>
                         </label>
                     </div>
                 </div>
 
-                <button type="submit" id="btnSubmit" class="w-full bg-blue-600 text-white font-bold py-3 rounded-lg hover:bg-blue-700 transition shadow text-xs flex items-center justify-center">
-                    <i class="fa-solid fa-paper-plane mr-1.5"></i> Kirim Laporan Harian
+                <button type="submit" id="btnSubmit" class="w-full bg-gradient-to-r from-violet-600 via-purple-600 to-indigo-600 hover:opacity-95 text-white font-extrabold py-3.5 rounded-xl transition shadow-lg shadow-violet-600/30 text-xs sm:text-sm uppercase tracking-wider flex items-center justify-center">
+                    <i class="fa-solid fa-paper-plane mr-2"></i> Kirim Laporan Harian
                 </button>
             </form>
         </div>
 
         <!-- RIWAYAT LAPORAN BULAN INI (VERIFIKASI SINKRONISASI) -->
-        <div class="bg-white p-5 rounded-xl shadow-md border-t-4 border-gray-800 space-y-3">
+        <div class="finova-card p-5 sm:p-6 rounded-3xl space-y-4">
             <div class="flex flex-wrap justify-between items-center gap-2">
-                <h3 class="text-sm font-bold text-gray-800 flex items-center">
-                    <i class="fa-solid fa-list-check text-blue-600 mr-2"></i> Riwayat Laporan Tersinkron (Bulan Ini)
+                <h3 class="text-sm sm:text-base font-extrabold text-white flex items-center">
+                    <i class="fa-solid fa-list-check text-violet-400 mr-2"></i> Riwayat Laporan Tersinkron (Bulan Ini)
                 </h3>
-                <span id="historyCountBadge" class="text-[11px] font-bold bg-gray-100 text-gray-600 px-2.5 py-0.5 rounded-full">0 Laporan</span>
+                <span id="historyCountBadge" class="text-[11px] font-bold bg-violet-950/70 text-violet-300 border border-violet-700/60 px-3 py-1 rounded-full">0 Laporan</span>
             </div>
-            <div class="overflow-x-auto">
+            <div class="overflow-x-auto rounded-2xl border border-white/[0.07]">
                 <table class="w-full text-left border-collapse text-xs">
                     <thead>
-                        <tr class="bg-gray-50 border-b text-[10px] font-black text-gray-500 uppercase">
-                            <th class="py-2 px-2.5">Tanggal</th>
-                            <th class="py-2 px-2.5 text-right">Poin</th>
-                            <th class="py-2 px-2.5 text-right">Bundling</th>
-                            <th class="py-2 px-2.5 text-right">Conduct</th>
-                            <th class="py-2 px-2.5 text-right">RA</th>
-                            <th class="py-2 px-2.5 text-center">Status Cloud</th>
+                        <tr class="bg-[#0b0d15] border-b border-white/[0.07] text-[10px] font-black text-gray-400 uppercase">
+                            <th class="py-3 px-3">Tanggal</th>
+                            <th class="py-3 px-3 text-right">Poin</th>
+                            <th class="py-3 px-3 text-right">Bundling</th>
+                            <th class="py-3 px-3 text-right">Conduct</th>
+                            <th class="py-3 px-3 text-right">RA</th>
+                            <th class="py-3 px-3 text-center">Status Cloud</th>
                         </tr>
                     </thead>
-                    <tbody id="trainerHistoryBody" class="divide-y divide-gray-100">
+                    <tbody id="trainerHistoryBody" class="divide-y divide-white/[0.05] bg-[#141726]/70">
                         <tr>
-                            <td colspan="6" class="py-4 text-center text-gray-400 text-xs">Pilih nama trainer untuk melihat riwayat laporan bulan ini.</td>
+                            <td colspan="6" class="py-5 text-center text-gray-500 text-xs">Pilih nama trainer untuk melihat riwayat laporan bulan ini.</td>
                         </tr>
                     </tbody>
                 </table>
@@ -253,7 +319,33 @@
         let cachedCloudData = [];
         let isSyncing = false;
 
-        // Muat cache lokal saat awal agar dashboard langsung tampil instan tanpa menunggu jaringan
+        // Toast Notification (Pengganti alert agar tidak memblokir layar)
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toastContainer');
+            if (!container) return;
+            const styles = {
+                success: 'bg-emerald-950/95 border-emerald-500 text-emerald-200',
+                error: 'bg-rose-950/95 border-rose-500 text-rose-200',
+                warning: 'bg-amber-950/95 border-amber-500 text-amber-200',
+                info: 'bg-[#141726]/95 border-violet-500 text-violet-200'
+            };
+            const icons = {
+                success: 'fa-circle-check text-emerald-400',
+                error: 'fa-circle-exclamation text-rose-400',
+                warning: 'fa-triangle-exclamation text-amber-400',
+                info: 'fa-circle-info text-violet-400'
+            };
+            const el = document.createElement('div');
+            el.className = `pointer-events-auto border px-4 py-3 rounded-2xl shadow-2xl text-xs font-semibold flex items-start gap-2.5 backdrop-blur transition-all duration-300 ${styles[type] || styles.info}`;
+            el.innerHTML = `<i class="fa-solid ${icons[type] || icons.info} mt-0.5 text-sm shrink-0"></i><span class="leading-relaxed">${message}</span>`;
+            container.appendChild(el);
+            setTimeout(() => {
+                el.style.opacity = '0';
+                setTimeout(() => el.remove(), 300);
+            }, 4000);
+        }
+
+        // Muat cache lokal saat awal agar data cloud siap instan saat trainer memilih nama
         try {
             const savedCache = JSON.parse(localStorage.getItem(CACHE_STORAGE_KEY) || '[]');
             if (Array.isArray(savedCache)) cachedCloudData = savedCache;
@@ -297,7 +389,6 @@
             if (!val) return "";
             const s = String(val).trim();
 
-            // Jika mengandung waktu ISO (misal 2026-11-30T17:00:00.000Z dari Google Sheets), konversi ke tanggal lokal
             if (/^\d{4}-\d{2}-\d{2}T/.test(s)) {
                 const parsed = new Date(s);
                 if (!isNaN(parsed.getTime())) {
@@ -308,10 +399,8 @@
                 }
             }
 
-            // Format YYYY-MM-DD murni
             if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
 
-            // Format DD/MM/YYYY atau DD-MM-YYYY
             const parts = s.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})$/);
             if (parts) {
                 let p1 = parseInt(parts[1], 10);
@@ -322,7 +411,6 @@
                 return `${yyyy}-${String(mm).padStart(2, '0')}-${String(dd).padStart(2, '0')}`;
             }
 
-            // Fallback parsing teks tanggal umum
             const fallbackDate = new Date(s);
             if (!isNaN(fallbackDate.getTime())) {
                 const yyyy = fallbackDate.getFullYear();
@@ -436,11 +524,10 @@
             const syncIcon = document.getElementById('syncIcon');
             if (syncIcon) syncIcon.classList.add('fa-spin');
             if (badge && isManual) {
-                badge.innerHTML = `<span class="inline-flex items-center text-blue-600 font-bold"><i class="fa-solid fa-spinner fa-spin mr-1"></i> Menyinkronkan data...</span>`;
+                badge.innerHTML = `<span class="inline-flex items-center text-violet-300 font-bold bg-violet-950/60 border border-violet-700/50 px-3 py-1 rounded-full"><i class="fa-solid fa-spinner fa-spin mr-1.5"></i> Menyinkronkan data...</span>`;
             }
 
             try {
-                // Kirim ulang antrean offline jika ada sebelum menarik data terbaru
                 await flushPendingQueue();
 
                 const res = await fetch(`${GOOGLE_SCRIPT_URL}?type=trainer_stats&t=${Date.now()}`, {
@@ -450,7 +537,6 @@
                 });
                 const json = await res.json();
 
-                // Dukung baik format Array langsung maupun objek terbungkus { data: [...] }
                 const extractedArray = Array.isArray(json)
                     ? json
                     : (Array.isArray(json?.data) ? json.data
@@ -458,7 +544,6 @@
                     : (Array.isArray(json?.activities) ? json.activities : null)));
 
                 if (extractedArray) {
-                    // Bersihkan pending queue yang sudah muncul di server Cloud
                     const cloudSigs = new Set(extractedArray.map(item => getEntrySignature(item)));
                     const stillPending = getPendingQueue().filter(item => !cloudSigs.has(getEntrySignature(item)));
                     savePendingQueue(stillPending);
@@ -471,9 +556,9 @@
                     const pendingCount = stillPending.length;
                     if (badge) {
                         if (pendingCount > 0) {
-                            badge.innerHTML = `<span class="inline-flex items-center text-amber-600 font-bold"><i class="fa-solid fa-clock mr-1"></i> Cloud Connected (${extractedArray.length} data, ${pendingCount} antrean)</span>`;
+                            badge.innerHTML = `<span class="inline-flex items-center text-amber-300 font-bold bg-amber-950/60 border border-amber-700/50 px-3 py-1 rounded-full"><i class="fa-solid fa-clock mr-1.5"></i> Cloud Connected (${extractedArray.length} data, ${pendingCount} antrean)</span>`;
                         } else {
-                            badge.innerHTML = `<span class="inline-flex items-center text-emerald-600 font-bold"><i class="fa-solid fa-cloud-check mr-1"></i> Cloud Sinkron (${extractedArray.length} laporan)</span>`;
+                            badge.innerHTML = `<span class="inline-flex items-center text-emerald-400 font-bold bg-emerald-950/60 border border-emerald-700/50 px-3 py-1 rounded-full"><i class="fa-solid fa-cloud-check mr-1.5"></i> Cloud Sinkron (${extractedArray.length} laporan)</span>`;
                         }
                     }
 
@@ -482,14 +567,14 @@
                     if (lastSyncElem) lastSyncElem.innerText = `Terakhir sinkron: ${nowTime} WIB`;
                 } else {
                     if (badge) {
-                        badge.innerHTML = `<span class="inline-flex items-center text-amber-600 font-bold"><i class="fa-solid fa-triangle-exclamation mr-1"></i> Format respons Apps Script tidak sesuai</span>`;
+                        badge.innerHTML = `<span class="inline-flex items-center text-amber-300 font-bold bg-amber-950/60 border border-amber-700/50 px-3 py-1 rounded-full"><i class="fa-solid fa-triangle-exclamation mr-1.5"></i> Format respons Apps Script tidak sesuai</span>`;
                     }
                 }
             } catch (e) {
                 console.error("Gagal menyinkronkan data cloud:", e);
                 cachedCloudData = mergeCloudAndPendingData(cachedCloudData);
                 if (badge) {
-                    badge.innerHTML = `<span class="inline-flex items-center text-red-600 font-bold"><i class="fa-solid fa-circle-xmark mr-1"></i> Mode Offline (Menampilkan Cache Lokal)</span>`;
+                    badge.innerHTML = `<span class="inline-flex items-center text-rose-400 font-bold bg-rose-950/60 border border-rose-700/50 px-3 py-1 rounded-full"><i class="fa-solid fa-circle-xmark mr-1.5"></i> Mode Offline (Cache Lokal)</span>`;
                 }
             } finally {
                 isSyncing = false;
@@ -498,22 +583,27 @@
                 const currentSelected = document.getElementById('selectTrainerHeader').value;
                 if (currentSelected) {
                     renderTrainerDashboard(currentSelected);
+                } else {
+                    resetDashboardDisplay();
                 }
             }
         }
 
         function onTrainerChange(selectedTrainer) {
-            document.getElementById('inputTrainerDisplay').value = selectedTrainer;
+            document.getElementById('inputTrainerDisplay').value = selectedTrainer || '';
             if (selectedTrainer) {
-                localStorage.setItem('ftl_last_trainer', selectedTrainer);
                 renderTrainerDashboard(selectedTrainer);
             } else {
-                localStorage.removeItem('ftl_last_trainer');
                 resetDashboardDisplay();
             }
         }
 
         function resetDashboardDisplay() {
+            const sel = document.getElementById('selectTrainerHeader');
+            if (sel && sel.value !== '') sel.value = '';
+            const inp = document.getElementById('inputTrainerDisplay');
+            if (inp) inp.value = '';
+
             document.getElementById('summaryTrainerName').innerText = "Silakan Pilih Nama Trainer di Atas";
             document.getElementById('summaryCurrentTierBadge').innerText = "FC (Flat Rate)";
             document.getElementById('summaryTotalPoints').innerText = "0 Poin";
@@ -527,7 +617,7 @@
             document.getElementById('summaryConductCommAmount').innerText = "Rp 0";
             document.getElementById('summaryBracketNextGoal').innerText = "Kejar > 700 Poin untuk buka Tier Fee!";
             document.getElementById('historyCountBadge').innerText = "0 Laporan";
-            document.getElementById('trainerHistoryBody').innerHTML = `<tr><td colspan="6" class="py-4 text-center text-gray-400 text-xs">Pilih nama trainer untuk melihat riwayat laporan bulan ini.</td></tr>`;
+            document.getElementById('trainerHistoryBody').innerHTML = `<tr><td colspan="6" class="py-5 text-center text-gray-500 text-xs">Pilih nama trainer untuk melihat riwayat laporan bulan ini.</td></tr>`;
         }
 
         function renderTrainerDashboard(selectedTrainer) {
@@ -605,7 +695,7 @@
             document.getElementById('historyCountBadge').innerText = `${trainerLogs.length} Laporan`;
             const tbody = document.getElementById('trainerHistoryBody');
             if (!trainerLogs.length) {
-                tbody.innerHTML = `<tr><td colspan="6" class="py-4 text-center text-gray-400 text-xs">Belum ada laporan tercatat untuk bulan ini.</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="6" class="py-5 text-center text-gray-500 text-xs">Belum ada laporan tercatat untuk bulan ini.</td></tr>`;
             } else {
                 tbody.innerHTML = trainerLogs.map(log => {
                     const cleanDate = normalizeDateYMD(log.date || log.tanggal);
@@ -615,17 +705,17 @@
                     const ra = parseInt(log.ra) || 0;
                     const isPending = log._syncStatus === 'pending';
                     const statusBadge = isPending
-                        ? `<span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold bg-amber-100 text-amber-700"><i class="fa-solid fa-clock mr-1"></i> Proses Sync</span>`
-                        : `<span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-100 text-emerald-700"><i class="fa-solid fa-check mr-1"></i> Cloud OK</span>`;
+                        ? `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-950/80 text-amber-300 border border-amber-700/60"><i class="fa-solid fa-clock mr-1"></i> Proses Sync</span>`
+                        : `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-950/80 text-emerald-400 border border-emerald-700/60"><i class="fa-solid fa-check mr-1"></i> Cloud OK</span>`;
 
                     return `
-                        <tr class="hover:bg-gray-50">
-                            <td class="py-2 px-2.5 font-mono font-semibold text-gray-700">${cleanDate}</td>
-                            <td class="py-2 px-2.5 text-right font-bold text-gray-900">${pts.toLocaleString('id-ID')}</td>
-                            <td class="py-2 px-2.5 text-right text-gray-700">${bnd}</td>
-                            <td class="py-2 px-2.5 text-right font-semibold text-blue-700">${cnd}</td>
-                            <td class="py-2 px-2.5 text-right text-purple-700">${ra}</td>
-                            <td class="py-2 px-2.5 text-center">${statusBadge}</td>
+                        <tr class="hover:bg-white/[0.03] transition">
+                            <td class="py-3 px-3 font-mono font-semibold text-gray-300">${cleanDate}</td>
+                            <td class="py-3 px-3 text-right font-black text-amber-400">${pts.toLocaleString('id-ID')}</td>
+                            <td class="py-3 px-3 text-right text-emerald-400 font-bold">${bnd}</td>
+                            <td class="py-3 px-3 text-right font-bold text-violet-300">${cnd}</td>
+                            <td class="py-3 px-3 text-right font-semibold text-pink-400">${ra}</td>
+                            <td class="py-3 px-3 text-center">${statusBadge}</td>
                         </tr>
                     `;
                 }).join('');
@@ -668,7 +758,8 @@
 
             const selectedTrainer = document.getElementById('selectTrainerHeader').value;
             if (!selectedTrainer) {
-                alert("Harap pilih nama trainer Anda pada dropdown di bagian paling atas terlebih dahulu!");
+                showToast("Harap pilih nama trainer Anda pada dropdown di bagian paling atas terlebih dahulu!", "warning");
+                document.getElementById('selectTrainerHeader').focus();
                 return;
             }
 
@@ -676,18 +767,18 @@
             const raVal = parseInt(document.getElementById('inputRA').value) || 0;
 
             if (conductVal < 5 && raVal < 1) {
-                alert("PERINGATAN: Karena jumlah melatih kurang dari 5 sesi, Anda wajib menginput minimal 1 RA!");
+                showToast("PERINGATAN: Karena jumlah melatih kurang dari 5 sesi, Anda wajib menginput minimal 1 RA!", "warning");
                 return;
             }
 
             if (raVal < 0 || raVal > 20) {
-                alert("PERINGATAN: Jumlah RA harian harus berada di antara 0 sampai 20!");
+                showToast("PERINGATAN: Jumlah RA harian harus berada di antara 0 sampai 20!", "warning");
                 return;
             }
 
             const btnSubmit = document.getElementById('btnSubmit');
             btnSubmit.disabled = true;
-            btnSubmit.innerHTML = `<i class="fa-solid fa-spinner fa-spin mr-1.5"></i> Mengirim Laporan...`;
+            btnSubmit.innerHTML = `<i class="fa-solid fa-spinner fa-spin mr-2"></i> Mengirim Laporan...`;
 
             const maintChecked = document.getElementById('taskMaint').checked;
             const followupChecked = document.getElementById('taskFollowupGO').checked;
@@ -725,7 +816,6 @@
                 savePendingQueue(queue);
             }
 
-            // Optimistic update: langsung tampilkan di dashboard & riwayat trainer tanpa menunggu delay server
             cachedCloudData = mergeCloudAndPendingData([
                 ...cachedCloudData,
                 { ...newEntry, _syncStatus: sentToCloud ? 'cloud' : 'pending' }
@@ -736,33 +826,40 @@
             renderTrainerDashboard(selectedTrainer);
 
             if (sentToCloud) {
-                alert('Laporan Harian Berhasil Terkirim & Tersinkron ke Cloud!');
+                showToast('Laporan Harian Berhasil Terkirim & Tersinkron ke Cloud!', 'success');
             } else {
-                alert('Koneksi internet terganggu. Laporan disimpan sementara di perangkat dan akan otomatis terkirim saat koneksi pulih.');
+                showToast('Koneksi internet terganggu. Laporan disimpan sementara di perangkat dan akan otomatis terkirim saat koneksi pulih.', 'warning');
             }
 
             this.reset();
             setTodayReportDate();
             btnSubmit.disabled = false;
-            btnSubmit.innerHTML = `<i class="fa-solid fa-paper-plane mr-1.5"></i> Kirim Laporan Harian`;
+            btnSubmit.innerHTML = `<i class="fa-solid fa-paper-plane mr-2"></i> Kirim Laporan Harian`;
             document.getElementById('inputTrainerDisplay').value = selectedTrainer;
             document.getElementById('raCounter').innerText = "0 / 20 RA";
             document.getElementById('conductWarning').classList.add('hidden');
             document.getElementById('raWarning').classList.add('hidden');
 
-            // Beri jeda 1.8 detik agar Google Sheets selesai menulis baris sebelum menarik ulang data resmi
             setTimeout(() => {
                 syncTrainerData(false);
             }, 1800);
         });
 
-        const savedTrainer = localStorage.getItem('ftl_last_trainer');
-        if (savedTrainer) {
+        // Saat web dibuka / di-refresh, selalu reset ke "-- Pilih Nama Trainer --"
+        function initializeCleanTrainerState() {
+            try { localStorage.removeItem('ftl_last_trainer'); } catch (e) {}
             const sel = document.getElementById('selectTrainerHeader');
-            sel.value = savedTrainer;
-            document.getElementById('inputTrainerDisplay').value = savedTrainer;
-            renderTrainerDashboard(savedTrainer);
+            if (sel) sel.value = "";
+            resetDashboardDisplay();
         }
+
+        initializeCleanTrainerState();
+        window.addEventListener('pageshow', () => {
+            const sel = document.getElementById('selectTrainerHeader');
+            if (sel && !sel.value) {
+                resetDashboardDisplay();
+            }
+        });
 
         // Sinkronisasi awal, auto-sync tiap 30 detik, dan sinkronisasi otomatis saat tab aktif kembali
         syncTrainerData(true);
