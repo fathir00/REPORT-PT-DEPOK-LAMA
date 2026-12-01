@@ -3055,7 +3055,7 @@ function doPost(e) {
         const phone = normalizeWAIndoNumber(savedPhones[trainerName] || '');
         const msg = isReported
             ? `Halo ${trainerName}, terima kasih sudah input laporan harian tanggal ${formatAuditDateIndonesian(selectedAuditDate)} (${pts} Poin, ${bdl} Bundling, ${cnd} Conduct, ${ra} RA). Pertahankan performanya!`
-            : `Halo ${trainerName}, pengingat untuk segera input laporan aktivitas harian tanggal ${formatAuditDateIndonesian(selectedAuditDate)} di Portal Trainer FTL Blue. Terima kasih!`;
+            : `Halo *${trainerName}* 👋,\nPengingat dari *Manager* (*${namaCabang}*):\nData aktivitas harian Anda tanggal *${tanggalIndo}* (${targetDate}) belum tercatat di sistem (Poin, Unit Bundling, Conduct, & RA). Mohon segera melapor dan maksimalkan closing serta RA hari ini ya. Terima kasih! 💪`;
 
         const url = phone
             ? `https://wa.me/${phone}?text=${encodeURIComponent(msg)}`
