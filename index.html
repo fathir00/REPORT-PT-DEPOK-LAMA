@@ -6909,66 +6909,7 @@ function doPost(e) {
         window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank');
     }
 
-    // --- ARSIP LAPORAN AI ---
-    function renderAIArchive() {
-        const container = document.getElementById('aiArchiveListContainer');
-        const badge = document.getElementById('aiArchiveCountBadge');
-        if (badge) badge.innerText = aiReportArchive.length;
-        if (!container) return;
-
-        if (aiReportArchive.length === 0) {
-            container.innerHTML = `<div class="p-6 text-center text-xs text-gray-500 border border-dashed border-gray-800 rounded-xl">Belum ada riwayat analisis AI yang tersimpan.</div>`;
-            return;
-        }
-
-        container.innerHTML = aiReportArchive.map((rep, idx) => `
-            <div class="bg-[#0b0f19] p-4 rounded-xl border border-gray-800 flex flex-wrap justify-between items-center gap-3">
-                <div class="space-y-1 min-w-0 flex-1">
-                    <div class="flex items-center gap-2 text-[10px] text-gray-400">
-                        <span class="bg-blue-950 text-blue-300 border border-blue-800 px-2 py-0.5 rounded font-bold">${rep.mode}</span>
-                        <span>${rep.timestamp}</span>
-                        <span>• Periode ${rep.periodLabel}</span>
-                    </div>
-                    <p class="text-xs font-bold text-white truncate">"${rep.prompt}"</p>
-                </div>
-                <div class="flex items-center gap-2 shrink-0">
-                    <button type="button" onclick="loadArchivedAIReport(${idx})" class="bg-blue-600/20 hover:bg-blue-600 text-blue-300 hover:text-white border border-blue-500/40 px-3 py-1.5 rounded-lg text-xs font-bold transition">
-                        Buka Laporan
-                    </button>
-                    <button type="button" onclick="deleteArchivedAIReport(${idx})" class="bg-red-950/60 hover:bg-red-800 text-red-300 border border-red-800/60 px-2.5 py-1.5 rounded-lg text-xs transition">
-                        <i class="fa-solid fa-trash-can"></i>
-                    </button>
-                </div>
-            </div>
-        `).join('');
-    }
-
-    function loadArchivedAIReport(idx) {
-        const rep = aiReportArchive[idx];
-        if (!rep) return;
-        lastAIReportObj = rep;
-        switchAISubTab('command');
-        renderAIOutput(rep);
-        showToast('Laporan arsip dimuat kembali.', 'info');
-    }
-
-    function deleteArchivedAIReport(idx) {
-        aiReportArchive.splice(idx, 1);
-        localStorage.setItem('FTL_AI_ARCHIVE', JSON.stringify(aiReportArchive));
-        renderAIArchive();
-    }
-
-    async function clearAIArchive() {
-        if (aiReportArchive.length === 0) return;
-        const ok = await showConfirmModal('Hapus seluruh riwayat arsip analisis AI?', 'Bersihkan Arsip AI');
-        if (!ok) return;
-        aiReportArchive = [];
-        localStorage.setItem('FTL_AI_ARCHIVE', JSON.stringify(aiReportArchive));
-        renderAIArchive();
-        showToast('Seluruh arsip AI dibersihkan.', 'info');
-    }
-
-    // =========================================================================
+   // =========================================================================
     // SINKRONISASI CLOUD GOOGLE APPS SCRIPT (2 ARAH: PULL & PUSH)
     // =========================================================================
     let isSyncingCloud = false;
@@ -7198,8 +7139,6 @@ function doPost(e) {
         const ok = await showConfirmModal('Keluar dari Portal Manager FTL Blue Depok Lama?', 'Konfirmasi Logout');
         if (!ok) return;
         sessionStorage.removeItem('FTL_MANAGER_LOGGED_IN');
-        isAITeamUnlocked = false;
-        refreshAILockUI();
         const passInp = document.getElementById('signInPassword');
         if (passInp) passInp.value = '';
         const overlay = document.getElementById('authModalOverlay');
@@ -7282,10 +7221,6 @@ function doPost(e) {
         applyManagerProfileUI();
         refreshAllTrainerUI();
         populateMonthSelects();
-        refreshAILockUI();
-        renderAIKanban();
-        renderAIArchive();
-        renderAIAgentRoster();
 
         const inputDateEl = document.getElementById('inputDate');
         if (inputDateEl && !inputDateEl.value) {
@@ -7313,9 +7248,6 @@ function doPost(e) {
         renderAnalytics();
         startRealtimeClockAndAlarm();
     });
-</script>
-</body>
-</html>
 </script>
 </body>
 </html>
