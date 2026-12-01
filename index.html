@@ -1226,8 +1226,6 @@
             dd = p1;
             mm = p2;
         } else if (p1 >= 9 && p1 <= 11 && p2 <= 31) {
-            // Jika angka pertama 9, 10, atau 11 dan angka kedua <= 31 pada format slash,
-            // utamakan sebagai bulan (MM/DD/YYYY) agar data bulan 9-11 di sheet tidak meleset
             mm = p1;
             dd = p2;
         }
@@ -1274,7 +1272,7 @@
     function parseManagerNumber(val) {
         if (typeof val === "number") return isNaN(val) ? 0 : val;
         if (val === null || val === undefined) return 0;
-        let str = String(val).trim();
+        let str = String(val).replace(/^'+/, '').trim();
         if (!str) return 0;
 
         if (str.includes(".") && str.includes(",")) {
@@ -1339,7 +1337,8 @@ function isAuthorized(key) {
     }
 
     function getCloudScriptUrl() {
-        return DEFAULT_GOOGLE_SCRIPT_URL;
+        const saved = localStorage.getItem('FTL_GOOGLE_SCRIPT_URL') || localStorage.getItem('ftl_google_script_url');
+        return (saved && saved.trim()) ? saved.trim() : DEFAULT_GOOGLE_SCRIPT_URL;
     }
 
     function setCloudScriptUrl(url) {
@@ -1350,7 +1349,8 @@ function isAuthorized(key) {
     }
 
     function getCloudSecretKey() {
-        return DEFAULT_CLOUD_SECRET_KEY;
+        const saved = localStorage.getItem('FTL_CLOUD_SECRET_KEY') || localStorage.getItem('ftl_cloud_secret_key');
+        return (saved && saved.trim()) ? saved.trim() : DEFAULT_CLOUD_SECRET_KEY;
     }
 
     function setCloudSecretKey(key) {
@@ -1434,7 +1434,7 @@ function isAuthorized(key) {
 
         try {
             const sep = scriptUrl.includes('?') ? '&' : '?';
-            const res = await fetch(`${scriptUrl}${sep}type=all&key=${encodeURIComponent(secretKey)}&t=${Date.now()}`, {
+            const res = await fetch(`${scriptUrl}${sep}type=all&month=all&key=${encodeURIComponent(secretKey)}&t=${Date.now()}`, {
                 method: 'GET',
                 redirect: 'follow'
             });
@@ -2435,7 +2435,19 @@ function isAuthorized(key) {
                 body: JSON.stringify({
                     action: 'append',
                     apiKey: secretKey,
-                    ...entry
+                    id: entry.id,
+                    date: entry.date,
+                    trainer: entry.trainer,
+                    points: entry.points,
+                    bundling: entry.bundling,
+                    conduct: entry.conduct,
+                    ra: entry.ra,
+                    maint: Boolean(entry.tasks?.maint),
+                    followupGO: Boolean(entry.tasks?.followupGO),
+                    tasks: {
+                        maint: Boolean(entry.tasks?.maint),
+                        followupGO: Boolean(entry.tasks?.followupGO)
+                    }
                 })
             });
         } catch (err) {
@@ -3521,7 +3533,7 @@ function isAuthorized(key) {
         const reader = new FileReader();
         reader.onload = function(e) {
             try {
-                const wb = XLSX.read(e.target.result, { type: 'binary' });
+                const wb = XLSX.read(e.target.result, { type: 'array' });
                 const firstSheet = wb.Sheets[wb.SheetNames[0]];
                 const rows = XLSX.utils.sheet_to_json(firstSheet);
                 let imported = 0;
@@ -3545,7 +3557,7 @@ function isAuthorized(key) {
             }
             event.target.value = '';
         };
-        reader.readAsBinaryString(file);
+        reader.readAsArrayBuffer(file);
     }
 
     function getFilteredActivities() {
@@ -3612,7 +3624,15 @@ function isAuthorized(key) {
         const ok = await showConfirmModal(`Hapus ${selectedActivityIds.size} catatan aktivitas terpilih secara permanen?`, 'Hapus Data Massal');
         if (!ok) return;
 
-        const idsToDelete = Array.from(selectedActivityIds);
+        const itemsToDelete = appData
+            .filter(item => selectedActivityIds.has(String(item.id)))
+            .map(item => ({
+                id: item.id,
+                date: item.date,
+                trainer: item.trainer,
+                points: item.points
+            }));
+        const idsToDelete = itemsToDelete.map(x => x.id);
         appData = appData.filter(item => !selectedActivityIds.has(String(item.id)));
         selectedActivityIds.clear();
         saveActivitiesToStorage();
@@ -3627,7 +3647,12 @@ function isAuthorized(key) {
                 method: 'POST',
                 mode: 'no-cors',
                 headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                body: JSON.stringify({ action: 'delete_bulk', apiKey: secretKey, ids: idsToDelete })
+                body: JSON.stringify({
+                    action: 'delete_bulk',
+                    apiKey: secretKey,
+                    ids: idsToDelete,
+                    items: itemsToDelete
+                })
             }).catch(() => {});
         }
         showToast(`${idsToDelete.length} catatan aktivitas berhasil dihapus.`, 'info');
