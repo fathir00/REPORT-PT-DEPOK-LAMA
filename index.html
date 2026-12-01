@@ -2493,99 +2493,92 @@ function isAuthorized(key) {
     }
 
     async function syncCloudToManager(isSilent = false) {
-        const scriptUrl = getCloudScriptUrl();
-        const secretKey = getCloudSecretKey();
-        if (!scriptUrl) {
-            if (!isSilent) showToast('Konfigurasi Google Apps Script belum siap.', 'warning');
+    const scriptUrl = getCloudScriptUrl();
+    const secretKey = getCloudSecretKey();
+    if (!scriptUrl) {
+        if (!isSilent) showToast('Konfigurasi Google Apps Script belum siap.', 'warning');
+        return;
+    }
+
+    const syncTxt = document.getElementById('syncBtnText');
+    if (syncTxt) syncTxt.innerText = 'Syncing...';
+    if (!isSilent) showToast('Menarik data terbaru dari Google Sheets Cloud...', 'info');
+
+    try {
+        const sep = scriptUrl.includes('?') ? '&' : '?';
+        const res = await fetch(`${scriptUrl}${sep}type=all&month=all&key=${encodeURIComponent(secretKey)}&t=${Date.now()}`, {
+            method: 'GET',
+            redirect: 'follow'
+        });
+        const text = await res.text();
+        let parsed;
+        try {
+            parsed = JSON.parse(text);
+        } catch (parseErr) {
+            throw new Error('Respons server bukan JSON valid (Periksa izin Deploy: Anyone).');
+        }
+
+        if (parsed && parsed.result === 'unauthorized') {
+            updateCloudStatusUI('error', 'Kunci Keamanan Cloud (MANAGER_SECRET) ditolak server! Pastikan sama dengan Code.gs.');
+            if (!isSilent) showToast('Akses Cloud ditolak: Kunci MANAGER_SECRET tidak cocok dengan Code.gs.', 'error');
+            if (syncTxt) syncTxt.innerText = 'Sync Cloud';
             return;
         }
 
-        const syncTxt = document.getElementById('syncBtnText');
-        if (syncTxt) syncTxt.innerText = 'Syncing...';
-        if (!isSilent) showToast('Menarik data terbaru dari Google Sheets Cloud...', 'info');
-
-        try {
-            const sep = scriptUrl.includes('?') ? '&' : '?';
-            const res = await fetch(`${scriptUrl}${sep}type=all&month=all&key=${encodeURIComponent(secretKey)}&t=${Date.now()}`, {
-                method: 'GET',
-                redirect: 'follow'
-            });
-            const text = await res.text();
-            let parsed;
-            try {
-                parsed = JSON.parse(text);
-            } catch (parseErr) {
-                throw new Error('Respons server bukan JSON valid (Periksa izin Deploy: Anyone).');
-            }
-
-            if (parsed && parsed.result === 'unauthorized') {
-                updateCloudStatusUI('error', 'Kunci Keamanan Cloud (MANAGER_SECRET) ditolak server! Pastikan sama dengan Code.gs.');
-                if (!isSilent) showToast('Akses Cloud ditolak: Kunci MANAGER_SECRET tidak cocok dengan Code.gs.', 'error');
-                if (syncTxt) syncTxt.innerText = 'Sync Cloud';
-                return;
-            }
-
-            if (parsed && parsed.error) {
-                throw new Error(parsed.error);
-            }
-
-            const rawList = Array.isArray(parsed)
-                ? parsed
-                : (parsed && Array.isArray(parsed.trainerData) ? parsed.trainerData : []);
-
-            const rosterAdded = ensureTrainersRegisteredFromRecords(rawList);
-
-            const normalizedCloud = rawList
-                .map((row, idx) => normalizeActivityRecord(row, idx))
-                .filter(Boolean);
-
-            const byId = new Map();
-            const bySig = new Set();
-
-            appData.forEach((item, idx) => {
-                const norm = normalizeActivityRecord(item, idx);
-                if (!norm) return;
-                const sig = `${norm.date}|${normalizeIdentityKey(norm.trainer)}|${norm.points}|${norm.bundling}|${norm.conduct}|${norm.ra}`;
-                byId.set(String(norm.id), norm);
-                bySig.add(sig);
-            });
-
-            let addedCount = 0;
-            normalizedCloud.forEach(cItem => {
-                const sig = `${cItem.date}|${normalizeIdentityKey(cItem.trainer)}|${cItem.points}|${cItem.bundling}|${cItem.conduct}|${cItem.ra}`;
-                if (byId.has(String(cItem.id))) {
-                    byId.set(String(cItem.id), cItem);
-                } else if (!bySig.has(sig)) {
-                    byId.set(String(cItem.id), cItem);
-                    bySig.add(sig);
-                    addedCount++;
-                }
-            });
-
-            appData = Array.from(byId.values()).sort((a, b) => (b.date || '').localeCompare(a.date || ''));
-            saveActivitiesToStorage();
-            if (rosterAdded) {
-                refreshAllTrainerUI();
-            }
-            populateMonthSelects();
-            renderDashboard();
-            renderRecentTable();
-            renderAnalytics();
-            renderMonthlyEvaluation();
-            updateCloudStatusUI('ok');
-
-            if (!isSilent) {
-                showToast(`Sync Cloud selesai! Total ${appData.length} aktivitas (${addedCount} data baru dari trainer).`, 'success');
-            }
-        } catch (err) {
-            updateCloudStatusUI('error', `Gagal terhubung ke server Cloud. Pastikan Google Script sudah di-deploy sebagai Web App (Anyone). (${err.message || 'Failed to fetch'})`);
-            if (!isSilent) {
-                showToast(`Sync gagal: ${err.message || 'Failed to fetch'}`, 'error');
-            }
-        } finally {
-            if (syncTxt) syncTxt.innerText = 'Sync Cloud';
+        if (parsed && parsed.error) {
+            throw new Error(parsed.error);
         }
+
+        const rawList = Array.isArray(parsed)
+            ? parsed
+            : (parsed && Array.isArray(parsed.trainerData) ? parsed.trainerData : []);
+
+        const rosterAdded = ensureTrainersRegisteredFromRecords(rawList);
+
+        const normalizedCloud = rawList
+            .map((row, idx) => normalizeActivityRecord(row, idx))
+            .filter(Boolean);
+
+        // Deduplikasi data Cloud berdasarkan ID / signature
+        const uniqueCloudMap = new Map();
+        normalizedCloud.forEach(cItem => {
+            const sig = `${cItem.date}|${normalizeIdentityKey(cItem.trainer)}|${cItem.points}|${cItem.bundling}|${cItem.conduct}|${cItem.ra}`;
+            const key = cItem.id && !String(cItem.id).startsWith('obj_') ? String(cItem.id) : sig;
+            uniqueCloudMap.set(key, cItem);
+        });
+
+        const prevCount = appData.length;
+        // Gunakan hasil dari Cloud agar data yang dihapus di Google Sheet ikut terhapus di portal
+        appData = Array.from(uniqueCloudMap.values()).sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+        selectedActivityIds.clear();
+        saveActivitiesToStorage();
+
+        if (rosterAdded) {
+            refreshAllTrainerUI();
+        }
+        populateMonthSelects();
+        renderDashboard();
+        renderRecentTable();
+        renderAnalytics();
+        renderMonthlyEvaluation();
+        updateCloudStatusUI('ok');
+
+        if (!isSilent) {
+            const diff = appData.length - prevCount;
+            const diffText = diff < 0
+                ? `${Math.abs(diff)} data terhapus sesuai Sheet`
+                : `${diff} data baru`;
+            showToast(`Sync Cloud selesai! Total ${appData.length} aktivitas (${diffText}).`, 'success');
+        }
+    } catch (err) {
+        updateCloudStatusUI('error', `Gagal terhubung ke server Cloud. Pastikan Google Script sudah di-deploy sebagai Web App (Anyone). (${err.message || 'Failed to fetch'})`);
+        if (!isSilent) {
+            showToast(`Sync gagal: ${err.message || 'Failed to fetch'}`, 'error');
+        }
+    } finally {
+        if (syncTxt) syncTxt.innerText = 'Sync Cloud';
     }
+}
 
     // --- REKAP WHATSAPP PRIBADI MANAGER & ALARM 18:00 ---
     function normalizeWAIndoNumber(phone) {
@@ -3659,36 +3652,44 @@ function isAuthorized(key) {
     }
 
     async function deleteActivity(idStr) {
-        const target = appData.find(d => String(d.id) === String(idStr));
-        if (!target) return;
-        const ok = await showConfirmModal(`Hapus laporan ${target.trainer} tanggal ${target.date} (${target.points} Poin)?`, 'Hapus Laporan');
-        if (!ok) return;
-
-        appData = appData.filter(d => String(d.id) !== String(idStr));
-        selectedActivityIds.delete(String(idStr));
-        saveActivitiesToStorage();
-        renderRecentTable();
-        renderDashboard();
-
-        const scriptUrl = getCloudScriptUrl();
-        const secretKey = getCloudSecretKey();
-        if (scriptUrl) {
-            fetch(scriptUrl, {
-                method: 'POST',
-                mode: 'no-cors',
-                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                body: JSON.stringify({
-                    action: 'delete',
-                    apiKey: secretKey,
-                    id: target.id,
-                    date: target.date,
-                    trainer: target.trainer,
-                    points: target.points
-                })
-            }).catch(() => {});
-        }
-        showToast('Catatan aktivitas dihapus.', 'info');
+    const target = appData.find(d => String(d.id) === String(idStr));
+    if (!target) {
+        showToast('Data tidak ditemukan di daftar aktif.', 'warning');
+        return;
     }
+    const ok = await showConfirmModal(
+        `Hapus laporan ${target.trainer} tanggal ${target.date} (${target.points} Poin)?`,
+        'Hapus Laporan'
+    );
+    if (!ok) return;
+
+    appData = appData.filter(d => String(d.id) !== String(idStr));
+    selectedActivityIds.delete(String(idStr));
+    saveActivitiesToStorage();
+    renderRecentTable();
+    renderDashboard();
+    renderAnalytics();
+    renderMonthlyEvaluation();
+
+    const scriptUrl = getCloudScriptUrl();
+    const secretKey = getCloudSecretKey();
+    if (scriptUrl) {
+        fetch(scriptUrl, {
+            method: 'POST',
+            mode: 'no-cors',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({
+                action: 'delete',
+                apiKey: secretKey,
+                id: target.id,
+                date: target.date,
+                trainer: target.trainer,
+                points: target.points
+            })
+        }).catch(() => {});
+    }
+    showToast('Catatan aktivitas berhasil dihapus.', 'info');
+}
 
     function sendRowWA(idStr) {
         const item = appData.find(d => String(d.id) === String(idStr));
