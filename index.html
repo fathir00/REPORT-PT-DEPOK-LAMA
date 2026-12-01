@@ -96,11 +96,9 @@
             <div class="px-3 py-2 rounded-2xl bg-[#111528] border border-blue-500/30 flex items-center justify-center shadow-lg shadow-blue-950/60 shrink-0">
                 <svg class="w-16 h-9" viewBox="0 0 220 112" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="FTL Blue Logo">
                     <g transform="translate(38, 4) skewX(-19)">
-                        <!-- Huruf F, T, L -->
                         <path d="M4 16 Q4 4 16 4 H56 V19 H20 V32 H48 V47 H20 V74 H4 Z" fill="#FFFFFF"/>
                         <path d="M62 4 H118 V19 H98 V74 H82 V19 H62 Z" fill="#FFFFFF"/>
                         <path d="M124 4 H140 V59 H174 V74 H136 Q124 74 124 62 Z" fill="#FFFFFF"/>
-                        <!-- Pita Bawah 3 Warna FTL BLUE -->
                         <rect x="4" y="83" width="122" height="21" fill="#1B3B8B"/>
                         <rect x="126" y="83" width="25" height="21" fill="#2563B8"/>
                         <rect x="151" y="83" width="23" height="21" fill="#18A6E4"/>
@@ -212,11 +210,9 @@
                     <div class="px-2 py-1.5 rounded-xl bg-[#111528] border border-blue-500/30 flex items-center justify-center shadow-lg shadow-blue-950/60 shrink-0">
                         <svg class="w-[54px] h-[30px]" viewBox="0 0 220 112" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="FTL Blue Logo">
                             <g transform="translate(38, 4) skewX(-19)">
-                                <!-- Huruf F, T, L -->
                                 <path d="M4 16 Q4 4 16 4 H56 V19 H20 V32 H48 V47 H20 V74 H4 Z" fill="#FFFFFF"/>
                                 <path d="M62 4 H118 V19 H98 V74 H82 V19 H62 Z" fill="#FFFFFF"/>
                                 <path d="M124 4 H140 V59 H174 V74 H136 Q124 74 124 62 Z" fill="#FFFFFF"/>
-                                <!-- Pita Bawah 3 Warna FTL BLUE -->
                                 <rect x="4" y="83" width="122" height="21" fill="#1B3B8B"/>
                                 <rect x="126" y="83" width="25" height="21" fill="#2563B8"/>
                                 <rect x="151" y="83" width="23" height="21" fill="#18A6E4"/>
@@ -229,7 +225,6 @@
                         <p id="sidebarBranchSubtitle" class="text-[10px] text-gray-400 font-medium mt-1 truncate">FTL Gym Depok Lama</p>
                     </div>
                 </div>
-                <!-- Mobile Quick Sync -->
                 <button type="button" onclick="syncCloudToManager(false)" class="lg:hidden bg-white/5 hover:bg-white/10 border border-white/10 text-violet-300 px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 shrink-0">
                     <i class="fa-solid fa-rotate"></i>
                     <span>Sync</span>
@@ -333,7 +328,6 @@
                     <h1 id="topHeaderTitle" class="text-sm font-extrabold text-white">Dashboard Gerencial</h1>
                     <p class="text-[10px] text-gray-400">Monitoring Operasional Depok Lama</p>
                 </div>
-                <!-- Global Search Bar -->
                 <div class="relative flex-1 max-w-xs ml-0 sm:ml-4">
                     <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-2.5 text-gray-500 text-xs"></i>
                     <input type="text" id="globalQuickSearch" onkeyup="handleGlobalQuickSearch(event)" placeholder="Cari trainer atau aktivitas..." class="w-full bg-[#141726] border border-white/[0.07] rounded-full pl-9 pr-12 py-1.5 text-xs text-white placeholder-gray-500 focus:outline-none focus:border-violet-500 transition">
@@ -341,7 +335,6 @@
                 </div>
             </div>
 
-            <!-- REALTIME CLOCK & CIRCULAR QUICK ACTIONS -->
             <div class="flex items-center space-x-2.5">
                 <button type="button" onclick="syncCloudToManager(false)" title="Sync Cloud Sekarang" class="w-9 h-9 rounded-full bg-[#141726] hover:bg-violet-600/20 border border-white/[0.07] text-gray-300 hover:text-violet-300 flex items-center justify-center transition">
                     <i class="fa-solid fa-rotate text-xs"></i>
@@ -428,7 +421,6 @@
                     <div class="grid grid-cols-1 xl:grid-cols-12 gap-5 items-stretch">
                         <!-- KOLOM KIRI/UTAMA (8 KOLOM): HERO CHART + 2 BENTO BOTTOM CARDS -->
                         <div class="xl:col-span-8 flex flex-col gap-5">
-                            <!-- KARTU UTAMA: TOTAL CAPAIAN POIN & GRAFIK TREN UNGU -->
                             <div class="finova-card p-6 rounded-3xl space-y-5">
                                 <div class="flex flex-wrap justify-between items-start gap-4">
                                     <div>
@@ -440,7 +432,6 @@
                                         <p id="labelIndTarget" class="text-[11px] text-gray-400 mt-1">Target SOB Individual: 3.000 Poin / Trainer &bull; <span id="labelTargetPeriod" class="text-violet-300">Periode berjalan</span></p>
                                     </div>
 
-                                    <!-- Filter Cepat Grafik -->
                                     <div class="flex flex-wrap items-center gap-2">
                                         <select id="filterTrainer" onchange="renderDashboard()" class="trainer-filter-dropdown bg-[#0b0d15] border border-white/[0.08] rounded-xl px-3 py-1.5 text-xs font-bold text-white focus:border-violet-500 focus:outline-none">
                                             <option value="all">Semua Trainer</option>
@@ -454,7 +445,6 @@
                                     </div>
                                 </div>
 
-                                <!-- Progress Bar Halus -->
                                 <div class="space-y-1.5">
                                     <div class="w-full bg-[#0b0d15] h-2.5 rounded-full overflow-hidden border border-white/[0.06] p-0.5">
                                         <div id="targetProgressBar" class="bg-gradient-to-r from-violet-600 via-fuchsia-500 to-emerald-400 h-full rounded-full transition-all duration-500" style="width: 0%"></div>
@@ -465,12 +455,10 @@
                                     </div>
                                 </div>
 
-                                <!-- Area Chart Utama -->
                                 <div class="h-60 relative pt-1">
                                     <canvas id="trendChart"></canvas>
                                 </div>
 
-                                <!-- Baris Metrik Ringkas di Bawah Grafik -->
                                 <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2 border-t border-white/[0.06]">
                                     <div class="finova-subcard p-3 rounded-2xl">
                                         <span class="text-[10px] font-bold uppercase text-gray-400">Persentase Target</span>
@@ -491,9 +479,7 @@
                                 </div>
                             </div>
 
-                            <!-- 2 KARTU BENTO BAWAH (KIRI: PERFORMANCE COMMAND TOP 3, KANAN: GRAFIK BATANG VERTICAL) -->
                             <div class="grid grid-cols-1 md:grid-cols-12 gap-5 flex-1">
-                                <!-- Kartu Highlight Violet: Top 3 Trainer Best Performance Berjalan -->
                                 <div class="md:col-span-5 finova-violet-promo rounded-3xl p-5 flex flex-col justify-between relative overflow-hidden">
                                     <div class="space-y-3 relative z-10">
                                         <div class="flex items-center justify-between gap-2">
@@ -514,13 +500,11 @@
                                             </p>
                                         </div>
 
-                                        <!-- Daftar Dinamis 3 Trainer Best Performance -->
                                         <div id="perfCommandTop3List" class="space-y-2 pt-0.5">
                                             <div class="text-xs text-violet-200/60 py-4 text-center">Memuat peringkat trainer...</div>
                                         </div>
                                     </div>
 
-                                    <!-- Dekorasi 3D Rings SVG -->
                                     <svg class="w-36 h-36 absolute -right-6 -bottom-6 opacity-35 pointer-events-none" viewBox="0 0 160 160" fill="none">
                                         <defs>
                                             <linearGradient id="ringGrad1" x1="0" y1="0" x2="160" y2="160" gradientUnits="userSpaceOnUse">
@@ -542,7 +526,6 @@
                                     </div>
                                 </div>
 
-                                <!-- Kartu Grafik Batang Vertical -->
                                 <div class="md:col-span-7 finova-card rounded-3xl p-6 flex flex-col justify-between space-y-3">
                                     <div class="flex flex-wrap justify-between items-center gap-2">
                                         <div>
@@ -560,7 +543,6 @@
 
                         <!-- KOLOM KANAN (4 KOLOM): CORAL SUNSET SUMMARY CARD + LIVE FEED AKTIVITAS -->
                         <div class="xl:col-span-4 flex flex-col gap-5">
-                            <!-- KARTU CORAL-PINK-ORANGE GRADIENT -->
                             <div class="finova-coral-card rounded-3xl p-5 text-white flex flex-col justify-between space-y-4 relative overflow-hidden">
                                 <div class="flex justify-between items-center">
                                     <span class="text-sm font-extrabold tracking-tight">Ringkasan Operasional</span>
@@ -569,7 +551,6 @@
                                     </button>
                                 </div>
 
-                                <!-- Stacked Card Visual -->
                                 <div class="space-y-2 pt-1">
                                     <div class="bg-black/25 backdrop-blur-md rounded-2xl px-4 py-2 flex justify-between items-center text-xs border border-white/15">
                                         <span class="font-semibold text-white/90">Unit Bundling</span>
@@ -579,7 +560,6 @@
                                         <span class="font-semibold text-white/90">Total Conduct Melatih</span>
                                         <span id="cardTotalConduct" class="font-black text-white">0 Sesi</span>
                                     </div>
-                                    <!-- Main Dark Glass Card Inside Coral Container -->
                                     <div class="bg-[#12131f]/95 backdrop-blur-xl rounded-2xl p-4 border border-white/15 shadow-xl space-y-3">
                                         <div class="flex justify-between items-center">
                                             <span class="text-xs font-black tracking-wider uppercase text-violet-300">FTL BLUE &bull; DEPOK</span>
@@ -598,7 +578,6 @@
                                     </div>
                                 </div>
 
-                                <!-- 2 Pill Action Buttons -->
                                 <div class="grid grid-cols-2 gap-2.5 pt-1">
                                     <button type="button" onclick="sendPersonalDailyRecapWA()" class="bg-black/35 hover:bg-black/50 text-white font-bold py-2.5 px-3 rounded-full text-xs transition flex items-center justify-center gap-1.5 border border-white/15">
                                         <i class="fa-brands fa-whatsapp text-emerald-300"></i>
@@ -611,7 +590,6 @@
                                 </div>
                             </div>
 
-                            <!-- KARTU AKTIVITAS TERBARU -->
                             <div class="finova-card rounded-3xl p-5 flex-1 flex flex-col justify-between space-y-3">
                                 <div class="flex justify-between items-center">
                                     <h4 class="text-sm font-extrabold text-white">Aktivitas Terbaru</h4>
@@ -1015,7 +993,6 @@
             <!-- TAB 5: PENGATURAN & PROFIL MANAGER                        -->
             <!-- ========================================================= -->
             <section id="tab-settings" class="space-y-6 hidden">
-                <!-- HEADER PROFIL -->
                 <div class="finova-card p-6 rounded-3xl flex flex-wrap items-center justify-between gap-4">
                     <div class="flex items-center space-x-4">
                         <div id="profileBigAvatar" class="w-14 h-14 rounded-2xl bg-gradient-to-br from-violet-500 to-pink-500 flex items-center justify-center text-white font-black text-xl shadow-lg">MF</div>
@@ -1039,7 +1016,6 @@
                 </div>
 
                 <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-                    <!-- FORM PROFIL & TARGET -->
                     <div class="lg:col-span-7 space-y-6">
                         <form onsubmit="saveManagerProfile(event)" class="finova-card p-6 rounded-3xl space-y-4">
                             <div class="flex flex-wrap justify-between items-center gap-2 border-b border-white/[0.07] pb-3">
@@ -1121,7 +1097,6 @@
                         </div>
                     </div>
 
-                    <!-- ROSTER TRAINER & KEAMANAN SANDI -->
                     <div class="lg:col-span-5 space-y-6">
                         <div class="finova-card p-6 rounded-3xl space-y-4">
                             <div class="flex flex-wrap justify-between items-center gap-2 border-b border-white/[0.07] pb-3">
@@ -1239,23 +1214,51 @@
 </div>
 
 <script>
-    // 1. Normalisasi tanggal ke YYYY-MM-DD (aman untuk YYYY-MM-DD, DD/MM/YYYY, dan ISO)
-    function normalizeMonthKey(dateVal) {
-        if (!dateVal) return "";
-        const s = String(dateVal).trim();
+    // Helper parsing tanggal slash (MM/DD/YYYY vs DD/MM/YYYY) secara konsisten
+    function resolveSlashDateParts(p1, p2, yr) {
+        let mm = p2;
+        let dd = p1;
 
-        if (/^\d{4}-\d{2}-\d{2}/.test(s)) {
-            return s.slice(0, 7); // "YYYY-MM"
+        if (p2 > 12 && p1 <= 12) {
+            mm = p1;
+            dd = p2;
+        } else if (p1 > 12 && p2 <= 12) {
+            dd = p1;
+            mm = p2;
+        } else if (p1 >= 9 && p1 <= 11 && p2 <= 31) {
+            // Jika angka pertama 9, 10, atau 11 dan angka kedua <= 31 pada format slash,
+            // utamakan sebagai bulan (MM/DD/YYYY) agar data bulan 9-11 di sheet tidak meleset
+            mm = p1;
+            dd = p2;
         }
 
-        const slashMatch = s.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})$/);
+        return {
+            yyyy: String(yr).padStart(4, '0'),
+            mm: String(mm).padStart(2, '0'),
+            dd: String(dd).padStart(2, '0')
+        };
+    }
+
+    // 1. Normalisasi bulan ke YYYY-MM
+    function normalizeMonthKey(dateVal) {
+        if (!dateVal) return "";
+        const dStr = normalizeEntryDateStr(dateVal);
+        if (dStr && /^\d{4}-\d{2}-\d{2}$/.test(dStr)) {
+            return dStr.slice(0, 7);
+        }
+
+        const s = String(dateVal).trim();
+        if (/^\d{4}-\d{2}/.test(s)) {
+            return s.slice(0, 7);
+        }
+
+        const slashMatch = s.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{2,4})$/);
         if (slashMatch) {
-            let p1 = parseInt(slashMatch[1], 10);
-            let p2 = parseInt(slashMatch[2], 10);
-            const yyyy = slashMatch[3];
-            let mm = p2;
-            if (p2 > 12) mm = p1;
-            return `${yyyy}-${String(mm).padStart(2, "0")}`;
+            const p1 = parseInt(slashMatch[1], 10);
+            const p2 = parseInt(slashMatch[2], 10);
+            const yr = slashMatch[3].length === 2 ? `20${slashMatch[3]}` : slashMatch[3];
+            const resolved = resolveSlashDateParts(p1, p2, yr);
+            return `${resolved.yyyy}-${resolved.mm}`;
         }
 
         const d = new Date(s);
@@ -1290,10 +1293,7 @@
     const DEFAULT_GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwdf7dyKVM5qEkYNZJIma0DqiPdmO0GpqbchiJsYz3jcm1Pc28EFq7cgKH7pRSkRkqx/exec";
     const DEFAULT_CLOUD_SECRET_KEY = "SAYA-FATHIR-151219";
 
-    const GAS_BACKEND_TEMPLATE_CODE = `// =========================================================================
-// GOOGLE APPS SCRIPT BACKEND (OPTIMIZED) - FTL BLUE DEPOK LAMA
-// PASTIKAN KUNCI INI SAMA DENGAN YANG ANDA SIMPAN DI MENU PENGATURAN PORTAL
-// =========================================================================
+    const GAS_BACKEND_TEMPLATE_CODE = `// PASTIKAN KUNCI INI SAMA DENGAN YANG ANDA SIMPAN DI MENU PENGATURAN PORTAL
 var MANAGER_SECRET = "SAYA-FATHIR-151219";
 
 var DAILY_HEADERS = [
@@ -1301,435 +1301,17 @@ var DAILY_HEADERS = [
   "conduct", "ra", "maint", "followupGO"
 ];
 
-function sanitizeText(val) {
-  if (val === null || val === undefined) return "";
-  var str = String(val).trim();
-  if (/^[=+\\-@\\t\\r]/.test(str)) {
-    return "'" + str;
-  }
-  return str;
-}
-
-function unquoteText(val) {
-  return String(val === null || val === undefined ? "" : val).replace(/^'/, "").trim();
+function jsonResponse(payload) {
+  return ContentService
+    .createTextOutput(JSON.stringify(payload))
+    .setMimeType(ContentService.MimeType.JSON);
 }
 
 function isAuthorized(key) {
   return String(key || "").trim() === MANAGER_SECRET;
 }
 
-function normalizeSheetDate(rawVal, dispVal, tz) {
-  if (rawVal instanceof Date && !isNaN(rawVal.getTime())) {
-    return Utilities.formatDate(rawVal, tz || "Asia/Jakarta", "yyyy-MM-dd");
-  }
-  var s = unquoteText(dispVal !== undefined && dispVal !== null && dispVal !== "" ? dispVal : rawVal);
-  if (!s) return "";
-
-  if (/^\\d{4}-\\d{2}-\\d{2}/.test(s)) {
-    return s.slice(0, 10);
-  }
-
-  var parts = s.match(/^(\\d{1,2})[\\/\\-](\\d{1,2})[\\/\\-](\\d{2,4})/);
-  if (parts) {
-    var p1 = parseInt(parts[1], 10);
-    var p2 = parseInt(parts[2], 10);
-    var yyyy = parts[3].length === 2 ? ("20" + parts[3]) : parts[3];
-    var dd = p1;
-    var mm = p2;
-    if (p2 > 12 && p1 <= 12) {
-      mm = p1;
-      dd = p2;
-    }
-    return yyyy + "-" + ("0" + mm).slice(-2) + "-" + ("0" + dd).slice(-2);
-  }
-  return s;
-}
-
-function parseSafeFloat(rawVal, dispVal) {
-  if (typeof rawVal === "number" && !isNaN(rawVal)) return rawVal;
-  var s = unquoteText(dispVal !== undefined && dispVal !== null && dispVal !== "" ? dispVal : rawVal);
-  if (!s) return 0;
-  s = s.replace(/rp|poin|pts?|unit|sesi/gi, "").trim();
-  if (/^-?\\d{1,3}(\\.\\d{3})+$/.test(s)) {
-    s = s.replace(/\\./g, "");
-  } else if (/^-?\\d{1,3}(,\\d{3})+$/.test(s)) {
-    s = s.replace(/,/g, "");
-  } else if (s.indexOf(".") !== -1 && s.indexOf(",") !== -1) {
-    if (s.lastIndexOf(",") > s.lastIndexOf(".")) {
-      s = s.replace(/\\./g, "").replace(",", ".");
-    } else {
-      s = s.replace(/,/g, "");
-    }
-  } else if (s.indexOf(",") !== -1) {
-    s = s.replace(",", ".");
-  }
-  var num = parseFloat(s);
-  return isNaN(num) ? 0 : num;
-}
-
-function parseSafeInt(rawVal, dispVal) {
-  return Math.round(parseSafeFloat(rawVal, dispVal));
-}
-
-function parseSafeBool(val) {
-  if (val === true || val === 1) return true;
-  var s = unquoteText(val).toLowerCase();
-  return s === "true" || s === "1" || s === "ya" || s === "yes" || s === "v" || s === "ok";
-}
-
-function getDailySheet(ss) {
-  var sheet = ss.getSheetByName("Sheet1") || ss.getSheetByName("Aktivitas");
-  if (!sheet) {
-    var sheets = ss.getSheets();
-    for (var i = 0; i < sheets.length; i++) {
-      var nm = sheets[i].getName();
-      if (nm !== "Sesi_Client" && nm !== "Client_PT") {
-        sheet = sheets[i];
-        break;
-      }
-    }
-    if (!sheet) sheet = sheets[0];
-  }
-  if (sheet.getLastRow() === 0) {
-    sheet.appendRow(DAILY_HEADERS);
-  }
-  return sheet;
-}
-
-function detectColumnMap(headerRow) {
-  var clean = headerRow.map(function(h) {
-    return unquoteText(h).toLowerCase().replace(/[^a-z0-9]/g, "");
-  });
-  var map = { id: -1, date: -1, trainer: -1, points: -1, bundling: -1, conduct: -1, ra: -1, maint: -1, followupGO: -1 };
-  for (var c = 0; c < clean.length; c++) {
-    var h = clean[c];
-    if (map.id === -1 && (h === "id" || h === "rowid")) map.id = c;
-    if (map.date === -1 && (h === "date" || h === "tanggal" || h === "tgl" || h === "tanggalaktivitas")) map.date = c;
-    if (map.trainer === -1 && (h === "trainer" || h === "namatrainer" || h === "nama" || h === "personaltrainer" || h === "pt")) map.trainer = c;
-    if (map.points === -1 && (h.indexOf("point") !== -1 || h.indexOf("poin") !== -1 || h.indexOf("penjualan") !== -1)) map.points = c;
-    if (map.bundling === -1 && (h.indexOf("bundling") !== -1 || h === "unit")) map.bundling = c;
-    if (map.conduct === -1 && (h.indexOf("conduct") !== -1 || h.indexOf("melatih") !== -1 || h === "sesi")) map.conduct = c;
-    if (map.ra === -1 && (h === "ra" || h === "radone" || h === "jumlahra" || h === "raharian")) map.ra = c;
-    if (map.maint === -1 && (h.indexOf("maint") !== -1 || h.indexOf("alat") !== -1)) map.maint = c;
-    if (map.followupGO === -1 && (h.indexOf("followup") !== -1 || h === "fugo" || h === "go")) map.followupGO = c;
-  }
-  if (map.date === -1) {
-    for (var c2 = 0; c2 < clean.length; c2++) {
-      if (clean[c2] === "timestamp" || clean[c2] === "waktu") { map.date = c2; break; }
-    }
-  }
-  if (map.trainer === -1 || map.date === -1) {
-    map = { id: 0, date: 1, trainer: 2, points: 3, bundling: 4, conduct: 5, ra: 6, maint: 7, followupGO: 8 };
-  }
-  return map;
-}
-
-function readSheetDailyRows(sheet, tz, includePrivateDetails) {
-  var lastRow = sheet.getLastRow();
-  var lastCol = sheet.getLastColumn();
-  if (lastRow <= 1 || lastCol < 3) return [];
-
-  var range = sheet.getRange(1, 1, lastRow, lastCol);
-  var rawValues = range.getValues();
-  var dispValues = range.getDisplayValues();
-  var colMap = detectColumnMap(dispValues[0]);
-  var sheetName = sheet.getName();
-  var result = [];
-
-  for (var i = 1; i < dispValues.length; i++) {
-    var rDisp = dispValues[i];
-    var rRaw = rawValues[i];
-
-    var trainerStr = colMap.trainer >= 0 ? unquoteText(rDisp[colMap.trainer]) : "";
-    var dateStr = colMap.date >= 0 ? normalizeSheetDate(rRaw[colMap.date], rDisp[colMap.date], tz) : "";
-    if (!trainerStr || !dateStr) continue;
-
-    var idStr = (colMap.id >= 0 && rDisp[colMap.id]) ? unquoteText(rDisp[colMap.id]) : (sheetName + "_row_" + (i + 1));
-    var pts = colMap.points >= 0 ? parseSafeFloat(rRaw[colMap.points], rDisp[colMap.points]) : 0;
-    var bnd = colMap.bundling >= 0 ? parseSafeInt(rRaw[colMap.bundling], rDisp[colMap.bundling]) : 0;
-    var cnd = colMap.conduct >= 0 ? parseSafeInt(rRaw[colMap.conduct], rDisp[colMap.conduct]) : 0;
-    var raVal = colMap.ra >= 0 ? parseSafeInt(rRaw[colMap.ra], rDisp[colMap.ra]) : 0;
-
-    var item = {
-      id: idStr,
-      date: dateStr,
-      tanggal: dateStr,
-      trainer: trainerStr,
-      nama: trainerStr,
-      points: pts,
-      bundling: bnd,
-      conduct: cnd,
-      ra: raVal
-    };
-
-    if (includePrivateDetails) {
-      item.poin = pts;
-      item.tasks = {
-        maint: colMap.maint >= 0 ? parseSafeBool(rRaw[colMap.maint]) : false,
-        followupGO: colMap.followupGO >= 0 ? parseSafeBool(rRaw[colMap.followupGO]) : false
-      };
-    }
-    result.push(item);
-  }
-  return result;
-}
-
-function getDailyList(ss, includePrivateDetails) {
-  var tz = ss.getSpreadsheetTimeZone();
-  var primarySheet = getDailySheet(ss);
-  var result = readSheetDailyRows(primarySheet, tz, includePrivateDetails);
-
-  var seenIds = {};
-  for (var k = 0; k < result.length; k++) {
-    if (result[k].id) seenIds[result[k].id] = true;
-  }
-
-  var allSheets = ss.getSheets();
-  var primaryName = primarySheet.getName();
-  for (var s = 0; s < allSheets.length; s++) {
-    var sh = allSheets[s];
-    var sName = sh.getName();
-    if (sName === primaryName || sName === "Sesi_Client" || sName === "Client_PT") continue;
-    var extraRows = readSheetDailyRows(sh, tz, includePrivateDetails);
-    for (var eIdx = 0; eIdx < extraRows.length; eIdx++) {
-      var rowObj = extraRows[eIdx];
-      if (!seenIds[rowObj.id]) {
-        seenIds[rowObj.id] = true;
-        result.push(rowObj);
-      }
-    }
-  }
-  return result;
-}
-
-function doGet(e) {
-  try {
-    var params = (e && e.parameter) ? e.parameter : {};
-    var reqKey = params.key || params.apiKey || "";
-    var reqType = params.type ? String(params.type).trim() : "";
-    var ss = SpreadsheetApp.getActiveSpreadsheet();
-
-    if (reqType === "trainer_stats") {
-      return ContentService.createTextOutput(JSON.stringify(getDailyList(ss, false)))
-        .setMimeType(ContentService.MimeType.JSON);
-    }
-
-    if (!isAuthorized(reqKey)) {
-      return ContentService.createTextOutput(JSON.stringify({
-        result: "unauthorized",
-        error: "Akses ditolak: Kunci Keamanan Cloud (MANAGER_SECRET) tidak valid."
-      })).setMimeType(ContentService.MimeType.JSON);
-    }
-
-    if (params.ping === "1") {
-      return ContentService.createTextOutput(JSON.stringify({
-        result: "success",
-        status: "connected"
-      })).setMimeType(ContentService.MimeType.JSON);
-    }
-
-    var dailyData = getDailyList(ss, true);
-    if (reqType === "all") {
-      return ContentService.createTextOutput(JSON.stringify({
-        result: "success",
-        trainerData: dailyData
-      })).setMimeType(ContentService.MimeType.JSON);
-    }
-
-    return ContentService.createTextOutput(JSON.stringify(dailyData))
-      .setMimeType(ContentService.MimeType.JSON);
-
-  } catch (err) {
-    return ContentService.createTextOutput(JSON.stringify({
-      result: "error",
-      error: err.toString()
-    })).setMimeType(ContentService.MimeType.JSON);
-  }
-}
-
-function doPost(e) {
-  var lock = LockService.getScriptLock();
-  try {
-    lock.waitLock(15000);
-  } catch (lockErr) {
-    return ContentService.createTextOutput(JSON.stringify({
-      result: "busy",
-      message: "Server sedang memproses data lain, silakan coba beberapa detik lagi."
-    })).setMimeType(ContentService.MimeType.JSON);
-  }
-
-  try {
-    var ss = SpreadsheetApp.getActiveSpreadsheet();
-    var tz = ss.getSpreadsheetTimeZone();
-    var contents = (e && e.postData && e.postData.contents) ? e.postData.contents : "{}";
-    var data = JSON.parse(contents);
-    var sheet = getDailySheet(ss);
-
-    if (data.action === "bulk_sync") {
-      if (!isAuthorized(data.apiKey)) {
-        return ContentService.createTextOutput(JSON.stringify({
-          result: "unauthorized",
-          message: "Akses ditolak: Kunci Keamanan tidak valid."
-        })).setMimeType(ContentService.MimeType.JSON);
-      }
-
-      var list = Array.isArray(data.activities) ? data.activities : (Array.isArray(data.trainerData) ? data.trainerData : []);
-      if (list.length === 0 && !data.forceEmpty) {
-        return ContentService.createTextOutput(JSON.stringify({
-          result: "rejected",
-          message: "Proteksi aktif: Pengiriman data kosong dibatalkan."
-        })).setMimeType(ContentService.MimeType.JSON);
-      }
-
-      var rows = [DAILY_HEADERS];
-      for (var i = 0; i < list.length; i++) {
-        var item = list[i];
-        var tName = sanitizeText(item.trainer || item.nama);
-        var eDate = sanitizeText(normalizeSheetDate(item.date || item.tanggal, item.date || item.tanggal, tz));
-        if (!tName || !eDate) continue;
-
-        rows.push([
-          sanitizeText(item.id || (Date.now() + "_" + i)),
-          eDate,
-          tName,
-          Math.max(0, parseSafeFloat(item.points !== undefined ? item.points : item.poin)),
-          Math.max(0, parseSafeInt(item.bundling)),
-          Math.max(0, parseSafeInt(item.conduct)),
-          Math.max(0, parseSafeInt(item.ra)),
-          item.tasks ? parseSafeBool(item.tasks.maint) : parseSafeBool(item.maint),
-          item.tasks ? parseSafeBool(item.tasks.followupGO) : parseSafeBool(item.followupGO)
-        ]);
-      }
-
-      sheet.clearContents();
-      sheet.getRange(1, 1, rows.length, DAILY_HEADERS.length).setValues(rows);
-
-      return ContentService.createTextOutput(JSON.stringify({
-        result: "success",
-        message: "Sinkronisasi massal selesai (" + (rows.length - 1) + " aktivitas)"
-      })).setMimeType(ContentService.MimeType.JSON);
-    }
-
-    if (data.action === "delete" || data.action === "delete_bulk") {
-      if (!isAuthorized(data.apiKey)) {
-        return ContentService.createTextOutput(JSON.stringify({
-          result: "unauthorized",
-          message: "Akses ditolak untuk menghapus data."
-        })).setMimeType(ContentService.MimeType.JSON);
-      }
-
-      var range = sheet.getDataRange();
-      var displayRows = range.getDisplayValues();
-      var rawRows = range.getValues();
-      var deletedCount = 0;
-
-      if (data.action === "delete_bulk" && Array.isArray(data.ids)) {
-        var idSet = {};
-        for (var b = 0; b < data.ids.length; b++) {
-          idSet[unquoteText(data.ids[b])] = true;
-        }
-        for (var rIdx = displayRows.length - 1; rIdx >= 1; rIdx--) {
-          var dId = unquoteText(displayRows[rIdx][0]);
-          var rId = unquoteText(rawRows[rIdx][0]);
-          if ((dId && idSet[dId]) || (rId && idSet[rId])) {
-            sheet.deleteRow(rIdx + 1);
-            deletedCount++;
-          }
-        }
-      } else {
-        var targetId = unquoteText(data.id);
-        var targetDate = normalizeSheetDate(data.date, data.date, tz);
-        var targetTrainer = unquoteText(data.trainer).toLowerCase();
-        var targetPoints = (data.points !== undefined && data.points !== null && data.points !== "") ? Number(data.points) : null;
-
-        if (targetId) {
-          for (var dIdx = displayRows.length - 1; dIdx >= 1; dIdx--) {
-            if (unquoteText(displayRows[dIdx][0]) === targetId || unquoteText(rawRows[dIdx][0]) === targetId) {
-              sheet.deleteRow(dIdx + 1);
-              deletedCount++;
-              break;
-            }
-          }
-        }
-
-        if (deletedCount === 0 && targetDate && targetTrainer) {
-          for (var j = displayRows.length - 1; j >= 1; j--) {
-            var rowDate = normalizeSheetDate(rawRows[j][1], displayRows[j][1], tz);
-            var rowTrainer = unquoteText(displayRows[j][2]).toLowerCase();
-            var rowPoints = parseSafeFloat(rawRows[j][3], displayRows[j][3]);
-            var pointsMatch = (targetPoints === null) || (Math.abs(rowPoints - targetPoints) < 0.01);
-
-            if (rowDate === targetDate && rowTrainer === targetTrainer && pointsMatch) {
-              sheet.deleteRow(j + 1);
-              deletedCount++;
-              break;
-            }
-          }
-        }
-      }
-
-      return ContentService.createTextOutput(JSON.stringify({
-        result: "success",
-        deletedCount: deletedCount,
-        message: deletedCount > 0 ? (deletedCount + " data berhasil dihapus dari Cloud") : "Data tidak ditemukan"
-      })).setMimeType(ContentService.MimeType.JSON);
-    }
-
-    var trainerName = sanitizeText(data.trainer || data.nama);
-    var entryDate = sanitizeText(normalizeSheetDate(data.date || data.tanggal, data.date || data.tanggal, tz));
-    if (!trainerName || !entryDate) {
-      return ContentService.createTextOutput(JSON.stringify({
-        result: "invalid",
-        message: "Nama trainer dan tanggal wajib diisi."
-      })).setMimeType(ContentService.MimeType.JSON);
-    }
-
-    var incomingId = sanitizeText(data.id || Date.now().toString());
-    var cleanIncomingId = unquoteText(incomingId);
-
-    var lastRow = sheet.getLastRow();
-    if (lastRow > 1 && cleanIncomingId) {
-      var existingIds = sheet.getRange(2, 1, lastRow - 1, 1).getDisplayValues();
-      for (var k = 0; k < existingIds.length; k++) {
-        if (unquoteText(existingIds[k][0]) === cleanIncomingId) {
-          return ContentService.createTextOutput(JSON.stringify({
-            result: "success",
-            duplicate: true,
-            message: "Laporan sudah tercatat sebelumnya (duplikasi dicegah)."
-          })).setMimeType(ContentService.MimeType.JSON);
-        }
-      }
-    }
-
-    var maintVal = data.tasks ? parseSafeBool(data.tasks.maint) : parseSafeBool(data.maint);
-    var followupVal = data.tasks ? parseSafeBool(data.tasks.followupGO) : parseSafeBool(data.followupGO);
-
-    sheet.appendRow([
-      incomingId,
-      entryDate,
-      trainerName,
-      Math.max(0, parseSafeFloat(data.points !== undefined ? data.points : data.poin)),
-      Math.max(0, parseSafeInt(data.bundling)),
-      Math.max(0, parseSafeInt(data.conduct)),
-      Math.max(0, parseSafeInt(data.ra)),
-      maintVal,
-      followupVal
-    ]);
-
-    return ContentService.createTextOutput(JSON.stringify({
-      result: "success",
-      message: "Laporan harian berhasil disimpan"
-    })).setMimeType(ContentService.MimeType.JSON);
-
-  } catch (err) {
-    return ContentService.createTextOutput(JSON.stringify({
-      result: "error",
-      message: err.toString()
-    })).setMimeType(ContentService.MimeType.JSON);
-  } finally {
-    lock.releaseLock();
-  }
-}`;
+// Gunakan kode Apps Script yang telah disesuaikan dengan Google Sheet Anda.`;
 
     // === HELPER ID UNIK & ESCAPE HTML ===
     let _idSequence = 0;
@@ -1852,7 +1434,7 @@ function doPost(e) {
 
         try {
             const sep = scriptUrl.includes('?') ? '&' : '?';
-            const res = await fetch(`${scriptUrl}${sep}ping=1&key=${encodeURIComponent(secretKey)}&t=${Date.now()}`, {
+            const res = await fetch(`${scriptUrl}${sep}type=all&key=${encodeURIComponent(secretKey)}&t=${Date.now()}`, {
                 method: 'GET',
                 redirect: 'follow'
             });
@@ -2210,7 +1792,7 @@ function doPost(e) {
             const dt = new Date(utcDays * 86400 * 1000);
             return `${dt.getUTCFullYear()}-${String(dt.getUTCMonth() + 1).padStart(2, '0')}-${String(dt.getUTCDate()).padStart(2, '0')}`;
         }
-        const s = String(rawDate).trim();
+        const s = String(rawDate).replace(/^'+/, '').trim();
         if (/^\d{5}(\.\d+)?$/.test(s)) {
             const serial = parseFloat(s);
             if (serial > 20000 && serial < 90000) {
@@ -2219,11 +1801,10 @@ function doPost(e) {
                 return `${dt.getUTCFullYear()}-${String(dt.getUTCMonth() + 1).padStart(2, '0')}-${String(dt.getUTCDate()).padStart(2, '0')}`;
             }
         }
+        if (/^\d{4}-\d{2}-\d{2}$/.test(s)) {
+            return s;
+        }
         if (/^\d{4}-\d{2}-\d{2}T/.test(s)) {
-            const parsedDt = new Date(s);
-            if (!isNaN(parsedDt.getTime())) {
-                return `${parsedDt.getFullYear()}-${String(parsedDt.getMonth() + 1).padStart(2, '0')}-${String(parsedDt.getDate()).padStart(2, '0')}`;
-            }
             return s.slice(0, 10);
         }
         const isoMatch = s.match(/^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})/);
@@ -2235,10 +1816,8 @@ function doPost(e) {
             const p1 = parseInt(slashMatch[1], 10);
             const p2 = parseInt(slashMatch[2], 10);
             const yr = slashMatch[3].length === 2 ? `20${slashMatch[3]}` : slashMatch[3];
-            if (p2 > 12 && p1 <= 12) {
-                return `${yr}-${String(p1).padStart(2, '0')}-${String(p2).padStart(2, '0')}`;
-            }
-            return `${yr}-${String(p2).padStart(2, '0')}-${String(p1).padStart(2, '0')}`;
+            const resolved = resolveSlashDateParts(p1, p2, yr);
+            return `${resolved.yyyy}-${resolved.mm}-${resolved.dd}`;
         }
         const monMap = { jan: '01', feb: '02', mar: '03', apr: '04', may: '05', mei: '05', jun: '06', jul: '07', aug: '08', agu: '08', sep: '09', oct: '10', okt: '10', nov: '11', dec: '12', des: '12' };
         const dMonY = s.match(/^(\d{1,2})[-/\s,]+([A-Za-z]{3,})[-/\s,]+(\d{2,4})/);
@@ -2344,7 +1923,7 @@ function doPost(e) {
     }
 
     function resolveCanonicalTrainerName(rawTrainer) {
-        const clean = String(rawTrainer || '').replace(/^'/, '').trim();
+        const clean = String(rawTrainer || '').replace(/^'+/, '').trim();
         if (!clean) return '';
         if (isManagerEntryName(clean)) return 'Manager';
         if (Array.isArray(trainerList)) {
@@ -2399,7 +1978,7 @@ function doPost(e) {
             const dStr = normalizeEntryDateStr(raw[1]);
             if (!tName || !dStr) return null;
             const rawId = (raw[0] !== undefined && raw[0] !== null && String(raw[0]).trim() !== '')
-                ? String(raw[0]).replace(/^'/, '').trim()
+                ? String(raw[0]).replace(/^'+/, '').trim()
                 : `arr_${dStr}_${normalizeIdentityKey(tName)}_${idx}`;
             return {
                 id: rawId,
@@ -2425,7 +2004,7 @@ function doPost(e) {
 
             const rawIdVal = getNormalizedField(raw, ['id', 'rowid', 'entryid']);
             const idStr = (rawIdVal !== undefined && rawIdVal !== null && String(rawIdVal).trim() !== '')
-                ? String(rawIdVal).replace(/^'/, '').trim()
+                ? String(rawIdVal).replace(/^'+/, '').trim()
                 : `obj_${dStr}_${normalizeIdentityKey(tName)}_${idx}`;
 
             const pts = parseFlexibleNumber(getNormalizedField(raw, ['points', 'poin', 'penjualan', 'penjualanpoin', 'totalpoin']));
@@ -2435,7 +2014,7 @@ function doPost(e) {
 
             const parseTaskFlag = (v) => {
                 if (v === true || v === 1) return true;
-                const s = String(v ?? '').replace(/^'/, '').trim().toLowerCase();
+                const s = String(v ?? '').replace(/^'+/, '').trim().toLowerCase();
                 return s === 'true' || s === '1' || s === 'ya' || s === 'yes' || s === 'v' || s === 'ok';
             };
 
@@ -2496,7 +2075,7 @@ function doPost(e) {
         if (!Array.isArray(records) || records.length === 0) return false;
         let changed = false;
         records.forEach(item => {
-            const rawName = String(item?.trainer || item?.nama || '').replace(/^'/, '').trim();
+            const rawName = String(item?.trainer || item?.nama || '').replace(/^'+/, '').trim();
             if (!rawName) return;
             const exists = trainerList.some(t => isSameTrainerName(rawName, t));
             if (!exists) {
@@ -2889,7 +2468,8 @@ function doPost(e) {
                 body: JSON.stringify({
                     action: 'bulk_sync',
                     apiKey: secretKey,
-                    activities: appData
+                    records: appData,
+                    data: appData
                 })
             });
             updateCloudStatusUI('ok');
@@ -2914,7 +2494,7 @@ function doPost(e) {
 
         try {
             const sep = scriptUrl.includes('?') ? '&' : '?';
-            const res = await fetch(`${scriptUrl}${sep}type=all&key=${encodeURIComponent(secretKey)}&t=${Date.now()}`, {
+            const res = await fetch(`${scriptUrl}${sep}type=all&month=all&key=${encodeURIComponent(secretKey)}&t=${Date.now()}`, {
                 method: 'GET',
                 redirect: 'follow'
             });
@@ -2979,6 +2559,7 @@ function doPost(e) {
             renderDashboard();
             renderRecentTable();
             renderAnalytics();
+            renderMonthlyEvaluation();
             updateCloudStatusUI('ok');
 
             if (!isSilent) {
