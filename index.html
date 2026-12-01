@@ -1239,6 +1239,53 @@
 </div>
 
 <script>
+    // 1. Normalisasi tanggal ke YYYY-MM-DD (aman untuk YYYY-MM-DD, DD/MM/YYYY, dan ISO)
+    function normalizeMonthKey(dateVal) {
+        if (!dateVal) return "";
+        const s = String(dateVal).trim();
+
+        if (/^\d{4}-\d{2}-\d{2}/.test(s)) {
+            return s.slice(0, 7); // "YYYY-MM"
+        }
+
+        const slashMatch = s.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})$/);
+        if (slashMatch) {
+            let p1 = parseInt(slashMatch[1], 10);
+            let p2 = parseInt(slashMatch[2], 10);
+            const yyyy = slashMatch[3];
+            let mm = p2;
+            if (p2 > 12) mm = p1;
+            return `${yyyy}-${String(mm).padStart(2, "0")}`;
+        }
+
+        const d = new Date(s);
+        if (!isNaN(d.getTime())) {
+            const yyyy = d.getFullYear();
+            const mm = String(d.getMonth() + 1).padStart(2, "0");
+            return `${yyyy}-${mm}`;
+        }
+        return "";
+    }
+
+    // 2. Parsing angka yang aman untuk format ribuan seperti "1.470" atau "34.650"
+    function parseManagerNumber(val) {
+        if (typeof val === "number") return isNaN(val) ? 0 : val;
+        if (val === null || val === undefined) return 0;
+        let str = String(val).trim();
+        if (!str) return 0;
+
+        if (str.includes(".") && str.includes(",")) {
+            str = str.replace(/\./g, "").replace(",", ".");
+        } else if (/^\d{1,3}(\.\d{3})+$/.test(str)) {
+            str = str.replace(/\./g, "");
+        } else if (str.includes(",")) {
+            str = str.replace(",", ".");
+        }
+
+        const num = parseFloat(str);
+        return isNaN(num) ? 0 : num;
+    }
+
     // === KONFIGURASI DEFAULT CLOUD SYNC (PERMANEN) ===
     const DEFAULT_GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwdf7dyKVM5qEkYNZJIma0DqiPdmO0GpqbchiJsYz3jcm1Pc28EFq7cgKH7pRSkRkqx/exec";
     const DEFAULT_CLOUD_SECRET_KEY = "SAYA-FATHIR-151219";
@@ -1883,8 +1930,8 @@ function doPost(e) {
 
     const DEFAULT_DIVISION_TARGET = 34500;
     const DEFAULT_INDIVIDUAL_TARGET = 3000;
-    let DIVISION_TARGET = parseFloat(localStorage.getItem('FTL_TARGET_DIVISION')) || DEFAULT_DIVISION_TARGET;
-    let INDIVIDUAL_SOB_TARGET = parseFloat(localStorage.getItem('FTL_TARGET_INDIVIDUAL')) || DEFAULT_INDIVIDUAL_TARGET;
+    let DIVISION_TARGET = parseManagerNumber(localStorage.getItem('FTL_TARGET_DIVISION')) || DEFAULT_DIVISION_TARGET;
+    let INDIVIDUAL_SOB_TARGET = parseManagerNumber(localStorage.getItem('FTL_TARGET_INDIVIDUAL')) || DEFAULT_INDIVIDUAL_TARGET;
 
     // --- TOAST & CONFIRMATION MODAL ---
     function showToast(message, type = 'info') {
@@ -1998,7 +2045,7 @@ function doPost(e) {
     }
 
     function calculateCommission(points, conduct) {
-        const pts = parseFloat(points) || 0;
+        const pts = parseManagerNumber(points);
         const cnd = parseInt(conduct, 10) || 0;
         let ratePerPoint = 15000;
         let code = 'T1 (Base)';
@@ -2107,8 +2154,8 @@ function doPost(e) {
     }
 
     function saveTargetSettings() {
-        const divVal = parseFloat(document.getElementById('inputDivisionalTarget').value);
-        const indVal = parseFloat(document.getElementById('inputIndividualTarget').value);
+        const divVal = parseManagerNumber(document.getElementById('inputDivisionalTarget').value);
+        const indVal = parseManagerNumber(document.getElementById('inputIndividualTarget').value);
         if (!divVal || divVal <= 0 || !indVal || indVal <= 0) {
             showToast('Masukkan nilai target poin yang valid (> 0).', 'warning');
             return;
@@ -2126,8 +2173,8 @@ function doPost(e) {
     }
 
     function saveSettingsPageTargets() {
-        const divVal = parseFloat(document.getElementById('settingsDivTargetInput').value);
-        const indVal = parseFloat(document.getElementById('settingsIndTargetInput').value);
+        const divVal = parseManagerNumber(document.getElementById('settingsDivTargetInput').value);
+        const indVal = parseManagerNumber(document.getElementById('settingsIndTargetInput').value);
         if (!divVal || divVal <= 0 || !indVal || indVal <= 0) {
             showToast('Masukkan nilai target poin yang valid (> 0).', 'warning');
             return;
@@ -2279,8 +2326,9 @@ function doPost(e) {
         let s = String(val).replace(/^'/, '').trim();
         s = s.replace(/rp|poin|pts?|unit|sesi/gi, '').trim();
         if (/^-?\d{1,3}(\.\d{3})+$/.test(s)) {
-            s = s.replace(/\./g, '');
-        } else if (/^-?\d{1,3}(,\d{3})+$/.test(s)) {
+            return parseManagerNumber(s);
+        }
+        if (/^-?\d{1,3}(,\d{3})+$/.test(s)) {
             s = s.replace(/,/g, '');
         } else if (s.includes('.') && s.includes(',')) {
             if (s.lastIndexOf(',') > s.lastIndexOf('.')) {
@@ -2750,8 +2798,8 @@ function doPost(e) {
                     localStorage.setItem('FTL_MANAGER_PROFILE', JSON.stringify(managerProfile));
                 }
                 if (data.targets) {
-                    DIVISION_TARGET = data.targets.DIVISION_TARGET || DEFAULT_DIVISION_TARGET;
-                    INDIVIDUAL_SOB_TARGET = data.targets.INDIVIDUAL_SOB_TARGET || DEFAULT_INDIVIDUAL_TARGET;
+                    DIVISION_TARGET = parseManagerNumber(data.targets.DIVISION_TARGET) || DEFAULT_DIVISION_TARGET;
+                    INDIVIDUAL_SOB_TARGET = parseManagerNumber(data.targets.INDIVIDUAL_SOB_TARGET) || DEFAULT_INDIVIDUAL_TARGET;
                     localStorage.setItem('FTL_TARGET_DIVISION', DIVISION_TARGET);
                     localStorage.setItem('FTL_TARGET_INDIVIDUAL', INDIVIDUAL_SOB_TARGET);
                 }
@@ -2893,7 +2941,6 @@ function doPost(e) {
                 ? parsed
                 : (parsed && Array.isArray(parsed.trainerData) ? parsed.trainerData : []);
 
-            // Daftarkan otomatis jika ada nama trainer baru dari Cloud yang belum ada di roster
             const rosterAdded = ensureTrainersRegisteredFromRecords(rawList);
 
             const normalizedCloud = rawList
@@ -2959,10 +3006,10 @@ function doPost(e) {
     function sendPersonalDailyRecapWA() {
         const todayStr = localDateStr();
         const todayLogs = appData.filter(d => normalizeEntryDateStr(d.date) === todayStr);
-        const pts = todayLogs.reduce((a, b) => a + (parseFloat(b.points) || 0), 0);
+        const pts = todayLogs.reduce((a, b) => a + parseManagerNumber(b.points), 0);
         const mgrTodayPts = todayLogs
             .filter(d => isManagerEntryName(d.trainer))
-            .reduce((a, b) => a + (parseFloat(b.points) || 0), 0);
+            .reduce((a, b) => a + parseManagerNumber(b.points), 0);
         const bdl = todayLogs.reduce((a, b) => a + (parseInt(b.bundling, 10) || 0), 0);
         const cnd = todayLogs.reduce((a, b) => a + (parseInt(b.conduct, 10) || 0), 0);
         const ra = todayLogs.reduce((a, b) => a + (parseInt(b.ra, 10) || 0), 0);
@@ -2971,8 +3018,8 @@ function doPost(e) {
         const reportedTrainers = ptOnlyList.filter(t => todayLogs.some(d => isSameTrainerName(d.trainer, t)));
         const unreportedTrainers = ptOnlyList.filter(t => !todayLogs.some(d => isSameTrainerName(d.trainer, t)));
 
-        const mtdLogs = appData.filter(d => normalizeEntryDateStr(d.date).startsWith(todayStr.slice(0, 7)));
-        const mtdPts = mtdLogs.reduce((a, b) => a + (parseFloat(b.points) || 0), 0);
+        const mtdLogs = appData.filter(d => normalizeMonthKey(normalizeEntryDateStr(d.date)) === normalizeMonthKey(todayStr));
+        const mtdPts = mtdLogs.reduce((a, b) => a + parseManagerNumber(b.points), 0);
         const mtdPct = ((mtdPts / DIVISION_TARGET) * 100).toFixed(1);
 
         const msg =
@@ -3003,7 +3050,7 @@ function doPost(e) {
             return ds >= startStr && ds <= endStr;
         });
 
-        const pts = weekLogs.reduce((a, b) => a + (parseFloat(b.points) || 0), 0);
+        const pts = weekLogs.reduce((a, b) => a + parseManagerNumber(b.points), 0);
         const bdl = weekLogs.reduce((a, b) => a + (parseInt(b.bundling, 10) || 0), 0);
         const cnd = weekLogs.reduce((a, b) => a + (parseInt(b.conduct, 10) || 0), 0);
         const ra = weekLogs.reduce((a, b) => a + (parseInt(b.ra, 10) || 0), 0);
@@ -3012,7 +3059,7 @@ function doPost(e) {
             .filter(t => !isManagerEntryName(t))
             .map(t => ({
                 name: t,
-                pts: weekLogs.filter(d => isSameTrainerName(d.trainer, t)).reduce((a, b) => a + (parseFloat(b.points) || 0), 0)
+                pts: weekLogs.filter(d => isSameTrainerName(d.trainer, t)).reduce((a, b) => a + parseManagerNumber(b.points), 0)
             }))
             .sort((a, b) => b.pts - a.pts)
             .slice(0, 3);
@@ -3053,8 +3100,12 @@ function doPost(e) {
     function sendIndividualTrainerWA(trainerName, isReported, pts, bdl, cnd, ra) {
         const savedPhones = JSON.parse(localStorage.getItem('FTL_TRAINER_PHONES') || '{}');
         const phone = normalizeWAIndoNumber(savedPhones[trainerName] || '');
+        const namaCabang = managerProfile.branch || 'FTL Gym Depok Lama';
+        const tanggalIndo = formatAuditDateIndonesian(selectedAuditDate);
+        const targetDate = selectedAuditDate;
+
         const msg = isReported
-            ? `Halo ${trainerName}, terima kasih sudah input laporan harian tanggal ${formatAuditDateIndonesian(selectedAuditDate)} (${pts} Poin, ${bdl} Bundling, ${cnd} Conduct, ${ra} RA). Pertahankan performanya!`
+            ? `Halo ${trainerName}, terima kasih sudah input laporan harian tanggal ${tanggalIndo} (${pts} Poin, ${bdl} Bundling, ${cnd} Conduct, ${ra} RA). Pertahankan performanya!`
             : `Halo *${trainerName}* 👋,\nPengingat dari *Manager* (*${namaCabang}*):\nData aktivitas harian Anda tanggal *${tanggalIndo}* (${targetDate}) belum tercatat di sistem (Poin, Unit Bundling, Conduct, & RA). Mohon segera melapor dan maksimalkan closing serta RA hari ini ya. Terima kasih! 💪`;
 
         const url = phone
@@ -3130,7 +3181,7 @@ function doPost(e) {
             .map(t => {
                 const entries = dayLogs.filter(d => isSameTrainerName(d.trainer, t));
                 const isReported = entries.length > 0;
-                const pts = entries.reduce((a, b) => a + (parseFloat(b.points) || 0), 0);
+                const pts = entries.reduce((a, b) => a + parseManagerNumber(b.points), 0);
                 const bdl = entries.reduce((a, b) => a + (parseInt(b.bundling, 10) || 0), 0);
                 const cnd = entries.reduce((a, b) => a + (parseInt(b.conduct, 10) || 0), 0);
                 const ra = entries.reduce((a, b) => a + (parseInt(b.ra, 10) || 0), 0);
@@ -3147,7 +3198,7 @@ function doPost(e) {
 
         const reportedCount = auditRows.filter(r => r.isReported).length;
         const notReportedCount = auditRows.length - reportedCount;
-        const dayTotalPts = dayLogs.reduce((a, b) => a + (parseFloat(b.points) || 0), 0);
+        const dayTotalPts = dayLogs.reduce((a, b) => a + parseManagerNumber(b.points), 0);
         const dayTotalBdl = dayLogs.reduce((a, b) => a + (parseInt(b.bundling, 10) || 0), 0);
         const dayTotalCnd = dayLogs.reduce((a, b) => a + (parseInt(b.conduct, 10) || 0), 0);
 
@@ -3212,10 +3263,10 @@ function doPost(e) {
         const now = new Date();
         const todayStr = localDateStr(now);
         const monthData = getMonthData();
-        const divCurrentPoints = monthData.reduce((a, b) => a + (parseFloat(b.points) || 0), 0);
+        const divCurrentPoints = monthData.reduce((a, b) => a + parseManagerNumber(b.points), 0);
         const managerMonthPoints = monthData
             .filter(d => isManagerEntryName(d.trainer))
-            .reduce((a, b) => a + (parseFloat(b.points) || 0), 0);
+            .reduce((a, b) => a + parseManagerNumber(b.points), 0);
 
         if (lblDiv) lblDiv.innerText = `TARGET BULANAN DIVISI: ${DIVISION_TARGET.toLocaleString('id-ID')} POIN`;
         if (lblInd) {
@@ -3261,12 +3312,11 @@ function doPost(e) {
         if (statRemEl) statRemEl.innerText = `${remainingPoints.toLocaleString('id-ID')} Poin`;
         if (statDailyEl) statDailyEl.innerText = `${dailyNeeded.toLocaleString('id-ID')} Poin/Hari`;
 
-        // Khusus Personal Trainer (Manager dikecualikan dari podium, conduct, dan target individual)
         const trainerScores = trainerList
             .filter(t => !isManagerEntryName(t))
             .map(t => {
                 const tLogs = monthData.filter(d => isSameTrainerName(d.trainer, t));
-                const totalPts = tLogs.reduce((a, b) => a + (parseFloat(b.points) || 0), 0);
+                const totalPts = tLogs.reduce((a, b) => a + parseManagerNumber(b.points), 0);
                 const totalConduct = tLogs.reduce((a, b) => a + (parseInt(b.conduct, 10) || 0), 0);
                 const totalBundling = tLogs.reduce((a, b) => a + (parseInt(b.bundling, 10) || 0), 0);
                 const commData = calculateCommission(totalPts, totalConduct);
@@ -3299,7 +3349,6 @@ function doPost(e) {
         document.getElementById('podium3Name').innerText = top3.name;
         document.getElementById('podium3Points').innerText = `${top3.points.toLocaleString('id-ID')} Poin`;
 
-        // Render Kartu Performance Command: Top 3 Trainer Best Performance Sedang Berjalan
         const perfCommandListEl = document.getElementById('perfCommandTop3List');
         const perfCommandSubEl = document.getElementById('perfCommandSubLabel');
         if (perfCommandSubEl) {
@@ -3389,7 +3438,6 @@ function doPost(e) {
             </div>
         `).join('');
 
-        // Filter periode & trainer untuk grafik utama + kartu Coral
         const filterTrainer = document.getElementById('filterTrainer') ? document.getElementById('filterTrainer').value : 'all';
         const filterPeriod = document.getElementById('filterPeriod') ? document.getElementById('filterPeriod').value : 'monthly';
 
@@ -3410,7 +3458,7 @@ function doPost(e) {
             scopedData = scopedData.filter(d => isSameTrainerName(d.trainer, filterTrainer));
         }
 
-        const fPts = scopedData.reduce((a, b) => a + (parseFloat(b.points) || 0), 0);
+        const fPts = scopedData.reduce((a, b) => a + parseManagerNumber(b.points), 0);
         const fBdl = scopedData.reduce((a, b) => a + (parseInt(b.bundling, 10) || 0), 0);
         const fCnd = scopedData.reduce((a, b) => a + (parseInt(b.conduct, 10) || 0), 0);
         const fRa = scopedData.reduce((a, b) => a + (parseInt(b.ra, 10) || 0), 0);
@@ -3422,7 +3470,6 @@ function doPost(e) {
         document.getElementById('cardTotalConduct').innerText = `${fCnd.toLocaleString('id-ID')} Sesi`;
         document.getElementById('cardAvgRA').innerText = `${avgRaPerDay} / 20 RA`;
 
-        // Feed Aktivitas Terbaru (5 terakhir)
         const feedEl = document.getElementById('finovaRecentFeedList');
         if (feedEl) {
             const recent5 = [...appData]
@@ -3442,7 +3489,7 @@ function doPost(e) {
                                 <p class="text-[10px] text-gray-400">${escapeHtmlAttr(item.date)} &bull; ${item.conduct} Sesi &bull; ${item.ra} RA</p>
                             </div>
                         </div>
-                        <span class="text-xs font-black text-emerald-400 shrink-0">+${(parseFloat(item.points) || 0).toLocaleString('id-ID')} Poin</span>
+                        <span class="text-xs font-black text-emerald-400 shrink-0">+${parseManagerNumber(item.points).toLocaleString('id-ID')} Poin</span>
                     </div>
                 `).join('');
             }
@@ -3453,14 +3500,13 @@ function doPost(e) {
     }
 
     function renderCharts(scopedData, trainerScores) {
-        // 1. Trend Chart (Line Area)
         const trendCanvas = document.getElementById('trendChart');
         if (trendCanvas) {
             const byDate = {};
             scopedData.forEach(item => {
                 const ds = normalizeEntryDateStr(item.date);
                 if (!ds) return;
-                byDate[ds] = (byDate[ds] || 0) + (parseFloat(item.points) || 0);
+                byDate[ds] = (byDate[ds] || 0) + parseManagerNumber(item.points);
             });
             const labels = Object.keys(byDate).sort();
             const values = labels.map(l => byDate[l]);
@@ -3509,7 +3555,6 @@ function doPost(e) {
             });
         }
 
-        // 2. Trainer Comparison Bar Chart (Excludes Manager)
         const compCanvas = document.getElementById('trainerComparisonChart');
         if (compCanvas) {
             const sorted = [...trainerScores].sort((a, b) => b.points - a.points);
@@ -3577,15 +3622,15 @@ function doPost(e) {
         const trainersOnly = trainerList.filter(t => !isManagerEntryName(t));
 
         const monthlyStats = monthKeys.map((mk) => {
-            const mLogs = appData.filter(d => normalizeEntryDateStr(d.date).startsWith(mk));
-            const totalPts = mLogs.reduce((a, b) => a + (parseFloat(b.points) || 0), 0);
+            const mLogs = appData.filter(d => normalizeMonthKey(normalizeEntryDateStr(d.date)) === mk);
+            const totalPts = mLogs.reduce((a, b) => a + parseManagerNumber(b.points), 0);
             const totalBdl = mLogs.reduce((a, b) => a + (parseInt(b.bundling, 10) || 0), 0);
             const totalCnd = mLogs.reduce((a, b) => a + (parseInt(b.conduct, 10) || 0), 0);
 
             const perTrainer = {};
             let hitSobCount = 0;
             trainerList.forEach(t => {
-                const pts = mLogs.filter(d => isSameTrainerName(d.trainer, t)).reduce((a, b) => a + (parseFloat(b.points) || 0), 0);
+                const pts = mLogs.filter(d => isSameTrainerName(d.trainer, t)).reduce((a, b) => a + parseManagerNumber(b.points), 0);
                 perTrainer[t] = pts;
                 if (!isManagerEntryName(t) && pts >= INDIVIDUAL_SOB_TARGET) hitSobCount++;
             });
@@ -3784,8 +3829,8 @@ function doPost(e) {
             let sum = 0;
             const vals = monthKeys.map(mk => {
                 const pts = appData
-                    .filter(d => normalizeEntryDateStr(d.date).startsWith(mk) && isSameTrainerName(d.trainer, t))
-                    .reduce((a, b) => a + (parseFloat(b.points) || 0), 0);
+                    .filter(d => normalizeMonthKey(normalizeEntryDateStr(d.date)) === mk && isSameTrainerName(d.trainer, t))
+                    .reduce((a, b) => a + parseManagerNumber(b.points), 0);
                 sum += pts;
                 return pts;
             });
@@ -3861,7 +3906,7 @@ function doPost(e) {
             id: generateUniqueId(),
             trainer: document.getElementById('inputTrainer').value,
             date: document.getElementById('inputDate').value,
-            points: parseFloat(document.getElementById('inputPoints').value) || 0,
+            points: parseManagerNumber(document.getElementById('inputPoints').value),
             bundling: parseInt(document.getElementById('inputBundling').value, 10) || 0,
             conduct: parseInt(document.getElementById('inputConduct').value, 10) || 0,
             ra: parseInt(document.getElementById('inputRA').value, 10) || 0,
@@ -4036,243 +4081,198 @@ function doPost(e) {
                 })
             }).catch(() => {});
         }
-        showToast('Catatan aktivitas berhasil dihapus.', 'info');
+        showToast('Catatan aktivitas dihapus.', 'info');
     }
 
-    function shareActivityWA(idStr) {
+    function sendRowWA(idStr) {
         const item = appData.find(d => String(d.id) === String(idStr));
         if (!item) return;
         const msg =
-            `*LAPORAN AKTIVITAS - ${managerProfile.branch.toUpperCase()}*\n` +
-            `Nama: *${item.trainer}*\n` +
+            `*LAPORAN AKTIVITAS HARIAN PT*\n` +
+            `Cabang: ${managerProfile.branch}\n` +
             `Tanggal: ${item.date}\n` +
-            `Penjualan: *${item.points} Poin*\n` +
-            `Unit Bundling: ${item.bundling} Unit\n` +
-            `Conduct Melatih: ${item.conduct} Sesi\n` +
-            `RA Harian: ${item.ra} / 20 RA\n` +
-            `Checklist: ${item.tasks?.maint ? '[OK] Maintenance' : '[ ] Maintenance'} | ${item.tasks?.followupGO ? '[OK] Follow-up GO' : '[ ] Follow-up GO'}`;
+            `Trainer: ${item.trainer}\n` +
+            `Penjualan: ${parseManagerNumber(item.points).toLocaleString('id-ID')} Poin\n` +
+            `Unit Bundling: ${item.bundling || 0} Unit\n` +
+            `Conduct Melatih: ${item.conduct || 0} Sesi\n` +
+            `RA Harian: ${item.ra || 0} / 20\n` +
+            `Checklist: Maint [${item.tasks?.maint ? 'V' : 'X'}], Follow-up GO [${item.tasks?.followupGO ? 'V' : 'X'}]`;
         window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank');
     }
 
     function renderRecentTable() {
         const filtered = getFilteredActivities();
-        const total = filtered.length;
-        const countEl = document.getElementById('recordCountText');
-        if (countEl) countEl.innerText = total.toLocaleString('id-ID');
+        const totalRecords = filtered.length;
+        const recCountEl = document.getElementById('recordCountText');
+        if (recCountEl) recCountEl.innerText = totalRecords;
 
-        const limitNum = recentLimit === 'all' ? Math.max(1, total) : parseInt(recentLimit, 10);
-        const totalPages = Math.max(1, Math.ceil(total / limitNum));
+        const perPage = recentLimit === 'all' ? Math.max(1, totalRecords) : (parseInt(recentLimit, 10) || 25);
+        const totalPages = Math.max(1, Math.ceil(totalRecords / perPage));
         if (recentPage > totalPages) recentPage = totalPages;
 
-        const startIdx = (recentPage - 1) * limitNum;
-        const pageItems = filtered.slice(startIdx, startIdx + limitNum);
+        const startIdx = totalRecords === 0 ? 0 : (recentPage - 1) * perPage;
+        const endIdx = totalRecords === 0 ? 0 : Math.min(totalRecords, startIdx + perPage);
+        const pageRows = filtered.slice(startIdx, endIdx);
+
+        const tbody = document.getElementById('recentTableBody');
+        if (tbody) {
+            if (pageRows.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="9" class="p-6 text-center text-xs text-gray-500">Belum ada data aktivitas yang sesuai filter.</td></tr>`;
+            } else {
+                tbody.innerHTML = pageRows.map(item => {
+                    const checkedAttr = selectedActivityIds.has(String(item.id)) ? 'checked' : '';
+                    const maintBadge = item.tasks?.maint
+                        ? `<span class="bg-emerald-950/80 text-emerald-400 border border-emerald-700/60 px-2 py-0.5 rounded text-[10px] font-bold">Maint</span>`
+                        : `<span class="bg-white/[0.04] text-gray-500 px-2 py-0.5 rounded text-[10px]">-</span>`;
+                    const fuBadge = item.tasks?.followupGO
+                        ? `<span class="bg-sky-950/80 text-sky-400 border border-sky-700/60 px-2 py-0.5 rounded text-[10px] font-bold">GO</span>`
+                        : `<span class="bg-white/[0.04] text-gray-500 px-2 py-0.5 rounded text-[10px]">-</span>`;
+
+                    return `
+                        <tr class="hover:bg-white/[0.03] transition text-xs">
+                            <td class="p-3 text-center">
+                                <input type="checkbox" ${checkedAttr} data-id="${escapeHtmlAttr(item.id)}" onchange="toggleSelectActivityRow('${escapeJsStr(item.id)}', this.checked)" class="activity-row-checkbox w-4 h-4 text-violet-600 bg-gray-900 border-gray-700 rounded cursor-pointer">
+                            </td>
+                            <td class="p-3 font-medium text-gray-300 whitespace-nowrap">${escapeHtmlAttr(item.date)}</td>
+                            <td class="p-3 font-bold text-white">${escapeHtmlAttr(item.trainer)}</td>
+                            <td class="p-3 font-extrabold text-violet-300">${parseManagerNumber(item.points).toLocaleString('id-ID')}</td>
+                            <td class="p-3 text-gray-300">${item.bundling || 0}</td>
+                            <td class="p-3 text-gray-300">${item.conduct || 0}</td>
+                            <td class="p-3 text-gray-300">${item.ra || 0}</td>
+                            <td class="p-3 space-x-1 whitespace-nowrap">${maintBadge} ${fuBadge}</td>
+                            <td class="p-3 text-center whitespace-nowrap space-x-1.5">
+                                <button type="button" onclick="sendRowWA('${escapeJsStr(item.id)}')" class="bg-emerald-950/70 hover:bg-emerald-900 text-emerald-400 border border-emerald-700/60 px-2 py-1 rounded-lg text-[11px] font-bold transition" title="Kirim Ringkasan WA">
+                                    <i class="fa-brands fa-whatsapp"></i>
+                                </button>
+                                <button type="button" onclick="deleteActivity('${escapeJsStr(item.id)}')" class="bg-rose-950/70 hover:bg-rose-900 text-rose-400 border border-rose-700/60 px-2 py-1 rounded-lg text-[11px] font-bold transition" title="Hapus Data">
+                                    <i class="fa-solid fa-trash-can"></i>
+                                </button>
+                            </td>
+                        </tr>
+                    `;
+                }).join('');
+            }
+        }
 
         const infoEl = document.getElementById('recentPaginationInfo');
         const pageNumEl = document.getElementById('recentPageNum');
         const prevBtn = document.getElementById('btnRecentPrev');
         const nextBtn = document.getElementById('btnRecentNext');
 
-        if (infoEl) {
-            infoEl.innerText = total === 0
-                ? 'Menampilkan data 0 - 0 dari 0'
-                : `Menampilkan data ${startIdx + 1} - ${Math.min(startIdx + limitNum, total)} dari ${total}`;
-        }
+        if (infoEl) infoEl.innerText = `Menampilkan data ${totalRecords === 0 ? 0 : startIdx + 1} - ${endIdx} dari ${totalRecords}`;
         if (pageNumEl) pageNumEl.innerText = `${recentPage} / ${totalPages}`;
         if (prevBtn) prevBtn.disabled = recentPage <= 1;
         if (nextBtn) nextBtn.disabled = recentPage >= totalPages;
+        updateSelectedActivityButton();
+    }
 
-        const tbody = document.getElementById('recentTableBody');
-        if (!tbody) return;
+    function exportToCSV() {
+        const headers = ["id", "date", "trainer", "points", "bundling", "conduct", "ra", "maint", "followupGO"];
+        const lines = [headers.join(",")];
+        appData.forEach(item => {
+            lines.push([
+                `"${String(item.id || '').replace(/"/g, '""')}"`,
+                `"${String(item.date || '').replace(/"/g, '""')}"`,
+                `"${String(item.trainer || '').replace(/"/g, '""')}"`,
+                parseManagerNumber(item.points),
+                item.bundling || 0,
+                item.conduct || 0,
+                item.ra || 0,
+                Boolean(item.tasks?.maint),
+                Boolean(item.tasks?.followupGO)
+            ].join(","));
+        });
+        const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+        const link = document.createElement('a');
+        link.href = URL.createObjectURL(blob);
+        link.download = `FTL_Aktivitas_Trainer_${localDateStr()}.csv`;
+        link.click();
+        showToast('File CSV Aktivitas berhasil diunduh!', 'success');
+    }
 
-        if (pageItems.length === 0) {
-            tbody.innerHTML = `<tr><td colspan="9" class="p-6 text-center text-xs text-gray-500">Belum ada data aktivitas yang sesuai filter.</td></tr>`;
-            return;
-        }
+    // --- ANALISIS RUN-RATE SOB & COACHING ---
+    function renderAnalytics() {
+        const weekNum = parseInt(document.getElementById('selectWeeklyPeriod')?.value || '4', 10);
+        const weekTargets = {
+            1: 600,
+            2: 1200,
+            3: 1800,
+            4: 2400,
+            5: INDIVIDUAL_SOB_TARGET
+        };
+        const targetRunRate = weekTargets[weekNum] || INDIVIDUAL_SOB_TARGET;
+        const monthData = getMonthData();
+        const savedSwot = JSON.parse(localStorage.getItem('FTL_TRAINER_SWOT') || '{}');
 
-        tbody.innerHTML = pageItems.map(item => {
-            const idStr = String(item.id);
-            const isChecked = selectedActivityIds.has(idStr) ? 'checked' : '';
-            const isMgr = isManagerEntryName(item.trainer);
-            const trainerBadge = isMgr
-                ? `<span class="inline-flex items-center gap-1.5 font-extrabold text-amber-300">${escapeHtmlAttr(item.trainer)} <span class="text-[9px] bg-amber-950/70 border border-amber-700/60 px-1.5 py-0.5 rounded">Non-PT</span></span>`
-                : `<span class="font-bold text-white">${escapeHtmlAttr(item.trainer)}</span>`;
+        const tbody = document.getElementById('analyticsTableBody');
+        const coachingEl = document.getElementById('coachingList');
+        const badgeEl = document.getElementById('coachingBadgeCount');
+
+        const ptList = trainerList.filter(t => !isManagerEntryName(t));
+        let underPerfCount = 0;
+
+        const rowsHtml = ptList.map(t => {
+            const tLogs = monthData.filter(d => isSameTrainerName(d.trainer, t));
+            const pts = tLogs.reduce((a, b) => a + parseManagerNumber(b.points), 0);
+            const bdl = tLogs.reduce((a, b) => a + (parseInt(b.bundling, 10) || 0), 0);
+            const cnd = tLogs.reduce((a, b) => a + (parseInt(b.conduct, 10) || 0), 0);
+            const comm = calculateCommission(pts, cnd).totalCommission;
+            const onTrack = pts >= targetRunRate;
+            if (!onTrack) underPerfCount++;
 
             return `
                 <tr class="hover:bg-white/[0.03] transition text-xs">
-                    <td class="p-3 text-center">
-                        <input type="checkbox" data-id="${escapeHtmlAttr(idStr)}" ${isChecked} onchange="toggleSelectActivityRow('${escapeJsStr(idStr)}', this.checked)" class="activity-row-checkbox w-4 h-4 text-violet-600 bg-gray-900 border-gray-700 rounded focus:ring-violet-500 cursor-pointer">
-                    </td>
-                    <td class="p-3 text-gray-300 font-mono">${escapeHtmlAttr(item.date)}</td>
-                    <td class="p-3">${trainerBadge}</td>
-                    <td class="p-3 font-black text-violet-300">${(parseFloat(item.points) || 0).toLocaleString('id-ID')}</td>
-                    <td class="p-3 text-gray-300">${item.bundling} Unit</td>
-                    <td class="p-3 text-gray-300">${item.conduct} Sesi</td>
-                    <td class="p-3 text-gray-300">${item.ra} / 20</td>
+                    <td class="p-3 font-bold text-white">${escapeHtmlAttr(t)}</td>
                     <td class="p-3">
-                        <span class="inline-block px-2 py-0.5 rounded text-[10px] font-bold ${item.tasks?.maint ? 'bg-emerald-950/80 text-emerald-400 border border-emerald-800/60' : 'bg-white/5 text-gray-500'}">Alat</span>
-                        <span class="inline-block px-2 py-0.5 rounded text-[10px] font-bold ${item.tasks?.followupGO ? 'bg-violet-950/80 text-violet-300 border border-violet-800/60' : 'bg-white/5 text-gray-500'}">FU GO</span>
+                        <span class="font-extrabold text-violet-300">${pts.toLocaleString('id-ID')}</span>
+                        <span class="text-gray-500"> / ${targetRunRate.toLocaleString('id-ID')}</span>
                     </td>
-                    <td class="p-3 text-center">
-                        <div class="inline-flex items-center gap-1.5">
-                            <button type="button" onclick="shareActivityWA('${escapeJsStr(idStr)}')" title="Kirim Ringkasan ke WhatsApp" class="bg-emerald-950/80 hover:bg-emerald-900 text-emerald-400 border border-emerald-800/60 px-2 py-1 rounded-lg transition">
-                                <i class="fa-brands fa-whatsapp"></i>
-                            </button>
-                            <button type="button" onclick="deleteActivity('${escapeJsStr(idStr)}')" title="Hapus Data" class="bg-rose-950/80 hover:bg-rose-900 text-rose-400 border border-rose-800/60 px-2 py-1 rounded-lg transition">
-                                <i class="fa-solid fa-trash-can"></i>
-                            </button>
-                        </div>
+                    <td class="p-3 text-gray-300">${bdl} Unit</td>
+                    <td class="p-3 font-bold text-emerald-400">Rp ${comm.toLocaleString('id-ID')}</td>
+                    <td class="p-3">
+                        ${onTrack
+                            ? `<span class="bg-emerald-950/80 text-emerald-400 border border-emerald-700/60 px-2 py-0.5 rounded-full text-[10px] font-extrabold">On Track</span>`
+                            : `<span class="bg-rose-950/80 text-rose-400 border border-rose-700/60 px-2 py-0.5 rounded-full text-[10px] font-extrabold">Behind Target</span>`}
                     </td>
                 </tr>
             `;
         }).join('');
-    }
 
-    function exportToCSV() {
-        const rows = getFilteredActivities();
-        if (rows.length === 0) {
-            showToast('Tidak ada data untuk diunduh.', 'warning');
-            return;
-        }
-        const headers = ['ID', 'Tanggal', 'Trainer', 'Poin', 'Unit_Bundling', 'Conduct', 'RA', 'Maintenance', 'FollowUp_GO'];
-        const csvLines = [headers.join(',')];
-        rows.forEach(r => {
-            csvLines.push([
-                `"${r.id}"`,
-                `"${r.date}"`,
-                `"${r.trainer}"`,
-                r.points,
-                r.bundling,
-                r.conduct,
-                r.ra,
-                r.tasks?.maint ? 'Ya' : 'Tidak',
-                r.tasks?.followupGO ? 'Ya' : 'Tidak'
-            ].join(','));
-        });
-        const blob = new Blob([csvLines.join('\n')], { type: 'text/csv;charset=utf-8;' });
-        const link = document.createElement('a');
-        link.href = URL.createObjectURL(blob);
-        link.download = `Aktivitas_FTL_Blue_${localDateStr()}.csv`;
-        link.click();
-        showToast('File Excel/CSV berhasil diunduh!', 'success');
-    }
+        if (tbody) tbody.innerHTML = rowsHtml;
+        if (badgeEl) badgeEl.innerText = `${underPerfCount} Trainer Under Performance`;
 
-    // --- ANALISIS RUN-RATE & COACHING TRAINER (MANAGER DIKECUALIKAN) ---
-    function saveTrainerSwotNote(trainerName, noteVal) {
-        const swotMap = JSON.parse(localStorage.getItem('FTL_TRAINER_SWOT') || '{}');
-        swotMap[trainerName] = noteVal;
-        localStorage.setItem('FTL_TRAINER_SWOT', JSON.stringify(swotMap));
-        showToast(`Catatan Coaching & SWOT ${trainerName} disimpan.`, 'success');
-    }
-
-    function sendCoachingWA(trainerName, pts, targetRunRate, conduct) {
-        const savedPhones = JSON.parse(localStorage.getItem('FTL_TRAINER_PHONES') || '{}');
-        const swotMap = JSON.parse(localStorage.getItem('FTL_TRAINER_SWOT') || '{}');
-        const phone = normalizeWAIndoNumber(savedPhones[trainerName] || '');
-        const gap = Math.max(0, targetRunRate - pts);
-        const note = swotMap[trainerName] ? `\nCatatan Action Plan: ${swotMap[trainerName]}` : '';
-
-        const msg =
-            `*1-ON-1 COACHING & RUN-RATE CHECK - ${managerProfile.branch.toUpperCase()}*\n` +
-            `Halo *${trainerName}*, berikut evaluasi progres periode ${formatMonthLabel(selectedMonth)}:\n` +
-            `• Capaian Saat Ini: *${pts.toLocaleString('id-ID')} Poin*\n` +
-            `• Target Run-Rate: *${targetRunRate.toLocaleString('id-ID')} Poin* (Gap: ${gap.toLocaleString('id-ID')} Poin)\n` +
-            `• Total Conduct: ${conduct} Sesi${note}\n\n` +
-            `Mari maksimalkan follow-up RA & bundling minggu ini agar tembus target SOB!`;
-
-        const url = phone
-            ? `https://wa.me/${phone}?text=${encodeURIComponent(msg)}`
-            : `https://wa.me/?text=${encodeURIComponent(msg)}`;
-        window.open(url, '_blank');
-    }
-
-    function renderAnalytics() {
-        const tbody = document.getElementById('analyticsTableBody');
-        const coachingList = document.getElementById('coachingList');
-        const monthData = getMonthData();
-
-        const weekNum = parseInt(document.getElementById('selectWeeklyPeriod')?.value || '4', 10);
-        const runRateTargets = {
-            1: Math.round(INDIVIDUAL_SOB_TARGET * 0.2),
-            2: Math.round(INDIVIDUAL_SOB_TARGET * 0.4),
-            3: Math.round(INDIVIDUAL_SOB_TARGET * 0.6),
-            4: Math.round(INDIVIDUAL_SOB_TARGET * 0.8),
-            5: INDIVIDUAL_SOB_TARGET
-        };
-        const minSafeRunRate = runRateTargets[weekNum] || INDIVIDUAL_SOB_TARGET;
-
-        const stats = trainerList
-            .filter(t => !isManagerEntryName(t))
-            .map(t => {
+        if (coachingEl) {
+            coachingEl.innerHTML = ptList.map(t => {
                 const tLogs = monthData.filter(d => isSameTrainerName(d.trainer, t));
-                const totalPts = tLogs.reduce((a, b) => a + (parseFloat(b.points) || 0), 0);
-                const totalConduct = tLogs.reduce((a, b) => a + (parseInt(b.conduct, 10) || 0), 0);
-                const totalBundling = tLogs.reduce((a, b) => a + (parseInt(b.bundling, 10) || 0), 0);
-                const commData = calculateCommission(totalPts, totalConduct);
-                return {
-                    name: t,
-                    points: totalPts,
-                    conduct: totalConduct,
-                    bundling: totalBundling,
-                    commission: commData.totalCommission,
-                    commCode: commData.code
-                };
-            })
-            .sort((a, b) => b.points - a.points);
-
-        if (tbody) {
-            tbody.innerHTML = stats.map(s => {
-                const onTrack = s.points >= minSafeRunRate;
-                const badge = onTrack
-                    ? `<span class="bg-emerald-950/80 text-emerald-400 border border-emerald-700/60 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold">ON TRACK</span>`
-                    : `<span class="bg-rose-950/80 text-rose-400 border border-rose-700/60 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold">BEHIND PACE</span>`;
+                const pts = tLogs.reduce((a, b) => a + parseManagerNumber(b.points), 0);
+                const noteVal = savedSwot[t] || '';
+                const gap = Math.max(0, targetRunRate - pts);
 
                 return `
-                    <tr class="hover:bg-white/[0.03] transition text-xs">
-                        <td class="p-3 font-bold text-white">${escapeHtmlAttr(s.name)}</td>
-                        <td class="p-3">
-                            <span class="font-black text-violet-300">${s.points.toLocaleString('id-ID')}</span>
-                            <span class="text-gray-500"> / ${minSafeRunRate.toLocaleString('id-ID')}</span>
-                        </td>
-                        <td class="p-3 text-gray-300">${s.bundling} Unit</td>
-                        <td class="p-3 font-bold text-emerald-400">Rp ${s.commission.toLocaleString('id-ID')}</td>
-                        <td class="p-3">${badge}</td>
-                    </tr>
+                    <div class="finova-subcard p-3.5 rounded-2xl space-y-2">
+                        <div class="flex justify-between items-center gap-2">
+                            <span class="text-xs font-extrabold text-white">${escapeHtmlAttr(t)}</span>
+                            <span class="text-[10px] font-bold ${gap === 0 ? 'text-emerald-400' : 'text-amber-300'}">
+                                ${gap === 0 ? 'Target Run-Rate Tercapai' : `Kurang ${gap.toLocaleString('id-ID')} Poin`}
+                            </span>
+                        </div>
+                        <input type="text" value="${escapeHtmlAttr(noteVal)}" onchange="saveTrainerCoachingNote('${escapeJsStr(t)}', this.value)" placeholder="Catatan coaching / SWOT / komitmen minggu ini..." class="w-full bg-[#141726] border border-white/[0.08] rounded-xl px-3 py-1.5 text-xs text-gray-200 focus:border-violet-500 focus:outline-none">
+                    </div>
                 `;
             }).join('');
         }
-
-        const underPerf = stats.filter(s => !isManagerEntryName(s.name) && s.points < minSafeRunRate);
-        const badgeCount = document.getElementById('coachingBadgeCount');
-        if (badgeCount) badgeCount.innerText = `${underPerf.length} Trainer Under Performance`;
-
-        if (coachingList) {
-            const swotMap = JSON.parse(localStorage.getItem('FTL_TRAINER_SWOT') || '{}');
-            if (underPerf.length === 0) {
-                coachingList.innerHTML = `<div class="finova-subcard p-4 rounded-2xl text-xs text-emerald-400 font-bold text-center">Seluruh Personal Trainer berada di atas target Run-Rate minggu ini!</div>`;
-            } else {
-                coachingList.innerHTML = underPerf.map(u => {
-                    const gap = minSafeRunRate - u.points;
-                    const savedNote = swotMap[u.name] || '';
-                    return `
-                        <div class="finova-subcard p-3.5 rounded-2xl space-y-2 border border-rose-900/40">
-                            <div class="flex justify-between items-center gap-2">
-                                <div>
-                                    <p class="text-xs font-extrabold text-white">${escapeHtmlAttr(u.name)}</p>
-                                    <p class="text-[10px] text-rose-400 font-semibold">Kurang ${gap.toLocaleString('id-ID')} Poin dari Run-Rate &bull; ${u.conduct} Conduct</p>
-                                </div>
-                                <button type="button" onclick="sendCoachingWA('${escapeJsStr(u.name)}', ${u.points}, ${minSafeRunRate}, ${u.conduct})" class="bg-emerald-600 hover:bg-emerald-500 text-white font-bold px-2.5 py-1 rounded-lg text-[11px] transition shrink-0">
-                                    <i class="fa-brands fa-whatsapp mr-1"></i>Coach WA
-                                </button>
-                            </div>
-                            <input type="text" value="${escapeHtmlAttr(savedNote)}" onchange="saveTrainerSwotNote('${escapeJsStr(u.name)}', this.value)" placeholder="Tulis Action Plan / SWOT coaching untuk ${escapeHtmlAttr(u.name)}..." class="w-full bg-[#141726] border border-white/[0.08] rounded-xl px-3 py-1.5 text-[11px] text-gray-200 placeholder-gray-600 focus:border-violet-500 focus:outline-none">
-                        </div>
-                    `;
-                }).join('');
-            }
-        }
     }
 
-    // --- AUTENTIKASI & SESI LOGIN PORTAL ---
+    function saveTrainerCoachingNote(trainerName, noteVal) {
+        const savedSwot = JSON.parse(localStorage.getItem('FTL_TRAINER_SWOT') || '{}');
+        savedSwot[trainerName] = noteVal;
+        localStorage.setItem('FTL_TRAINER_SWOT', JSON.stringify(savedSwot));
+        showToast(`Catatan coaching ${trainerName} disimpan.`, 'success');
+    }
+
+    // --- AUTHENTIKASI LOGIN & REGISTRASI ---
+    const AUTH_SESSION_KEY = 'FTL_MANAGER_AUTH_SESSION';
+
     function toggleAuthForm(mode) {
         const signInBox = document.getElementById('signInContainer');
         const signUpBox = document.getElementById('signUpContainer');
@@ -4287,22 +4287,32 @@ function doPost(e) {
 
     function handleAuthSignIn(e) {
         e.preventDefault();
-        const emailInp = (document.getElementById('signInEmail').value || '').trim().toLowerCase();
-        const passInp = document.getElementById('signInPassword').value || '';
-        const activePass = localStorage.getItem('FTL_CUSTOM_PASSWORD') || 'admin123';
+        const emailInput = document.getElementById('signInEmail').value.trim().toLowerCase();
+        const passInput = document.getElementById('signInPassword').value;
+        const customPass = localStorage.getItem('FTL_CUSTOM_PASSWORD');
+        const validPasswords = customPass ? [customPass, 'admin123'] : ['admin123'];
 
-        if (!emailInp || !passInp) {
-            showToast('Masukkan email dan kata sandi.', 'warning');
+        const registeredUsers = JSON.parse(localStorage.getItem('FTL_REGISTERED_USERS') || '[]');
+        const matchedUser = registeredUsers.find(u => u.email.toLowerCase() === emailInput);
+
+        const isAdminEmail = (emailInput === 'mfatihin96@gmail.com' || emailInput === 'fathir' || emailInput === 'manager');
+        const isPasswordValid = matchedUser
+            ? (passInput === matchedUser.password || validPasswords.includes(passInput))
+            : (isAdminEmail && validPasswords.includes(passInput));
+
+        if (!isPasswordValid) {
+            showToast('Email atau kata sandi tidak valid! (Default sandi: admin123)', 'error');
             return;
         }
-        if (passInp !== activePass && passInp !== 'admin123' && passInp !== 'ftl123') {
-            showToast('Kata sandi salah! Gunakan sandi Anda (default: admin123).', 'error');
-            return;
-        }
 
-        sessionStorage.setItem('FTL_AUTH_SESSION', 'active');
+        const sessionData = {
+            email: matchedUser ? matchedUser.email : (emailInput.includes('@') ? emailInput : managerProfile.email),
+            name: matchedUser ? matchedUser.name : managerProfile.fullName,
+            loginAt: new Date().toISOString()
+        };
+        localStorage.setItem(AUTH_SESSION_KEY, JSON.stringify(sessionData));
         document.getElementById('authModalOverlay').classList.add('hidden');
-        showToast(`Selamat datang kembali, ${managerProfile.alias || managerProfile.fullName}!`, 'success');
+        showToast(`Selamat datang, ${managerProfile.alias || managerProfile.fullName}!`, 'success');
 
         if (loadAutoSyncPref()) {
             syncCloudToManager(true);
@@ -4313,26 +4323,51 @@ function doPost(e) {
         e.preventDefault();
         const name = document.getElementById('signUpName').value.trim();
         const email = document.getElementById('signUpEmail').value.trim();
-        showToast(`Permintaan akun untuk ${name} (${email}) telah dicatat. Silakan masuk menggunakan akun Manager aktif.`, 'info');
+        const password = document.getElementById('signUpPassword').value;
+
+        if (!name || !email || !password) {
+            showToast('Lengkapi semua kolom pengajuan akun.', 'warning');
+            return;
+        }
+
+        const users = JSON.parse(localStorage.getItem('FTL_REGISTERED_USERS') || '[]');
+        users.push({ name, email, password, createdAt: new Date().toISOString() });
+        localStorage.setItem('FTL_REGISTERED_USERS', JSON.stringify(users));
+
+        showToast('Pengajuan akun tersimpan! Silakan masuk menggunakan akun Anda.', 'success');
+        document.getElementById('signInEmail').value = email;
         toggleAuthForm('signIn');
     }
 
     function resetPasswordFromLogin(e) {
         e.preventDefault();
-        localStorage.removeItem('FTL_CUSTOM_PASSWORD');
-        showToast('Kata sandi direset ke default (admin123). Silakan login.', 'info');
+        showToast('Kata sandi default adalah: admin123 (dapat diubah di menu Pengaturan & Profil).', 'info');
     }
 
     async function showLogoutConfirmation() {
-        const ok = await showConfirmModal('Keluar dari sesi FTL Manager Portal sekarang?', 'Konfirmasi Keluar');
+        const ok = await showConfirmModal('Keluar dari sesi Manager Portal saat ini?', 'Konfirmasi Keluar');
         if (!ok) return;
-        sessionStorage.removeItem('FTL_AUTH_SESSION');
+        localStorage.removeItem(AUTH_SESSION_KEY);
         document.getElementById('signInPassword').value = '';
         document.getElementById('authModalOverlay').classList.remove('hidden');
-        showToast('Anda telah keluar dari portal.', 'info');
     }
 
-    // --- JAM REALTIME WIB & ALARM PENGINGAT 18:00 ---
+    function checkExistingSession() {
+        const rawSession = localStorage.getItem(AUTH_SESSION_KEY);
+        if (rawSession) {
+            try {
+                const parsed = JSON.parse(rawSession);
+                if (parsed && parsed.email) {
+                    document.getElementById('authModalOverlay').classList.add('hidden');
+                    if (loadAutoSyncPref()) {
+                        syncCloudToManager(true);
+                    }
+                }
+            } catch (e) {}
+        }
+    }
+
+    // --- JAM REALTIME & ALARM 18:00 ---
     let lastAlarmTriggeredDate = '';
     function updateRealtimeClock() {
         const now = new Date();
@@ -4348,60 +4383,41 @@ function doPost(e) {
             });
         }
         if (clockEl) {
-            const h = String(now.getHours()).padStart(2, '0');
-            const m = String(now.getMinutes()).padStart(2, '0');
-            const s = String(now.getSeconds()).padStart(2, '0');
-            const timeStr = `${h}:${m}:${s}`;
-            clockEl.innerText = `${timeStr} WIB`;
+            const hh = String(now.getHours()).padStart(2, '0');
+            const mm = String(now.getMinutes()).padStart(2, '0');
+            const ss = String(now.getSeconds()).padStart(2, '0');
+            clockEl.innerText = `${hh}:${mm}:${ss} WIB`;
+        }
 
-            const todayKey = localDateStr(now);
-            if (timeStr.startsWith('18:00:') && lastAlarmTriggeredDate !== todayKey) {
-                lastAlarmTriggeredDate = todayKey;
-                const dayLogs = appData.filter(d => normalizeEntryDateStr(d.date) === todayKey);
-                const missingCount = trainerList.filter(t => !isManagerEntryName(t) && !dayLogs.some(d => isSameTrainerName(d.trainer, t))).length;
-                if (missingCount > 0) {
-                    showToast(`Alarm 18:00 WIB: Masih ada ${missingCount} trainer yang belum input laporan hari ini!`, 'warning');
-                    if ('Notification' in window && Notification.permission === 'granted') {
-                        new Notification('Audit Laporan Harian FTL Blue (18:00 WIB)', {
-                            body: `Terdapat ${missingCount} trainer yang belum melaporkan aktivitas hari ini.`
-                        });
-                    }
-                }
+        const todayKey = localDateStr(now);
+        if (now.getHours() === 18 && now.getMinutes() === 0 && lastAlarmTriggeredDate !== todayKey) {
+            lastAlarmTriggeredDate = todayKey;
+            showToast('Pengingat 18:00 WIB: Waktunya audit kepatuhan laporan harian trainer!', 'warning');
+            if ('Notification' in window && Notification.permission === 'granted') {
+                new Notification('FTL Manager Portal - Pengingat 18:00', {
+                    body: 'Cek status laporan harian trainer & kirim rekap WA.'
+                });
             }
         }
     }
 
-    // --- INISIALISASI PORTAL ---
-    window.addEventListener('DOMContentLoaded', () => {
+    // --- INISIALISASI APLIKASI ---
+    (function initPortal() {
         const inputDateEl = document.getElementById('inputDate');
-        if (inputDateEl) inputDateEl.value = localDateStr();
-
-        if (!trainerList.some(t => isManagerEntryName(t))) {
-            trainerList.push('Manager');
+        if (inputDateEl && !inputDateEl.value) {
+            inputDateEl.value = localDateStr();
         }
-
-        // Cocokkan ulang semua catatan lokal dengan roster database terbaru
-        appData = appData.map((d, idx) => normalizeActivityRecord(d, idx)).filter(Boolean);
-        ensureTrainersRegisteredFromRecords(appData);
-        saveActivitiesToStorage();
-
+        loadAutoSyncPref();
         applyManagerProfileUI();
-        populateMonthSelects();
         refreshAllTrainerUI();
+        populateMonthSelects();
         renderRecentTable();
         renderAnalytics();
-        loadAutoSyncPref();
-
+        renderMonthlyEvaluation();
         updateRealtimeClock();
         setInterval(updateRealtimeClock, 1000);
-
-        if (sessionStorage.getItem('FTL_AUTH_SESSION') === 'active') {
-            document.getElementById('authModalOverlay').classList.add('hidden');
-            if (loadAutoSyncPref()) {
-                syncCloudToManager(true);
-            }
-        }
-    });
+        checkExistingSession();
+    })();
 </script>
 </body>
 </html>
