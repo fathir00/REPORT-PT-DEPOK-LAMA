@@ -57,6 +57,11 @@
             color: #ffffff !important;
             box-shadow: 0 10px 24px -6px rgba(124, 58, 237, 0.55), inset 0 1px 0 0 rgba(255, 255, 255, 0.2);
         }
+        input[type="date"]::-webkit-calendar-picker-indicator,
+        input[type="month"]::-webkit-calendar-picker-indicator {
+            filter: invert(0.85);
+            cursor: pointer;
+        }
         ::-webkit-scrollbar { width: 6px; height: 6px; }
         ::-webkit-scrollbar-track { background: #0a0c14; }
         ::-webkit-scrollbar-thumb { background: #262b42; border-radius: 9999px; }
@@ -710,7 +715,7 @@
                         <div class="flex flex-wrap justify-between items-center gap-3">
                             <div>
                                 <h3 class="text-base font-black text-white"><i class="fa-solid fa-chart-column text-emerald-400 mr-2"></i> Evaluasi Historis &amp; Perbandingan Bulanan</h3>
-                                <p class="text-xs text-gray-400">Rekap tren performa divisi dan matriks pencapaian SOB individual lintas bulan.</p>
+                                <p class="text-xs text-gray-400">Rekap tren performa divisi dan matriks pencapaian SOB individual sesuai target masing-masing bulan.</p>
                             </div>
                             <div class="flex flex-wrap items-center gap-2">
                                 <select id="evalRange" onchange="renderMonthlyEvaluation()" class="bg-[#0b0d15] border border-white/[0.08] rounded-xl px-3 py-2 text-xs font-bold text-white focus:border-violet-500 focus:outline-none">
@@ -737,6 +742,7 @@
                                     <tr>
                                         <th class="p-2.5">Bulan</th>
                                         <th class="p-2.5">Total Poin</th>
+                                        <th class="p-2.5">Target Divisi</th>
                                         <th class="p-2.5">% Target</th>
                                         <th class="p-2.5">Perubahan (MoM)</th>
                                         <th class="p-2.5">Bundling</th>
@@ -796,7 +802,7 @@
                         <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
                             <div>
                                 <label class="block text-xs font-bold text-gray-400 uppercase mb-1.5">Nama Trainer / Manager</label>
-                                <select id="inputTrainer" required class="trainer-dropdown w-full bg-[#0b0d15] border border-white/[0.08] rounded-xl p-2.5 text-xs text-white focus:border-violet-500 focus:outline-none transition">
+                                <select id="inputTrainer" onchange="validateConductAndRA()" required class="trainer-dropdown w-full bg-[#0b0d15] border border-white/[0.08] rounded-xl p-2.5 text-xs text-white focus:border-violet-500 focus:outline-none transition">
                                 </select>
                             </div>
                             <div>
@@ -942,7 +948,7 @@
                 <div class="finova-card p-5 rounded-3xl flex flex-wrap justify-between items-center gap-4">
                     <div>
                         <h3 class="text-base font-black text-white"><i class="fa-solid fa-user-doctor text-violet-400 mr-2"></i> Analisis Run-Rate SOB &amp; Coaching Mingguan</h3>
-                        <p class="text-xs text-gray-400 mt-0.5">Evaluasi pencapaian poin terhadap target mingguan, estimasi komisi, dan tindak lanjut coaching 1-on-1.</p>
+                        <p class="text-xs text-gray-400 mt-0.5">Estimasi komisi dihitung dari (Poin &times; Rp 1.000) + Fee Conduct Smart Coach, serta generator pesan evaluasi WhatsApp otomatis.</p>
                     </div>
                     <div class="flex flex-wrap items-center gap-2">
                         <div class="flex items-center bg-[#0b0d15] border border-white/[0.08] rounded-xl p-1">
@@ -962,7 +968,10 @@
 
                 <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
                     <div class="lg:col-span-7 finova-card p-5 rounded-3xl space-y-4">
-                        <h4 class="text-sm font-black text-white">Matriks Run-Rate &amp; Proyeksi Komisi Trainer</h4>
+                        <div class="flex flex-wrap justify-between items-center gap-2">
+                            <h4 class="text-sm font-black text-white">Matriks Run-Rate &amp; Proyeksi Komisi Trainer</h4>
+                            <span class="text-[10px] font-bold text-violet-300 bg-violet-950/70 border border-violet-700/60 px-2.5 py-0.5 rounded-full">Formula: (Poin &times; 1.000) + Fee Conduct</span>
+                        </div>
                         <div class="overflow-x-auto rounded-2xl border border-white/[0.07]">
                             <table class="w-full text-left text-xs sm:text-sm">
                                 <thead class="bg-[#0b0d15] text-gray-400 border-b border-white/[0.07] text-xs uppercase">
@@ -970,8 +979,8 @@
                                         <th class="p-3">Trainer</th>
                                         <th class="p-3">Poin / Run-Rate</th>
                                         <th class="p-3">Bundling</th>
-                                        <th class="p-3">Est. Komisi</th>
-                                        <th class="p-3">Status Pace</th>
+                                        <th class="p-3">Est. Komisi (Tier)</th>
+                                        <th class="p-3">Status &amp; WA</th>
                                     </tr>
                                 </thead>
                                 <tbody id="analyticsTableBody" class="divide-y divide-white/[0.05] bg-[#141726]/70"></tbody>
@@ -1078,21 +1087,117 @@
                             </div>
                         </form>
 
+                        <!-- PARAMETER TARGET POIN PER BULAN & MATRIKS 12 BULAN -->
                         <div class="finova-card p-6 rounded-3xl space-y-4">
-                            <h4 class="text-sm font-black text-white border-b border-white/[0.07] pb-3"><i class="fa-solid fa-bullseye text-amber-400 mr-2"></i> Parameter Target Poin</h4>
-                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div class="flex flex-wrap justify-between items-center gap-2 border-b border-white/[0.07] pb-3">
                                 <div>
-                                    <label class="block text-xs font-bold text-gray-400 uppercase mb-1">Target Bulanan Divisi (Poin)</label>
-                                    <input type="number" id="settingsDivTargetInput" min="1" class="w-full bg-[#0b0d15] border border-white/[0.08] rounded-xl p-2.5 text-xs text-white focus:border-violet-500 focus:outline-none">
+                                    <h4 class="text-sm font-black text-white"><i class="fa-solid fa-bullseye text-amber-400 mr-2"></i> Parameter Target Poin Per Bulan</h4>
+                                    <p class="text-[11px] text-gray-400 mt-0.5">Atur target Divisi &amp; SOB Individual yang berbeda untuk masing-masing bulan.</p>
                                 </div>
-                                <div>
-                                    <label class="block text-xs font-bold text-gray-400 uppercase mb-1">Target SOB Individual (Poin)</label>
-                                    <input type="number" id="settingsIndTargetInput" min="1" class="w-full bg-[#0b0d15] border border-white/[0.08] rounded-xl p-2.5 text-xs text-white focus:border-violet-500 focus:outline-none">
+                                <span id="settingsMonthTargetBadge" class="bg-violet-950/70 text-violet-300 border border-violet-700/60 text-[10px] font-bold px-2.5 py-0.5 rounded-full">Target Default</span>
+                            </div>
+
+                            <!-- Sub-Tab Mode Pengaturan Target: Satuan Per Bulan vs Matriks 12 Bulan -->
+                            <div class="flex items-center gap-1.5 bg-[#0b0d15] p-1 rounded-xl border border-white/[0.06]">
+                                <button type="button" id="settingsTargetModeBtn-single" onclick="switchSettingsTargetMode('single')" class="flex-1 py-1.5 px-3 rounded-lg text-[11px] font-extrabold bg-gradient-to-r from-violet-600 to-indigo-600 text-white transition">
+                                    <i class="fa-solid fa-calendar-day mr-1"></i> Atur Per Bulan
+                                </button>
+                                <button type="button" id="settingsTargetModeBtn-yearly" onclick="switchSettingsTargetMode('yearly')" class="flex-1 py-1.5 px-3 rounded-lg text-[11px] font-bold text-gray-400 hover:text-white transition">
+                                    <i class="fa-solid fa-table-cells mr-1"></i> Atur 12 Bulan (Tahunan)
+                                </button>
+                            </div>
+
+                            <!-- MODE A: ATUR SATUAN PER BULAN -->
+                            <div id="settingsTargetMode-single" class="space-y-4">
+                                <div class="bg-[#0b0d15] p-3.5 rounded-2xl border border-white/[0.07] space-y-3">
+                                    <div class="flex flex-wrap items-center justify-between gap-2">
+                                        <label for="settingsTargetMonthInput" class="text-[11px] font-extrabold text-violet-300 uppercase tracking-wider">Pilih Bulan &amp; Tahun:</label>
+                                        <input type="month" id="settingsTargetMonthInput" onchange="onSettingsTargetMonthChange(this.value)" class="bg-[#141726] border border-white/[0.12] rounded-xl px-3 py-1.5 text-xs font-bold text-white focus:border-violet-500 focus:outline-none cursor-pointer">
+                                    </div>
+                                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                        <div>
+                                            <label class="block text-xs font-bold text-gray-400 uppercase mb-1">Target Bulanan Divisi (Poin)</label>
+                                            <input type="number" id="settingsDivTargetInput" min="1" placeholder="Contoh: 34500" class="w-full bg-[#141726] border border-white/[0.08] rounded-xl p-2.5 text-xs text-white focus:border-violet-500 focus:outline-none">
+                                        </div>
+                                        <div>
+                                            <label class="block text-xs font-bold text-gray-400 uppercase mb-1">Target SOB Individual (Poin)</label>
+                                            <input type="number" id="settingsIndTargetInput" min="1" placeholder="Contoh: 3000" class="w-full bg-[#141726] border border-white/[0.08] rounded-xl p-2.5 text-xs text-white focus:border-violet-500 focus:outline-none">
+                                        </div>
+                                    </div>
+                                    <div class="flex flex-wrap justify-end gap-2 pt-1">
+                                        <button type="button" id="btnRemoveSettingsMonthTarget" onclick="removeMonthlyTarget(document.getElementById('settingsTargetMonthInput').value)" class="bg-white/[0.06] hover:bg-rose-950/60 text-amber-300 hover:text-rose-300 border border-white/[0.08] font-bold px-3 py-2 rounded-xl text-xs transition">Gunakan Default</button>
+                                        <button type="button" onclick="saveSettingsPageTargets()" class="bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold px-4 py-2 rounded-xl text-xs transition shadow">Simpan Target Bulan Ini</button>
+                                    </div>
+                                </div>
+
+                                <div class="space-y-2">
+                                    <div class="flex items-center justify-between">
+                                        <span class="text-[11px] font-bold text-gray-400 uppercase">Daftar Target Khusus Per Bulan</span>
+                                        <span id="savedMonthlyTargetsCount" class="text-[10px] font-bold text-violet-300">0 Bulan Diatur</span>
+                                    </div>
+                                    <div class="overflow-x-auto rounded-2xl border border-white/[0.07] max-h-48 overflow-y-auto">
+                                        <table class="w-full text-left text-xs">
+                                            <thead class="bg-[#0b0d15] text-gray-400 border-b border-white/[0.07] text-[10px] uppercase sticky top-0">
+                                                <tr>
+                                                    <th class="p-2.5">Bulan</th>
+                                                    <th class="p-2.5 text-right">Target Divisi</th>
+                                                    <th class="p-2.5 text-right">Target SOB</th>
+                                                    <th class="p-2.5 text-center">Aksi</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody id="savedMonthlyTargetsBody" class="divide-y divide-white/[0.05] bg-[#0b0d15]/60"></tbody>
+                                        </table>
+                                    </div>
                                 </div>
                             </div>
-                            <div class="flex justify-end gap-2">
-                                <button type="button" onclick="resetTargetSettings()" class="bg-white/[0.06] hover:bg-white/[0.1] text-amber-300 font-bold px-3.5 py-2 rounded-xl text-xs transition">Reset Default</button>
-                                <button type="button" onclick="saveSettingsPageTargets()" class="bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold px-4 py-2 rounded-xl text-xs transition shadow">Simpan Target</button>
+
+                            <!-- MODE B: MATRIKS TARGET 12 BULAN SEKALIGUS -->
+                            <div id="settingsTargetMode-yearly" class="hidden space-y-3">
+                                <div class="flex flex-wrap items-center justify-between gap-2 bg-[#0b0d15] p-3 rounded-2xl border border-white/[0.07]">
+                                    <div class="flex items-center gap-2">
+                                        <label for="settingsYearlyTargetYear" class="text-[11px] font-extrabold text-violet-300 uppercase">Tahun:</label>
+                                        <select id="settingsYearlyTargetYear" onchange="renderYearlyTargetGrid('settings')" class="bg-[#141726] border border-white/[0.1] rounded-xl px-3 py-1.5 text-xs font-extrabold text-white focus:border-violet-500 focus:outline-none"></select>
+                                    </div>
+                                    <span class="text-[10px] text-gray-400">Kosongkan kolom jika memakai Target Default</span>
+                                </div>
+                                <div class="overflow-x-auto rounded-2xl border border-white/[0.07] max-h-72 overflow-y-auto">
+                                    <table class="w-full text-left text-xs">
+                                        <thead class="bg-[#0b0d15] text-gray-400 border-b border-white/[0.07] text-[10px] uppercase sticky top-0 z-10">
+                                            <tr>
+                                                <th class="p-2.5">Bulan</th>
+                                                <th class="p-2.5">Target Divisi (Poin)</th>
+                                                <th class="p-2.5">Target SOB (Poin)</th>
+                                                <th class="p-2.5 text-center">Status</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="settingsYearlyTargetBody" class="divide-y divide-white/[0.05] bg-[#0b0d15]/60"></tbody>
+                                    </table>
+                                </div>
+                                <div class="flex justify-end">
+                                    <button type="button" onclick="saveYearlyTargetGrid('settings')" class="bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold px-4 py-2 rounded-xl text-xs transition shadow">
+                                        <i class="fa-solid fa-floppy-disk mr-1.5"></i> Simpan Semua Target Tahun Ini
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="border-t border-white/[0.07] pt-3 space-y-2.5">
+                                <div class="flex items-center justify-between">
+                                    <span class="text-[11px] font-bold text-gray-400 uppercase">Target Default (Bulan Tanpa Target Khusus)</span>
+                                    <button type="button" onclick="resetTargetSettings()" class="text-[11px] font-bold text-amber-400 hover:text-amber-300">Reset 34.500 / 3.000</button>
+                                </div>
+                                <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 items-end">
+                                    <div class="sm:col-span-5">
+                                        <label class="block text-[10px] font-bold text-gray-500 uppercase mb-1">Default Divisi</label>
+                                        <input type="number" id="settingsDefaultDivInput" min="1" class="w-full bg-[#0b0d15] border border-white/[0.08] rounded-xl p-2 text-xs text-white focus:border-violet-500 focus:outline-none">
+                                    </div>
+                                    <div class="sm:col-span-4">
+                                        <label class="block text-[10px] font-bold text-gray-500 uppercase mb-1">Default SOB</label>
+                                        <input type="number" id="settingsDefaultIndInput" min="1" class="w-full bg-[#0b0d15] border border-white/[0.08] rounded-xl p-2 text-xs text-white focus:border-violet-500 focus:outline-none">
+                                    </div>
+                                    <div class="sm:col-span-3">
+                                        <button type="button" onclick="saveDefaultFallbackTargets()" class="w-full bg-violet-600/25 hover:bg-violet-600/40 text-violet-200 border border-violet-500/40 font-bold py-2 px-3 rounded-xl text-xs transition">Simpan Default</button>
+                                    </div>
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -1149,6 +1254,33 @@
     </div>
 </div>
 
+<!-- MODAL PREVIEW & SALIN CHAT WHATSAPP EVALUASI COACHING -->
+<div id="waCoachingPreviewModal" class="fixed inset-0 bg-black/85 backdrop-blur-sm z-[65] flex items-center justify-center hidden p-4">
+    <div class="finova-card w-full max-w-lg rounded-3xl overflow-hidden max-h-[90vh] flex flex-col">
+        <div class="bg-[#0b0d15] text-white p-4 flex justify-between items-center border-b border-white/[0.08] shrink-0">
+            <h3 class="font-bold text-sm flex items-center gap-2">
+                <i class="fa-brands fa-whatsapp text-emerald-400 text-base"></i>
+                <span id="waPreviewModalTitle">Preview Chat Evaluasi &amp; Reminder WA</span>
+            </h3>
+            <button type="button" onclick="closeWaCoachingPreviewModal()" class="text-gray-400 hover:text-white text-xl">&times;</button>
+        </div>
+        <div class="p-5 space-y-4 overflow-y-auto">
+            <textarea id="waCoachingPreviewTextarea" rows="16" class="w-full bg-[#0b0d15] border border-white/[0.08] rounded-2xl p-3.5 text-xs font-mono text-gray-200 leading-relaxed focus:border-emerald-500 focus:outline-none"></textarea>
+            <div class="flex flex-wrap justify-between items-center gap-2 pt-2 border-t border-white/[0.08]">
+                <button type="button" onclick="copyWaCoachingMessage()" class="bg-white/[0.06] hover:bg-white/[0.1] text-gray-200 border border-white/[0.1] font-bold px-3.5 py-2 rounded-xl text-xs transition flex items-center gap-1.5">
+                    <i class="fa-solid fa-copy text-violet-400"></i> Salin Teks
+                </button>
+                <div class="flex items-center gap-2">
+                    <button type="button" onclick="closeWaCoachingPreviewModal()" class="bg-white/[0.05] hover:bg-white/[0.1] text-gray-400 font-bold px-3.5 py-2 rounded-xl text-xs transition">Tutup</button>
+                    <button type="button" id="btnSendWaFromPreview" onclick="sendWaFromPreviewModal()" class="bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold px-4 py-2 rounded-xl text-xs transition shadow flex items-center gap-1.5">
+                        <i class="fa-brands fa-whatsapp"></i> Buka WhatsApp
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
 <!-- MODAL PANDUAN & KODE BACKEND GOOGLE APPS SCRIPT -->
 <div id="gasHelperModal" class="fixed inset-0 bg-black/85 backdrop-blur-sm z-[60] flex items-center justify-center hidden p-4">
     <div class="finova-card w-full max-w-3xl rounded-3xl overflow-hidden max-h-[92vh] flex flex-col">
@@ -1186,27 +1318,78 @@
     </div>
 </div>
 
-<!-- MODAL ATUR TARGET DIVISI & INDIVIDUAL -->
+<!-- MODAL ATUR TARGET DIVISI & INDIVIDUAL PER BULAN / TAHUNAN -->
 <div id="targetModal" class="fixed inset-0 bg-black/80 z-50 flex items-center justify-center hidden p-4">
-    <div class="finova-card w-full max-w-md rounded-3xl overflow-hidden">
-        <div class="bg-[#0b0d15] text-white p-4 flex justify-between items-center border-b border-white/[0.08]">
-            <h3 class="font-bold text-sm"><i class="fa-solid fa-bullseye text-violet-400 mr-2"></i> Pengaturan Target Poin</h3>
+    <div class="finova-card w-full max-w-xl rounded-3xl overflow-hidden max-h-[90vh] flex flex-col">
+        <div class="bg-[#0b0d15] text-white p-4 flex justify-between items-center border-b border-white/[0.08] shrink-0">
+            <h3 class="font-bold text-sm"><i class="fa-solid fa-bullseye text-violet-400 mr-2"></i> Pengaturan Target Poin Per Bulan</h3>
             <button type="button" onclick="closeTargetModal()" class="text-gray-400 hover:text-white text-xl">&times;</button>
         </div>
-        <div class="p-5 space-y-4">
-            <div>
-                <label class="block text-xs font-bold text-gray-400 uppercase mb-1">Target Bulanan Divisi (Poin)</label>
-                <input type="number" id="inputDivisionalTarget" min="1" class="w-full bg-[#0b0d15] border border-white/[0.08] rounded-xl p-2.5 text-xs text-white focus:border-violet-500 focus:outline-none">
+        <div class="p-5 space-y-4 overflow-y-auto">
+            <div class="flex items-center gap-1.5 bg-[#0b0d15] p-1 rounded-xl border border-white/[0.06]">
+                <button type="button" id="modalTargetModeBtn-single" onclick="switchModalTargetMode('single')" class="flex-1 py-1.5 px-3 rounded-lg text-xs font-extrabold bg-gradient-to-r from-violet-600 to-indigo-600 text-white transition">
+                    <i class="fa-solid fa-calendar-day mr-1"></i> Atur 1 Bulan
+                </button>
+                <button type="button" id="modalTargetModeBtn-yearly" onclick="switchModalTargetMode('yearly')" class="flex-1 py-1.5 px-3 rounded-lg text-xs font-bold text-gray-400 hover:text-white transition">
+                    <i class="fa-solid fa-table-cells mr-1"></i> Atur 12 Bulan Sekaligus
+                </button>
             </div>
-            <div>
-                <label class="block text-xs font-bold text-gray-400 uppercase mb-1">Target SOB Individual per Trainer (Poin)</label>
-                <input type="number" id="inputIndividualTarget" min="1" class="w-full bg-[#0b0d15] border border-white/[0.08] rounded-xl p-2.5 text-xs text-white focus:border-violet-500 focus:outline-none">
+
+            <!-- MODAL MODE 1 BULAN -->
+            <div id="modalTargetMode-single" class="space-y-4">
+                <div class="bg-[#0b0d15] p-3 rounded-2xl border border-white/[0.07] flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                        <label for="modalTargetMonthInput" class="block text-[10px] font-bold text-gray-400 uppercase mb-1">Pilih Bulan &amp; Tahun</label>
+                        <input type="month" id="modalTargetMonthInput" onchange="onModalTargetMonthChange(this.value)" class="bg-[#141726] border border-white/[0.12] rounded-xl px-3 py-1.5 text-xs font-extrabold text-violet-300 focus:border-violet-500 focus:outline-none cursor-pointer">
+                    </div>
+                    <span id="modalTargetStatusBadge" class="bg-white/[0.06] text-gray-300 border border-white/[0.08] text-[10px] font-bold px-2.5 py-1 rounded-full">Target Default</span>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-gray-400 uppercase mb-1">Target Bulanan Divisi (Poin)</label>
+                        <input type="number" id="inputDivisionalTarget" min="1" class="w-full bg-[#0b0d15] border border-white/[0.08] rounded-xl p-2.5 text-xs text-white focus:border-violet-500 focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-gray-400 uppercase mb-1">Target SOB Individual / Trainer (Poin)</label>
+                        <input type="number" id="inputIndividualTarget" min="1" class="w-full bg-[#0b0d15] border border-white/[0.08] rounded-xl p-2.5 text-xs text-white focus:border-violet-500 focus:outline-none">
+                    </div>
+                </div>
+                <div class="flex flex-wrap justify-between items-center gap-2 pt-3 border-t border-white/[0.08]">
+                    <button type="button" id="btnModalRevertDefault" onclick="removeMonthlyTarget(document.getElementById('modalTargetMonthInput').value, true)" class="text-xs font-bold text-amber-400 hover:text-amber-300">Gunakan Default</button>
+                    <div class="flex gap-2 ml-auto">
+                        <button type="button" onclick="closeTargetModal()" class="bg-white/[0.06] hover:bg-white/[0.1] text-gray-300 font-bold px-4 py-2 rounded-xl text-xs transition">Batal</button>
+                        <button type="button" onclick="saveTargetSettings()" class="bg-gradient-to-r from-violet-600 to-indigo-600 hover:opacity-95 text-white font-extrabold px-4 py-2 rounded-xl text-xs transition shadow">Simpan Target</button>
+                    </div>
+                </div>
             </div>
-            <div class="flex justify-between items-center pt-3 border-t border-white/[0.08]">
-                <button type="button" onclick="resetTargetSettings()" class="text-xs font-bold text-amber-400 hover:text-amber-300">Reset Default</button>
-                <div class="flex gap-2">
-                    <button type="button" onclick="closeTargetModal()" class="bg-white/[0.06] hover:bg-white/[0.1] text-gray-300 font-bold px-4 py-2 rounded-xl text-xs transition">Batal</button>
-                    <button type="button" onclick="saveTargetSettings()" class="bg-gradient-to-r from-violet-600 to-indigo-600 hover:opacity-95 text-white font-extrabold px-4 py-2 rounded-xl text-xs transition shadow">Simpan Target</button>
+
+            <!-- MODAL MODE 12 BULAN SEKALIGUS -->
+            <div id="modalTargetMode-yearly" class="hidden space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2 bg-[#0b0d15] p-3 rounded-2xl border border-white/[0.07]">
+                    <div class="flex items-center gap-2">
+                        <label for="modalYearlyTargetYear" class="text-xs font-extrabold text-violet-300 uppercase">Pilih Tahun:</label>
+                        <select id="modalYearlyTargetYear" onchange="renderYearlyTargetGrid('modal')" class="bg-[#141726] border border-white/[0.12] rounded-xl px-3 py-1.5 text-xs font-extrabold text-white focus:border-violet-500 focus:outline-none"></select>
+                    </div>
+                    <span class="text-[10px] text-gray-400">Kosongkan kolom = pakai Target Default</span>
+                </div>
+                <div class="overflow-x-auto rounded-2xl border border-white/[0.07] max-h-72 overflow-y-auto">
+                    <table class="w-full text-left text-xs">
+                        <thead class="bg-[#0b0d15] text-gray-400 border-b border-white/[0.07] text-[10px] uppercase sticky top-0 z-10">
+                            <tr>
+                                <th class="p-2.5">Bulan</th>
+                                <th class="p-2.5">Target Divisi (Poin)</th>
+                                <th class="p-2.5">Target SOB (Poin)</th>
+                                <th class="p-2.5 text-center">Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="modalYearlyTargetBody" class="divide-y divide-white/[0.05] bg-[#0b0d15]/60"></tbody>
+                    </table>
+                </div>
+                <div class="flex justify-end gap-2 pt-3 border-t border-white/[0.08]">
+                    <button type="button" onclick="closeTargetModal()" class="bg-white/[0.06] hover:bg-white/[0.1] text-gray-300 font-bold px-4 py-2 rounded-xl text-xs transition">Tutup</button>
+                    <button type="button" onclick="saveYearlyTargetGrid('modal')" class="bg-gradient-to-r from-violet-600 to-indigo-600 hover:opacity-95 text-white font-extrabold px-4 py-2 rounded-xl text-xs transition shadow">
+                        <i class="fa-solid fa-floppy-disk mr-1"></i> Simpan Semua Target Tahun Ini
+                    </button>
                 </div>
             </div>
         </div>
@@ -1240,12 +1423,15 @@
     // 1. Normalisasi bulan ke YYYY-MM
     function normalizeMonthKey(dateVal) {
         if (!dateVal) return "";
+        const s = String(dateVal).trim();
+        if (/^\d{4}-\d{2}$/.test(s)) {
+            return s;
+        }
         const dStr = normalizeEntryDateStr(dateVal);
         if (dStr && /^\d{4}-\d{2}-\d{2}$/.test(dStr)) {
             return dStr.slice(0, 7);
         }
 
-        const s = String(dateVal).trim();
         if (/^\d{4}-\d{2}/.test(s)) {
             return s.slice(0, 7);
         }
@@ -1309,7 +1495,61 @@ function isAuthorized(key) {
   return String(key || "").trim() === MANAGER_SECRET;
 }
 
-// Gunakan kode Apps Script yang telah disesuaikan dengan Google Sheet Anda.`;
+function doGet(e) {
+  var params = (e && e.parameter) ? e.parameter : {};
+  var reqType = String(params.type || "").trim();
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var sheet = ss.getSheetByName("Sheet1") || ss.getSheets()[0];
+  var rows = sheet.getDataRange().getDisplayValues();
+  var list = [];
+  for (var i = 1; i < rows.length; i++) {
+    if (!rows[i][1] && !rows[i][2]) continue;
+    list.push({
+      id: rows[i][0],
+      date: rows[i][1],
+      trainer: rows[i][2],
+      points: Number(String(rows[i][3]).replace(/\\./g, "")) || 0,
+      bundling: Number(rows[i][4]) || 0,
+      conduct: Number(rows[i][5]) || 0,
+      ra: Number(rows[i][6]) || 0,
+      maint: String(rows[i][7]).toLowerCase() === "true",
+      followupGO: String(rows[i][8]).toLowerCase() === "true"
+    });
+  }
+  if (reqType === "trainer_stats") return jsonResponse(list);
+  if (!isAuthorized(params.key)) return jsonResponse({ result: "unauthorized" });
+  return jsonResponse({ result: "success", trainerData: list });
+}
+
+function doPost(e) {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var sheet = ss.getSheetByName("Sheet1") || ss.getSheets()[0];
+  var data = JSON.parse((e && e.postData && e.postData.contents) || "{}");
+  if (data.action === "delete" && isAuthorized(data.apiKey)) {
+    var vals = sheet.getDataRange().getDisplayValues();
+    for (var i = vals.length - 1; i >= 1; i--) {
+      if (String(vals[i][0]) === String(data.id)) {
+        sheet.deleteRow(i + 1);
+        break;
+      }
+    }
+    return jsonResponse({ result: "success" });
+  }
+  if (data.trainer && data.date) {
+    sheet.appendRow([
+      String(data.id || Date.now()),
+      String(data.date),
+      String(data.trainer),
+      Number(data.points) || 0,
+      Number(data.bundling) || 0,
+      Number(data.conduct) || 0,
+      Number(data.ra) || 0,
+      Boolean(data.maint),
+      Boolean(data.followupGO)
+    ]);
+  }
+  return jsonResponse({ result: "success" });
+}`;
 
     // === HELPER ID UNIK & ESCAPE HTML ===
     let _idSequence = 0;
@@ -1510,10 +1750,49 @@ function isAuthorized(key) {
     let recentLimit = '25';
     let selectedActivityIds = new Set();
 
+    // === SISTEM TARGET DINAMIS PER BULAN ===
     const DEFAULT_DIVISION_TARGET = 34500;
     const DEFAULT_INDIVIDUAL_TARGET = 3000;
-    let DIVISION_TARGET = parseManagerNumber(localStorage.getItem('FTL_TARGET_DIVISION')) || DEFAULT_DIVISION_TARGET;
-    let INDIVIDUAL_SOB_TARGET = parseManagerNumber(localStorage.getItem('FTL_TARGET_INDIVIDUAL')) || DEFAULT_INDIVIDUAL_TARGET;
+    const MONTHLY_TARGETS_STORAGE_KEY = 'FTL_MONTHLY_TARGETS_V1';
+
+    let DEFAULT_FALLBACK_DIVISION_TARGET = parseManagerNumber(localStorage.getItem('FTL_TARGET_DIVISION')) || DEFAULT_DIVISION_TARGET;
+    let DEFAULT_FALLBACK_INDIVIDUAL_TARGET = parseManagerNumber(localStorage.getItem('FTL_TARGET_INDIVIDUAL')) || DEFAULT_INDIVIDUAL_TARGET;
+
+    let monthlyTargets = (() => {
+        try {
+            const raw = localStorage.getItem(MONTHLY_TARGETS_STORAGE_KEY);
+            if (raw) {
+                const parsed = JSON.parse(raw);
+                if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+                    return parsed;
+                }
+            }
+        } catch (e) {}
+        return {};
+    })();
+
+    function saveMonthlyTargetsStorage() {
+        localStorage.setItem(MONTHLY_TARGETS_STORAGE_KEY, JSON.stringify(monthlyTargets));
+        localStorage.setItem('FTL_TARGET_DIVISION', DEFAULT_FALLBACK_DIVISION_TARGET);
+        localStorage.setItem('FTL_TARGET_INDIVIDUAL', DEFAULT_FALLBACK_INDIVIDUAL_TARGET);
+    }
+
+    function getTargetsForMonth(monthKey) {
+        const mk = normalizeMonthKey(monthKey) || selectedMonth;
+        const custom = monthlyTargets[mk];
+        if (custom && typeof custom === 'object') {
+            return {
+                divisionTarget: parseManagerNumber(custom.divisionTarget) || DEFAULT_FALLBACK_DIVISION_TARGET,
+                individualTarget: parseManagerNumber(custom.individualTarget) || DEFAULT_FALLBACK_INDIVIDUAL_TARGET,
+                isCustom: true
+            };
+        }
+        return {
+            divisionTarget: DEFAULT_FALLBACK_DIVISION_TARGET,
+            individualTarget: DEFAULT_FALLBACK_INDIVIDUAL_TARGET,
+            isCustom: false
+        };
+    }
 
     // --- TOAST & CONFIRMATION MODAL ---
     function showToast(message, type = 'info') {
@@ -1567,7 +1846,7 @@ function isAuthorized(key) {
         }
     }
 
-    // --- HELPER TANGGAL, BULAN & KOMISI ---
+    // --- HELPER TANGGAL, BULAN & SKEMA KOMISI SMART COACH ---
     function formatMonthLabel(monthKey) {
         if (!monthKey || !monthKey.includes('-')) return monthKey || '-';
         const [y, m] = monthKey.split('-').map(Number);
@@ -1584,28 +1863,59 @@ function isAuthorized(key) {
     }
 
     function populateMonthSelects() {
-        const baseKeys = new Set([currentMonthKey(), selectedMonth]);
+        const baseKeys = new Set([currentMonthKey(), selectedMonth, ...Object.keys(monthlyTargets)]);
         const now = new Date();
-        for (let i = -6; i <= 2; i++) {
+        for (let i = -12; i <= 6; i++) {
             const d = new Date(now.getFullYear(), now.getMonth() + i, 1);
             baseKeys.add(d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0'));
+        }
+        const [selYear] = (selectedMonth || currentMonthKey()).split('-').map(Number);
+        if (selYear) {
+            for (let m = 1; m <= 12; m++) {
+                baseKeys.add(`${selYear}-${String(m).padStart(2, '0')}`);
+            }
         }
         appData.forEach(item => {
             const norm = normalizeEntryDateStr(item.date);
             if (norm && norm.length >= 7) baseKeys.add(norm.slice(0, 7));
         });
 
-        const sortedKeys = Array.from(baseKeys).sort().reverse();
+        const sortedKeys = Array.from(baseKeys).filter(Boolean).sort().reverse();
         document.querySelectorAll('.month-select').forEach(sel => {
-            sel.innerHTML = sortedKeys.map(k => `<option value="${k}" ${k === selectedMonth ? 'selected' : ''}>${formatMonthLabel(k)}</option>`).join('');
+            sel.innerHTML = sortedKeys.map(k => {
+                const hasCustom = Boolean(monthlyTargets[k]);
+                return `<option value="${k}" ${k === selectedMonth ? 'selected' : ''}>${formatMonthLabel(k)}${hasCustom ? ' ★' : ''}</option>`;
+            }).join('');
             sel.value = selectedMonth;
         });
     }
 
+    function updateWeeklyPeriodDropdownLabels() {
+        const sel = document.getElementById('selectWeeklyPeriod');
+        if (!sel) return;
+        const { individualTarget } = getTargetsForMonth(selectedMonth);
+        const currentVal = sel.value || '4';
+        const labels = {
+            1: `Minggu 1 (Tgt Run-Rate: ${Math.round((individualTarget / 5) * 1).toLocaleString('id-ID')} Poin)`,
+            2: `Minggu 2 (Tgt Run-Rate: ${Math.round((individualTarget / 5) * 2).toLocaleString('id-ID')} Poin)`,
+            3: `Minggu 3 (Tgt Run-Rate: ${Math.round((individualTarget / 5) * 3).toLocaleString('id-ID')} Poin)`,
+            4: `Minggu 4 (Tgt Run-Rate: ${Math.round((individualTarget / 5) * 4).toLocaleString('id-ID')} Poin)`,
+            5: `Minggu 5 / Bulanan (Target SOB: ${individualTarget.toLocaleString('id-ID')} Poin)`
+        };
+        Array.from(sel.options).forEach(opt => {
+            const w = Number(opt.value);
+            if (labels[w]) opt.text = labels[w];
+        });
+        sel.value = currentVal;
+    }
+
     function onMonthChange(newMonth) {
         if (!newMonth) return;
-        selectedMonth = newMonth;
+        const normalizedMonth = normalizeMonthKey(newMonth) || String(newMonth).trim();
+        selectedMonth = normalizedMonth;
         populateMonthSelects();
+        updateWeeklyPeriodDropdownLabels();
+        syncSettingsTargetInputsForMonth(selectedMonth);
         renderDashboard();
         renderAnalytics();
         renderMonthlyEvaluation();
@@ -1626,26 +1936,53 @@ function isAuthorized(key) {
         return appData.filter(item => normalizeEntryDateStr(item.date).startsWith(selectedMonth));
     }
 
+    // Skema Komisi Smart Coach: (Poin × Rp 1.000) + (Conduct × Fee Sesi Tier)
     function calculateCommission(points, conduct) {
         const pts = parseManagerNumber(points);
         const cnd = parseInt(conduct, 10) || 0;
-        let ratePerPoint = 15000;
-        let code = 'T1 (Base)';
-        if (pts >= 5000) {
-            ratePerPoint = 25000;
-            code = 'T4 (Elite)';
-        } else if (pts >= INDIVIDUAL_SOB_TARGET) {
-            ratePerPoint = 21000;
-            code = 'T3 (SOB+)';
-        } else if (pts >= 1500) {
-            ratePerPoint = 18000;
-            code = 'T2 (Mid)';
+        let feePerSession = 0;
+        let code = "FC";
+
+        if (pts >= 4700) {
+            code = "AC";
+            feePerSession = 95000;
+        } else if (pts >= 3500) {
+            if (cnd >= 100) { code = "ZC1"; feePerSession = 92000; }
+            else { code = "ZC0"; feePerSession = 60000; }
+        } else if (pts >= 2700) {
+            if (cnd >= 100) { code = "YC1"; feePerSession = 88000; }
+            else { code = "YC0"; feePerSession = 55000; }
+        } else if (pts >= 2300) {
+            if (cnd > 110) { code = "XC2"; feePerSession = 82000; }
+            else if (cnd >= 70) { code = "XC1"; feePerSession = 50000; }
+            else { code = "XC0"; feePerSession = 35000; }
+        } else if (pts >= 2000) {
+            if (cnd > 110) { code = "WC2"; feePerSession = 75000; }
+            else if (cnd >= 70) { code = "WC1"; feePerSession = 45000; }
+            else { code = "WC0"; feePerSession = 0; }
+        } else if (pts >= 1600) {
+            if (cnd > 110) { code = "VC2"; feePerSession = 50000; }
+            else if (cnd >= 70) { code = "VC1"; feePerSession = 35000; }
+            else { code = "VC0"; feePerSession = 0; }
+        } else if (pts >= 700) {
+            if (cnd > 110) { code = "NC2"; feePerSession = 35000; }
+            else if (cnd >= 70) { code = "NC1"; feePerSession = 20000; }
+            else { code = "NC0"; feePerSession = 0; }
+        } else {
+            code = "FC";
+            feePerSession = 0;
         }
-        const salesComm = pts * ratePerPoint;
-        const conductBonus = cnd * 35000;
+
+        const pointCommission = pts * 1000;
+        const conductCommission = cnd * feePerSession;
+        const totalCommission = Math.round(pointCommission + conductCommission);
+
         return {
             code,
-            totalCommission: Math.round(salesComm + conductBonus)
+            feePerSession,
+            pointCommission: Math.round(pointCommission),
+            conductCommission: Math.round(conductCommission),
+            totalCommission
         };
     }
 
@@ -1722,12 +2059,207 @@ function isAuthorized(key) {
         if (sub === 'monthly') renderMonthlyEvaluation();
     }
 
-    // --- MODAL PENGATURAN TARGET ---
-    function openTargetModal() {
+    // --- MODAL & PENGATURAN TARGET PER BULAN + MATRIKS 12 BULAN ---
+    function populateTargetYearSelects() {
+        const curYr = new Date().getFullYear();
+        const selYr = Number((selectedMonth || currentMonthKey()).split('-')[0]) || curYr;
+        const years = new Set([curYr - 1, curYr, curYr + 1, curYr + 2, selYr]);
+        Object.keys(monthlyTargets).forEach(mk => {
+            const y = Number(mk.split('-')[0]);
+            if (y) years.add(y);
+        });
+        const sortedYears = Array.from(years).sort((a, b) => b - a);
+        ['settingsYearlyTargetYear', 'modalYearlyTargetYear'].forEach(id => {
+            const el = document.getElementById(id);
+            if (!el) return;
+            const prev = Number(el.value);
+            const targetYr = prev && sortedYears.includes(prev) ? prev : selYr;
+            el.innerHTML = sortedYears.map(y => `<option value="${y}" ${y === targetYr ? 'selected' : ''}>Tahun ${y}</option>`).join('');
+            el.value = String(targetYr);
+        });
+    }
+
+    function switchSettingsTargetMode(mode) {
+        const singleBox = document.getElementById('settingsTargetMode-single');
+        const yearlyBox = document.getElementById('settingsTargetMode-yearly');
+        const btnSingle = document.getElementById('settingsTargetModeBtn-single');
+        const btnYearly = document.getElementById('settingsTargetModeBtn-yearly');
+
+        if (mode === 'yearly') {
+            singleBox?.classList.add('hidden');
+            yearlyBox?.classList.remove('hidden');
+            if (btnYearly) btnYearly.className = 'flex-1 py-1.5 px-3 rounded-lg text-[11px] font-extrabold bg-gradient-to-r from-violet-600 to-indigo-600 text-white transition';
+            if (btnSingle) btnSingle.className = 'flex-1 py-1.5 px-3 rounded-lg text-[11px] font-bold text-gray-400 hover:text-white transition';
+            populateTargetYearSelects();
+            renderYearlyTargetGrid('settings');
+        } else {
+            yearlyBox?.classList.add('hidden');
+            singleBox?.classList.remove('hidden');
+            if (btnSingle) btnSingle.className = 'flex-1 py-1.5 px-3 rounded-lg text-[11px] font-extrabold bg-gradient-to-r from-violet-600 to-indigo-600 text-white transition';
+            if (btnYearly) btnYearly.className = 'flex-1 py-1.5 px-3 rounded-lg text-[11px] font-bold text-gray-400 hover:text-white transition';
+        }
+    }
+
+    function switchModalTargetMode(mode) {
+        const singleBox = document.getElementById('modalTargetMode-single');
+        const yearlyBox = document.getElementById('modalTargetMode-yearly');
+        const btnSingle = document.getElementById('modalTargetModeBtn-single');
+        const btnYearly = document.getElementById('modalTargetModeBtn-yearly');
+
+        if (mode === 'yearly') {
+            singleBox?.classList.add('hidden');
+            yearlyBox?.classList.remove('hidden');
+            if (btnYearly) btnYearly.className = 'flex-1 py-1.5 px-3 rounded-lg text-xs font-extrabold bg-gradient-to-r from-violet-600 to-indigo-600 text-white transition';
+            if (btnSingle) btnSingle.className = 'flex-1 py-1.5 px-3 rounded-lg text-xs font-bold text-gray-400 hover:text-white transition';
+            populateTargetYearSelects();
+            renderYearlyTargetGrid('modal');
+        } else {
+            yearlyBox?.classList.add('hidden');
+            singleBox?.classList.remove('hidden');
+            if (btnSingle) btnSingle.className = 'flex-1 py-1.5 px-3 rounded-lg text-xs font-extrabold bg-gradient-to-r from-violet-600 to-indigo-600 text-white transition';
+            if (btnYearly) btnYearly.className = 'flex-1 py-1.5 px-3 rounded-lg text-xs font-bold text-gray-400 hover:text-white transition';
+        }
+    }
+
+    function renderYearlyTargetGrid(prefix) {
+        const yearSel = document.getElementById(`${prefix}YearlyTargetYear`);
+        const tbody = document.getElementById(`${prefix}YearlyTargetBody`);
+        if (!yearSel || !tbody) return;
+        const yr = Number(yearSel.value) || new Date().getFullYear();
+
+        const rowsHtml = [];
+        for (let m = 1; m <= 12; m++) {
+            const mk = `${yr}-${String(m).padStart(2, '0')}`;
+            const custom = monthlyTargets[mk];
+            const monthName = new Date(yr, m - 1, 1).toLocaleDateString('id-ID', { month: 'long' });
+            const divVal = custom ? (parseManagerNumber(custom.divisionTarget) || '') : '';
+            const indVal = custom ? (parseManagerNumber(custom.individualTarget) || '') : '';
+            const isSelected = mk === selectedMonth;
+
+            rowsHtml.push(`
+                <tr class="${isSelected ? 'bg-violet-950/30' : 'hover:bg-white/[0.03]'} transition">
+                    <td class="p-2 font-bold text-white whitespace-nowrap">
+                        ${escapeHtmlAttr(monthName)}
+                        ${isSelected ? '<span class="ml-1 text-[9px] text-violet-300 font-extrabold">(Aktif)</span>' : ''}
+                    </td>
+                    <td class="p-2">
+                        <input type="number" min="1" data-prefix="${prefix}" data-mk="${mk}" data-field="div" value="${divVal}" placeholder="Default (${DEFAULT_FALLBACK_DIVISION_TARGET.toLocaleString('id-ID')})" class="w-full bg-[#141726] border border-white/[0.08] rounded-lg px-2.5 py-1.5 text-xs text-white placeholder-gray-600 focus:border-violet-500 focus:outline-none">
+                    </td>
+                    <td class="p-2">
+                        <input type="number" min="1" data-prefix="${prefix}" data-mk="${mk}" data-field="ind" value="${indVal}" placeholder="Default (${DEFAULT_FALLBACK_INDIVIDUAL_TARGET.toLocaleString('id-ID')})" class="w-full bg-[#141726] border border-white/[0.08] rounded-lg px-2.5 py-1.5 text-xs text-white placeholder-gray-600 focus:border-violet-500 focus:outline-none">
+                    </td>
+                    <td class="p-2 text-center whitespace-nowrap">
+                        ${custom
+                            ? `<span class="bg-emerald-950/80 text-emerald-400 border border-emerald-700/60 px-2 py-0.5 rounded-full text-[10px] font-bold">Khusus</span>`
+                            : `<span class="bg-white/[0.05] text-gray-400 px-2 py-0.5 rounded-full text-[10px]">Default</span>`}
+                    </td>
+                </tr>
+            `);
+        }
+        tbody.innerHTML = rowsHtml.join('');
+    }
+
+    function saveYearlyTargetGrid(prefix) {
+        const yearSel = document.getElementById(`${prefix}YearlyTargetYear`);
+        const yr = Number(yearSel?.value) || new Date().getFullYear();
+        let updatedCount = 0;
+
+        for (let m = 1; m <= 12; m++) {
+            const mk = `${yr}-${String(m).padStart(2, '0')}`;
+            const divEl = document.querySelector(`input[data-prefix="${prefix}"][data-mk="${mk}"][data-field="div"]`);
+            const indEl = document.querySelector(`input[data-prefix="${prefix}"][data-mk="${mk}"][data-field="ind"]`);
+            const rawDiv = (divEl?.value || '').trim();
+            const rawInd = (indEl?.value || '').trim();
+
+            if (!rawDiv && !rawInd) {
+                if (monthlyTargets[mk]) {
+                    delete monthlyTargets[mk];
+                }
+                continue;
+            }
+
+            const dVal = rawDiv ? parseManagerNumber(rawDiv) : DEFAULT_FALLBACK_DIVISION_TARGET;
+            const iVal = rawInd ? parseManagerNumber(rawInd) : DEFAULT_FALLBACK_INDIVIDUAL_TARGET;
+            if (dVal <= 0 || iVal <= 0) {
+                showToast(`Nilai target pada bulan ${formatMonthLabel(mk)} harus lebih dari 0.`, 'warning');
+                return;
+            }
+
+            monthlyTargets[mk] = {
+                divisionTarget: dVal,
+                individualTarget: iVal
+            };
+            updatedCount++;
+        }
+
+        saveMonthlyTargetsStorage();
+        pushTargetsToCloud();
+        populateMonthSelects();
+        updateWeeklyPeriodDropdownLabels();
+        applyManagerProfileUI();
+        renderYearlyTargetGrid(prefix);
+        renderDashboard();
+        renderAnalytics();
+        renderMonthlyEvaluation();
+        showToast(`Target Tahun ${yr} berhasil disimpan (${updatedCount} bulan memiliki target khusus)!`, 'success');
+    }
+
+    async function pushTargetsToCloud() {
+        const scriptUrl = getCloudScriptUrl();
+        const secretKey = getCloudSecretKey();
+        if (!scriptUrl) return;
+        try {
+            await fetch(scriptUrl, {
+                method: 'POST',
+                mode: 'no-cors',
+                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                body: JSON.stringify({
+                    action: 'save_targets',
+                    apiKey: secretKey,
+                    defaultDivisionTarget: DEFAULT_FALLBACK_DIVISION_TARGET,
+                    defaultIndividualTarget: DEFAULT_FALLBACK_INDIVIDUAL_TARGET,
+                    monthlyTargets: monthlyTargets
+                })
+            });
+        } catch (err) {
+            console.warn('Target cloud sync skipped:', err);
+        }
+    }
+
+    function syncModalTargetInputsForMonth(monthKey) {
+        const mk = normalizeMonthKey(monthKey) || selectedMonth;
+        const tInfo = getTargetsForMonth(mk);
+        const monthInp = document.getElementById('modalTargetMonthInput');
         const divInp = document.getElementById('inputDivisionalTarget');
         const indInp = document.getElementById('inputIndividualTarget');
-        if (divInp) divInp.value = DIVISION_TARGET;
-        if (indInp) indInp.value = INDIVIDUAL_SOB_TARGET;
+        const badge = document.getElementById('modalTargetStatusBadge');
+        const revertBtn = document.getElementById('btnModalRevertDefault');
+
+        if (monthInp) monthInp.value = mk;
+        if (divInp) divInp.value = tInfo.divisionTarget;
+        if (indInp) indInp.value = tInfo.individualTarget;
+        if (badge) {
+            if (tInfo.isCustom) {
+                badge.innerText = 'Target Khusus Bulan Ini';
+                badge.className = 'bg-emerald-950/80 text-emerald-400 border border-emerald-700/60 text-[10px] font-bold px-2.5 py-1 rounded-full';
+            } else {
+                badge.innerText = 'Target Default';
+                badge.className = 'bg-white/[0.06] text-gray-300 border border-white/[0.08] text-[10px] font-bold px-2.5 py-1 rounded-full';
+            }
+        }
+        if (revertBtn) {
+            revertBtn.classList.toggle('hidden', !tInfo.isCustom);
+        }
+    }
+
+    function onModalTargetMonthChange(monthKey) {
+        syncModalTargetInputsForMonth(monthKey);
+    }
+
+    function openTargetModal(targetMonthKey = null) {
+        populateTargetYearSelects();
+        switchModalTargetMode('single');
+        syncModalTargetInputsForMonth(targetMonthKey || selectedMonth);
         document.getElementById('targetModal').classList.remove('hidden');
     }
 
@@ -1736,52 +2268,166 @@ function isAuthorized(key) {
     }
 
     function saveTargetSettings() {
+        const targetMk = normalizeMonthKey(document.getElementById('modalTargetMonthInput')?.value) || selectedMonth;
         const divVal = parseManagerNumber(document.getElementById('inputDivisionalTarget').value);
         const indVal = parseManagerNumber(document.getElementById('inputIndividualTarget').value);
         if (!divVal || divVal <= 0 || !indVal || indVal <= 0) {
             showToast('Masukkan nilai target poin yang valid (> 0).', 'warning');
             return;
         }
-        DIVISION_TARGET = divVal;
-        INDIVIDUAL_SOB_TARGET = indVal;
-        localStorage.setItem('FTL_TARGET_DIVISION', DIVISION_TARGET);
-        localStorage.setItem('FTL_TARGET_INDIVIDUAL', INDIVIDUAL_SOB_TARGET);
+        monthlyTargets[targetMk] = {
+            divisionTarget: divVal,
+            individualTarget: indVal
+        };
+        saveMonthlyTargetsStorage();
+        pushTargetsToCloud();
+        populateMonthSelects();
+        updateWeeklyPeriodDropdownLabels();
         applyManagerProfileUI();
         closeTargetModal();
         renderDashboard();
         renderAnalytics();
         renderMonthlyEvaluation();
-        showToast('Target Divisi & SOB Individual berhasil diperbarui!', 'success');
+        showToast(`Target bulan ${formatMonthLabel(targetMk)} berhasil disimpan (${divVal.toLocaleString('id-ID')} / ${indVal.toLocaleString('id-ID')})!`, 'success');
+    }
+
+    function syncSettingsTargetInputsForMonth(monthKey) {
+        const mk = normalizeMonthKey(monthKey) || selectedMonth;
+        const tInfo = getTargetsForMonth(mk);
+        const monthInp = document.getElementById('settingsTargetMonthInput');
+        const inpDivT = document.getElementById('settingsDivTargetInput');
+        const inpIndT = document.getElementById('settingsIndTargetInput');
+        const badge = document.getElementById('settingsMonthTargetBadge');
+        const removeBtn = document.getElementById('btnRemoveSettingsMonthTarget');
+
+        if (monthInp) monthInp.value = mk;
+        if (inpDivT) inpDivT.value = tInfo.divisionTarget;
+        if (inpIndT) inpIndT.value = tInfo.individualTarget;
+        if (badge) {
+            if (tInfo.isCustom) {
+                badge.innerText = `Target Khusus • ${formatMonthLabel(mk)}`;
+                badge.className = 'bg-emerald-950/80 text-emerald-400 border border-emerald-700/60 text-[10px] font-bold px-2.5 py-0.5 rounded-full';
+            } else {
+                badge.innerText = `Target Default • ${formatMonthLabel(mk)}`;
+                badge.className = 'bg-violet-950/70 text-violet-300 border border-violet-700/60 text-[10px] font-bold px-2.5 py-0.5 rounded-full';
+            }
+        }
+        if (removeBtn) {
+            removeBtn.classList.toggle('hidden', !tInfo.isCustom);
+        }
+    }
+
+    function onSettingsTargetMonthChange(monthKey) {
+        syncSettingsTargetInputsForMonth(monthKey);
+    }
+
+    function renderSavedMonthlyTargetsTable() {
+        const tbody = document.getElementById('savedMonthlyTargetsBody');
+        const countEl = document.getElementById('savedMonthlyTargetsCount');
+        const keys = Object.keys(monthlyTargets).sort().reverse();
+        if (countEl) countEl.innerText = `${keys.length} Bulan Diatur`;
+        if (!tbody) return;
+
+        if (keys.length === 0) {
+            tbody.innerHTML = `<tr><td colspan="4" class="p-3.5 text-center text-[11px] text-gray-500">Belum ada target khusus bulanan. Semua bulan memakai Target Default.</td></tr>`;
+            return;
+        }
+
+        tbody.innerHTML = keys.map(mk => {
+            const item = monthlyTargets[mk];
+            const dVal = parseManagerNumber(item.divisionTarget) || DEFAULT_FALLBACK_DIVISION_TARGET;
+            const iVal = parseManagerNumber(item.individualTarget) || DEFAULT_FALLBACK_INDIVIDUAL_TARGET;
+            return `
+                <tr class="hover:bg-white/[0.03] transition">
+                    <td class="p-2.5 font-bold text-white">${escapeHtmlAttr(formatMonthLabel(mk))}</td>
+                    <td class="p-2.5 text-right font-extrabold text-violet-300">${dVal.toLocaleString('id-ID')}</td>
+                    <td class="p-2.5 text-right font-bold text-emerald-400">${iVal.toLocaleString('id-ID')}</td>
+                    <td class="p-2.5 text-center space-x-1 whitespace-nowrap">
+                        <button type="button" onclick="onSettingsTargetMonthChange('${mk}')" class="bg-violet-600/20 hover:bg-violet-600/40 text-violet-300 border border-violet-500/40 px-2 py-0.5 rounded-lg text-[10px] font-bold transition">Edit</button>
+                        <button type="button" onclick="removeMonthlyTarget('${mk}')" class="bg-rose-950/70 hover:bg-rose-900 text-rose-300 border border-rose-800 px-2 py-0.5 rounded-lg text-[10px] font-bold transition">Hapus</button>
+                    </td>
+                </tr>
+            `;
+        }).join('');
     }
 
     function saveSettingsPageTargets() {
+        const targetMk = normalizeMonthKey(document.getElementById('settingsTargetMonthInput')?.value) || selectedMonth;
         const divVal = parseManagerNumber(document.getElementById('settingsDivTargetInput').value);
         const indVal = parseManagerNumber(document.getElementById('settingsIndTargetInput').value);
         if (!divVal || divVal <= 0 || !indVal || indVal <= 0) {
             showToast('Masukkan nilai target poin yang valid (> 0).', 'warning');
             return;
         }
-        DIVISION_TARGET = divVal;
-        INDIVIDUAL_SOB_TARGET = indVal;
-        localStorage.setItem('FTL_TARGET_DIVISION', DIVISION_TARGET);
-        localStorage.setItem('FTL_TARGET_INDIVIDUAL', INDIVIDUAL_SOB_TARGET);
+        monthlyTargets[targetMk] = {
+            divisionTarget: divVal,
+            individualTarget: indVal
+        };
+        saveMonthlyTargetsStorage();
+        pushTargetsToCloud();
+        populateMonthSelects();
+        updateWeeklyPeriodDropdownLabels();
+        applyManagerProfileUI();
         renderDashboard();
         renderAnalytics();
         renderMonthlyEvaluation();
-        showToast('Parameter target poin berhasil disimpan!', 'success');
+        showToast(`Target bulan ${formatMonthLabel(targetMk)} berhasil disimpan!`, 'success');
+    }
+
+    function removeMonthlyTarget(monthKey, fromModal = false) {
+        const mk = normalizeMonthKey(monthKey) || selectedMonth;
+        if (!monthlyTargets[mk]) {
+            showToast(`Bulan ${formatMonthLabel(mk)} sudah menggunakan Target Default.`, 'info');
+            return;
+        }
+        delete monthlyTargets[mk];
+        saveMonthlyTargetsStorage();
+        pushTargetsToCloud();
+        populateMonthSelects();
+        updateWeeklyPeriodDropdownLabels();
+        applyManagerProfileUI();
+        if (fromModal) {
+            syncModalTargetInputsForMonth(mk);
+        }
+        renderDashboard();
+        renderAnalytics();
+        renderMonthlyEvaluation();
+        showToast(`Target khusus ${formatMonthLabel(mk)} dihapus (kembali ke Target Default).`, 'info');
+    }
+
+    function saveDefaultFallbackTargets() {
+        const defDiv = parseManagerNumber(document.getElementById('settingsDefaultDivInput')?.value);
+        const defInd = parseManagerNumber(document.getElementById('settingsDefaultIndInput')?.value);
+        if (!defDiv || defDiv <= 0 || !defInd || defInd <= 0) {
+            showToast('Masukkan nilai Target Default yang valid (> 0).', 'warning');
+            return;
+        }
+        DEFAULT_FALLBACK_DIVISION_TARGET = defDiv;
+        DEFAULT_FALLBACK_INDIVIDUAL_TARGET = defInd;
+        saveMonthlyTargetsStorage();
+        pushTargetsToCloud();
+        updateWeeklyPeriodDropdownLabels();
+        applyManagerProfileUI();
+        renderDashboard();
+        renderAnalytics();
+        renderMonthlyEvaluation();
+        showToast('Target Default berhasil diperbarui!', 'success');
     }
 
     function resetTargetSettings() {
-        DIVISION_TARGET = DEFAULT_DIVISION_TARGET;
-        INDIVIDUAL_SOB_TARGET = DEFAULT_INDIVIDUAL_TARGET;
-        localStorage.setItem('FTL_TARGET_DIVISION', DIVISION_TARGET);
-        localStorage.setItem('FTL_TARGET_INDIVIDUAL', INDIVIDUAL_SOB_TARGET);
+        DEFAULT_FALLBACK_DIVISION_TARGET = DEFAULT_DIVISION_TARGET;
+        DEFAULT_FALLBACK_INDIVIDUAL_TARGET = DEFAULT_INDIVIDUAL_TARGET;
+        saveMonthlyTargetsStorage();
+        pushTargetsToCloud();
+        updateWeeklyPeriodDropdownLabels();
         applyManagerProfileUI();
-        closeTargetModal();
+        if (!document.getElementById('targetModal')?.classList.contains('hidden')) {
+            syncModalTargetInputsForMonth(document.getElementById('modalTargetMonthInput')?.value || selectedMonth);
+        }
         renderDashboard();
         renderAnalytics();
         renderMonthlyEvaluation();
-        showToast('Target poin dikembalikan ke default (34.500 / 3.000).', 'info');
+        showToast('Target Default dikembalikan ke 34.500 / 3.000 Poin.', 'info');
     }
 
     // --- NORMALISASI UNIVERSAL TANGGAL & NAMA TRAINER ---
@@ -2189,8 +2835,8 @@ function isAuthorized(key) {
         const inpRole = document.getElementById('profRole');
         const inpBranch = document.getElementById('profBranch');
         const inpWA = document.getElementById('profWhatsApp');
-        const inpDivT = document.getElementById('settingsDivTargetInput');
-        const inpIndT = document.getElementById('settingsIndTargetInput');
+        const inpDefDiv = document.getElementById('settingsDefaultDivInput');
+        const inpDefInd = document.getElementById('settingsDefaultIndInput');
 
         if (inpFull) inpFull.value = managerProfile.fullName;
         if (inpAlias) inpAlias.value = managerProfile.alias || '';
@@ -2198,8 +2844,14 @@ function isAuthorized(key) {
         if (inpRole) inpRole.value = managerProfile.role;
         if (inpBranch) inpBranch.value = managerProfile.branch;
         if (inpWA) inpWA.value = managerProfile.whatsapp || '';
-        if (inpDivT) inpDivT.value = DIVISION_TARGET;
-        if (inpIndT) inpIndT.value = INDIVIDUAL_SOB_TARGET;
+        if (inpDefDiv) inpDefDiv.value = DEFAULT_FALLBACK_DIVISION_TARGET;
+        if (inpDefInd) inpDefInd.value = DEFAULT_FALLBACK_INDIVIDUAL_TARGET;
+
+        const activeSettingsMonth = document.getElementById('settingsTargetMonthInput')?.value || selectedMonth;
+        syncSettingsTargetInputsForMonth(activeSettingsMonth);
+        renderSavedMonthlyTargetsTable();
+        populateTargetYearSelects();
+        renderYearlyTargetGrid('settings');
 
         const savedCustomPass = localStorage.getItem('FTL_CUSTOM_PASSWORD');
         const passBadge = document.getElementById('passwordStatusBadge');
@@ -2343,9 +2995,13 @@ function isAuthorized(key) {
     function exportFullBackupJSON() {
         const backupObj = {
             exportedAt: new Date().toISOString(),
-            version: "FTL_BLUE_V2",
+            version: "FTL_BLUE_V3",
             profile: managerProfile,
-            targets: { DIVISION_TARGET, INDIVIDUAL_SOB_TARGET },
+            targets: {
+                DEFAULT_DIVISION_TARGET: DEFAULT_FALLBACK_DIVISION_TARGET,
+                DEFAULT_INDIVIDUAL_TARGET: DEFAULT_FALLBACK_INDIVIDUAL_TARGET,
+                monthlyTargets: monthlyTargets
+            },
             trainerList: trainerList,
             trainerPhones: JSON.parse(localStorage.getItem('FTL_TRAINER_PHONES') || '{}'),
             swotNotes: JSON.parse(localStorage.getItem('FTL_TRAINER_SWOT') || '{}'),
@@ -2377,10 +3033,12 @@ function isAuthorized(key) {
                     localStorage.setItem('FTL_MANAGER_PROFILE', JSON.stringify(managerProfile));
                 }
                 if (data.targets) {
-                    DIVISION_TARGET = parseManagerNumber(data.targets.DIVISION_TARGET) || DEFAULT_DIVISION_TARGET;
-                    INDIVIDUAL_SOB_TARGET = parseManagerNumber(data.targets.INDIVIDUAL_SOB_TARGET) || DEFAULT_INDIVIDUAL_TARGET;
-                    localStorage.setItem('FTL_TARGET_DIVISION', DIVISION_TARGET);
-                    localStorage.setItem('FTL_TARGET_INDIVIDUAL', INDIVIDUAL_SOB_TARGET);
+                    DEFAULT_FALLBACK_DIVISION_TARGET = parseManagerNumber(data.targets.DEFAULT_DIVISION_TARGET || data.targets.DIVISION_TARGET) || DEFAULT_DIVISION_TARGET;
+                    DEFAULT_FALLBACK_INDIVIDUAL_TARGET = parseManagerNumber(data.targets.DEFAULT_INDIVIDUAL_TARGET || data.targets.INDIVIDUAL_SOB_TARGET) || DEFAULT_INDIVIDUAL_TARGET;
+                    if (data.targets.monthlyTargets && typeof data.targets.monthlyTargets === 'object') {
+                        monthlyTargets = data.targets.monthlyTargets;
+                    }
+                    saveMonthlyTargetsStorage();
                 }
                 if (Array.isArray(data.trainerList)) {
                     trainerList = data.trainerList;
@@ -2395,10 +3053,13 @@ function isAuthorized(key) {
                     appData = data.trainerData.map((d, i) => normalizeActivityRecord(d, i)).filter(Boolean);
                     saveActivitiesToStorage();
                 }
+                populateMonthSelects();
+                updateWeeklyPeriodDropdownLabels();
                 applyManagerProfileUI();
                 refreshAllTrainerUI();
                 renderRecentTable();
                 renderAnalytics();
+                renderMonthlyEvaluation();
                 showToast('Full Backup berhasil dipulihkan!', 'success');
             } catch (err) {
                 showToast('Gagal membaca file JSON: ' + err.message, 'error');
@@ -2493,92 +3154,90 @@ function isAuthorized(key) {
     }
 
     async function syncCloudToManager(isSilent = false) {
-    const scriptUrl = getCloudScriptUrl();
-    const secretKey = getCloudSecretKey();
-    if (!scriptUrl) {
-        if (!isSilent) showToast('Konfigurasi Google Apps Script belum siap.', 'warning');
-        return;
-    }
-
-    const syncTxt = document.getElementById('syncBtnText');
-    if (syncTxt) syncTxt.innerText = 'Syncing...';
-    if (!isSilent) showToast('Menarik data terbaru dari Google Sheets Cloud...', 'info');
-
-    try {
-        const sep = scriptUrl.includes('?') ? '&' : '?';
-        const res = await fetch(`${scriptUrl}${sep}type=all&month=all&key=${encodeURIComponent(secretKey)}&t=${Date.now()}`, {
-            method: 'GET',
-            redirect: 'follow'
-        });
-        const text = await res.text();
-        let parsed;
-        try {
-            parsed = JSON.parse(text);
-        } catch (parseErr) {
-            throw new Error('Respons server bukan JSON valid (Periksa izin Deploy: Anyone).');
-        }
-
-        if (parsed && parsed.result === 'unauthorized') {
-            updateCloudStatusUI('error', 'Kunci Keamanan Cloud (MANAGER_SECRET) ditolak server! Pastikan sama dengan Code.gs.');
-            if (!isSilent) showToast('Akses Cloud ditolak: Kunci MANAGER_SECRET tidak cocok dengan Code.gs.', 'error');
-            if (syncTxt) syncTxt.innerText = 'Sync Cloud';
+        const scriptUrl = getCloudScriptUrl();
+        const secretKey = getCloudSecretKey();
+        if (!scriptUrl) {
+            if (!isSilent) showToast('Konfigurasi Google Apps Script belum siap.', 'warning');
             return;
         }
 
-        if (parsed && parsed.error) {
-            throw new Error(parsed.error);
+        const syncTxt = document.getElementById('syncBtnText');
+        if (syncTxt) syncTxt.innerText = 'Syncing...';
+        if (!isSilent) showToast('Menarik data terbaru dari Google Sheets Cloud...', 'info');
+
+        try {
+            const sep = scriptUrl.includes('?') ? '&' : '?';
+            const res = await fetch(`${scriptUrl}${sep}type=all&month=all&key=${encodeURIComponent(secretKey)}&t=${Date.now()}`, {
+                method: 'GET',
+                redirect: 'follow'
+            });
+            const text = await res.text();
+            let parsed;
+            try {
+                parsed = JSON.parse(text);
+            } catch (parseErr) {
+                throw new Error('Respons server bukan JSON valid (Periksa izin Deploy: Anyone).');
+            }
+
+            if (parsed && parsed.result === 'unauthorized') {
+                updateCloudStatusUI('error', 'Kunci Keamanan Cloud (MANAGER_SECRET) ditolak server! Pastikan sama dengan Code.gs.');
+                if (!isSilent) showToast('Akses Cloud ditolak: Kunci MANAGER_SECRET tidak cocok dengan Code.gs.', 'error');
+                if (syncTxt) syncTxt.innerText = 'Sync Cloud';
+                return;
+            }
+
+            if (parsed && parsed.error) {
+                throw new Error(parsed.error);
+            }
+
+            const rawList = Array.isArray(parsed)
+                ? parsed
+                : (parsed && Array.isArray(parsed.trainerData) ? parsed.trainerData : []);
+
+            const rosterAdded = ensureTrainersRegisteredFromRecords(rawList);
+
+            const normalizedCloud = rawList
+                .map((row, idx) => normalizeActivityRecord(row, idx))
+                .filter(Boolean);
+
+            const uniqueCloudMap = new Map();
+            normalizedCloud.forEach(cItem => {
+                const sig = `${cItem.date}|${normalizeIdentityKey(cItem.trainer)}|${cItem.points}|${cItem.bundling}|${cItem.conduct}|${cItem.ra}`;
+                const key = cItem.id && !String(cItem.id).startsWith('obj_') ? String(cItem.id) : sig;
+                uniqueCloudMap.set(key, cItem);
+            });
+
+            const prevCount = appData.length;
+            appData = Array.from(uniqueCloudMap.values()).sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+            selectedActivityIds.clear();
+            saveActivitiesToStorage();
+
+            if (rosterAdded) {
+                refreshAllTrainerUI();
+            }
+            populateMonthSelects();
+            renderDashboard();
+            renderRecentTable();
+            renderAnalytics();
+            renderMonthlyEvaluation();
+            updateCloudStatusUI('ok');
+
+            if (!isSilent) {
+                const diff = appData.length - prevCount;
+                const diffText = diff < 0
+                    ? `${Math.abs(diff)} data terhapus sesuai Sheet`
+                    : `${diff} data baru`;
+                showToast(`Sync Cloud selesai! Total ${appData.length} aktivitas (${diffText}).`, 'success');
+            }
+        } catch (err) {
+            updateCloudStatusUI('error', `Gagal terhubung ke server Cloud. Pastikan Google Script sudah di-deploy sebagai Web App (Anyone). (${err.message || 'Failed to fetch'})`);
+            if (!isSilent) {
+                showToast(`Sync gagal: ${err.message || 'Failed to fetch'}`, 'error');
+            }
+        } finally {
+            if (syncTxt) syncTxt.innerText = 'Sync Cloud';
         }
-
-        const rawList = Array.isArray(parsed)
-            ? parsed
-            : (parsed && Array.isArray(parsed.trainerData) ? parsed.trainerData : []);
-
-        const rosterAdded = ensureTrainersRegisteredFromRecords(rawList);
-
-        const normalizedCloud = rawList
-            .map((row, idx) => normalizeActivityRecord(row, idx))
-            .filter(Boolean);
-
-        // Deduplikasi data Cloud berdasarkan ID / signature
-        const uniqueCloudMap = new Map();
-        normalizedCloud.forEach(cItem => {
-            const sig = `${cItem.date}|${normalizeIdentityKey(cItem.trainer)}|${cItem.points}|${cItem.bundling}|${cItem.conduct}|${cItem.ra}`;
-            const key = cItem.id && !String(cItem.id).startsWith('obj_') ? String(cItem.id) : sig;
-            uniqueCloudMap.set(key, cItem);
-        });
-
-        const prevCount = appData.length;
-        // Gunakan hasil dari Cloud agar data yang dihapus di Google Sheet ikut terhapus di portal
-        appData = Array.from(uniqueCloudMap.values()).sort((a, b) => (b.date || '').localeCompare(a.date || ''));
-        selectedActivityIds.clear();
-        saveActivitiesToStorage();
-
-        if (rosterAdded) {
-            refreshAllTrainerUI();
-        }
-        populateMonthSelects();
-        renderDashboard();
-        renderRecentTable();
-        renderAnalytics();
-        renderMonthlyEvaluation();
-        updateCloudStatusUI('ok');
-
-        if (!isSilent) {
-            const diff = appData.length - prevCount;
-            const diffText = diff < 0
-                ? `${Math.abs(diff)} data terhapus sesuai Sheet`
-                : `${diff} data baru`;
-            showToast(`Sync Cloud selesai! Total ${appData.length} aktivitas (${diffText}).`, 'success');
-        }
-    } catch (err) {
-        updateCloudStatusUI('error', `Gagal terhubung ke server Cloud. Pastikan Google Script sudah di-deploy sebagai Web App (Anyone). (${err.message || 'Failed to fetch'})`);
-        if (!isSilent) {
-            showToast(`Sync gagal: ${err.message || 'Failed to fetch'}`, 'error');
-        }
-    } finally {
-        if (syncTxt) syncTxt.innerText = 'Sync Cloud';
     }
-}
 
     // --- REKAP WHATSAPP PRIBADI MANAGER & ALARM 18:00 ---
     function normalizeWAIndoNumber(phone) {
@@ -2591,6 +3250,9 @@ function isAuthorized(key) {
 
     function sendPersonalDailyRecapWA() {
         const todayStr = localDateStr();
+        const todayMonthKey = normalizeMonthKey(todayStr);
+        const { divisionTarget: activeDivTarget } = getTargetsForMonth(todayMonthKey);
+
         const todayLogs = appData.filter(d => normalizeEntryDateStr(d.date) === todayStr);
         const pts = todayLogs.reduce((a, b) => a + parseManagerNumber(b.points), 0);
         const mgrTodayPts = todayLogs
@@ -2604,9 +3266,9 @@ function isAuthorized(key) {
         const reportedTrainers = ptOnlyList.filter(t => todayLogs.some(d => isSameTrainerName(d.trainer, t)));
         const unreportedTrainers = ptOnlyList.filter(t => !todayLogs.some(d => isSameTrainerName(d.trainer, t)));
 
-        const mtdLogs = appData.filter(d => normalizeMonthKey(normalizeEntryDateStr(d.date)) === normalizeMonthKey(todayStr));
+        const mtdLogs = appData.filter(d => normalizeMonthKey(normalizeEntryDateStr(d.date)) === todayMonthKey);
         const mtdPts = mtdLogs.reduce((a, b) => a + parseManagerNumber(b.points), 0);
-        const mtdPct = ((mtdPts / DIVISION_TARGET) * 100).toFixed(1);
+        const mtdPct = ((mtdPts / activeDivTarget) * 100).toFixed(1);
 
         const msg =
             `*REKAP HARIAN OPERASIONAL - ${managerProfile.branch.toUpperCase()}*\n` +
@@ -2617,7 +3279,7 @@ function isAuthorized(key) {
             `Unit Bundling: ${bdl} Unit\n` +
             `Total Conduct: ${cnd} Sesi\n` +
             `Total RA Done: ${ra} RA\n` +
-            `MTD Divisi: ${mtdPts.toLocaleString('id-ID')} / ${DIVISION_TARGET.toLocaleString('id-ID')} Poin (${mtdPct}%)\n\n` +
+            `MTD Divisi: ${mtdPts.toLocaleString('id-ID')} / ${activeDivTarget.toLocaleString('id-ID')} Poin (${mtdPct}%)\n\n` +
             `Sudah Lapor (${reportedTrainers.length}/${ptOnlyList.length}): ${reportedTrainers.join(', ') || '-'}\n` +
             `Belum Lapor (${unreportedTrainers.length}): ${unreportedTrainers.join(', ') || 'Semua Sudah Lapor'}`;
 
@@ -2846,6 +3508,8 @@ function isAuthorized(key) {
         const lblPeriod = document.getElementById('labelTargetPeriod');
         const podiumLbl = document.getElementById('podiumMonthLabel');
 
+        const { divisionTarget: activeDivTarget, individualTarget: activeSobTarget, isCustom: isCustomMonthTarget } = getTargetsForMonth(selectedMonth);
+
         const now = new Date();
         const todayStr = localDateStr(now);
         const monthData = getMonthData();
@@ -2854,20 +3518,22 @@ function isAuthorized(key) {
             .filter(d => isManagerEntryName(d.trainer))
             .reduce((a, b) => a + parseManagerNumber(b.points), 0);
 
-        if (lblDiv) lblDiv.innerText = `TARGET BULANAN DIVISI: ${DIVISION_TARGET.toLocaleString('id-ID')} POIN`;
+        if (lblDiv) {
+            lblDiv.innerText = `TARGET BULANAN DIVISI: ${activeDivTarget.toLocaleString('id-ID')} POIN${isCustomMonthTarget ? ' ★ (KHUSUS)' : ''}`;
+        }
         if (lblInd) {
             const mgrNote = managerMonthPoints > 0
                 ? ` &bull; Poin Manager (Non-Trainer): <strong class="text-amber-300">${managerMonthPoints.toLocaleString('id-ID')} Poin</strong>`
                 : '';
-            lblInd.innerHTML = `Target SOB Individual: ${INDIVIDUAL_SOB_TARGET.toLocaleString('id-ID')} Poin / Trainer${mgrNote}`;
+            lblInd.innerHTML = `Target SOB Individual: ${activeSobTarget.toLocaleString('id-ID')} Poin / Trainer${mgrNote}`;
         }
-        if (lblChart) lblChart.innerText = `Pencapaian Poin vs Target SOB (${INDIVIDUAL_SOB_TARGET.toLocaleString('id-ID')})`;
+        if (lblChart) lblChart.innerText = `Pencapaian Poin vs Target SOB (${activeSobTarget.toLocaleString('id-ID')})`;
         if (lblPeriod) lblPeriod.innerText = `Periode: ${formatMonthLabel(selectedMonth)}`;
         if (podiumLbl) podiumLbl.innerText = formatMonthLabel(selectedMonth).toUpperCase();
 
-        const realPct = ((divCurrentPoints / DIVISION_TARGET) * 100).toFixed(1);
-        const barPct = Math.min((divCurrentPoints / DIVISION_TARGET) * 100, 100).toFixed(1);
-        const remainingPoints = Math.max(0, DIVISION_TARGET - divCurrentPoints);
+        const realPct = ((divCurrentPoints / activeDivTarget) * 100).toFixed(1);
+        const barPct = Math.min((divCurrentPoints / activeDivTarget) * 100, 100).toFixed(1);
+        const remainingPoints = Math.max(0, activeDivTarget - divCurrentPoints);
 
         const [selYear, selMonthNum] = selectedMonth.split('-').map(Number);
         const daysInMonth = new Date(selYear, selMonthNum, 0).getDate();
@@ -2946,9 +3612,9 @@ function isAuthorized(key) {
                 .slice(0, 3);
 
             const rankStyles = [
-                { badge: 'bg-amber-400 text-black', border: 'border-amber-400/40 bg-black/35', icon: 'fa-crown text-amber-300' },
-                { badge: 'bg-slate-300 text-slate-950', border: 'border-white/15 bg-black/25', icon: 'fa-medal text-slate-300' },
-                { badge: 'bg-amber-700 text-amber-100', border: 'border-white/15 bg-black/25', icon: 'fa-award text-amber-400' }
+                { badge: 'bg-amber-400 text-black', border: 'border-amber-400/40 bg-black/35' },
+                { badge: 'bg-slate-300 text-slate-950', border: 'border-white/15 bg-black/25' },
+                { badge: 'bg-amber-700 text-amber-100', border: 'border-white/15 bg-black/25' }
             ];
 
             if (top3Trainers.length === 0) {
@@ -2956,7 +3622,7 @@ function isAuthorized(key) {
             } else {
                 perfCommandListEl.innerHTML = top3Trainers.map((tr, idx) => {
                     const st = rankStyles[idx] || rankStyles[2];
-                    const pct = Math.min(100, Math.round((tr.points / (INDIVIDUAL_SOB_TARGET || 1)) * 100));
+                    const pct = Math.min(100, Math.round((tr.points / (activeSobTarget || 1)) * 100));
                     return `
                         <div class="rounded-2xl border ${st.border} px-3 py-2 backdrop-blur-md transition hover:border-violet-400/50">
                             <div class="flex items-center justify-between gap-2">
@@ -2982,14 +3648,14 @@ function isAuthorized(key) {
         const top5Leaderboard = sortedPoints.slice(0, 5);
         document.getElementById('leaderboardList').innerHTML = top5Leaderboard.map((t, index) => {
             const rankBadge = index === 0 ? 'bg-amber-400 text-black' : index === 1 ? 'bg-slate-300 text-black' : index === 2 ? 'bg-amber-700 text-white' : 'bg-white/10 text-gray-300';
-            const sobPct = Math.min(100, Math.round((t.points / INDIVIDUAL_SOB_TARGET) * 100));
+            const sobPct = Math.min(100, Math.round((t.points / (activeSobTarget || 1)) * 100));
             return `
                 <div class="finova-subcard p-3 rounded-2xl flex items-center justify-between gap-3">
                     <div class="flex items-center gap-3 min-w-0">
                         <span class="w-6 h-6 rounded-full ${rankBadge} text-xs font-black flex items-center justify-center shrink-0">${index + 1}</span>
                         <div class="min-w-0">
                             <p class="text-xs font-extrabold text-white truncate">${escapeHtmlAttr(t.name)}</p>
-                            <p class="text-[10px] text-gray-400">${t.conduct} Conduct &bull; ${t.bundling} Bundling &bull; Est. Komisi Rp ${t.commission.toLocaleString('id-ID')}</p>
+                            <p class="text-[10px] text-gray-400">${t.conduct} Conduct &bull; ${t.bundling} Bundling &bull; Est. Komisi Rp ${t.commission.toLocaleString('id-ID')} (${t.commCode})</p>
                         </div>
                     </div>
                     <div class="text-right shrink-0">
@@ -3081,11 +3747,11 @@ function isAuthorized(key) {
             }
         }
 
-        renderCharts(scopedData, trainerScores);
+        renderCharts(scopedData, trainerScores, activeSobTarget);
         renderDailyAuditTable();
     }
 
-    function renderCharts(scopedData, trainerScores) {
+    function renderCharts(scopedData, trainerScores, activeSobTarget) {
         const trendCanvas = document.getElementById('trendChart');
         if (trendCanvas) {
             const byDate = {};
@@ -3094,12 +3760,13 @@ function isAuthorized(key) {
                 if (!ds) return;
                 byDate[ds] = (byDate[ds] || 0) + parseManagerNumber(item.points);
             });
-            const labels = Object.keys(byDate).sort();
-            const values = labels.map(l => byDate[l]);
+            const sortedDates = Object.keys(byDate).sort();
+            const labels = sortedDates.map(d => d.slice(5));
+            const values = sortedDates.map(d => byDate[d]);
 
             if (trendChartInstance) trendChartInstance.destroy();
             const ctx = trendCanvas.getContext('2d');
-            const grad = ctx.createLinearGradient(0, 0, 0, 230);
+            const grad = ctx.createLinearGradient(0, 0, 0, 220);
             grad.addColorStop(0, 'rgba(124, 58, 237, 0.45)');
             grad.addColorStop(1, 'rgba(124, 58, 237, 0.0)');
 
@@ -3110,151 +3777,13 @@ function isAuthorized(key) {
                     datasets: [{
                         label: 'Poin Harian',
                         data: values.length ? values : [0],
-                        borderColor: '#8b5cf6',
+                        borderColor: '#a855f7',
                         backgroundColor: grad,
                         borderWidth: 2.5,
-                        tension: 0.35,
+                        pointBackgroundColor: '#ec4899',
+                        pointRadius: 3.5,
                         fill: true,
-                        pointRadius: 3,
-                        pointBackgroundColor: '#ffffff',
-                        pointBorderColor: '#7c3aed'
-                    }]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    plugins: {
-                        legend: { display: false }
-                    },
-                    scales: {
-                        x: {
-                            grid: { color: 'rgba(255,255,255,0.04)' },
-                            ticks: { color: '#9ca3af', font: { size: 10 } }
-                        },
-                        y: {
-                            beginAtZero: true,
-                            grid: { color: 'rgba(255,255,255,0.04)' },
-                            ticks: { color: '#9ca3af', font: { size: 10 } }
-                        }
-                    }
-                }
-            });
-        }
-
-        const compCanvas = document.getElementById('trainerComparisonChart');
-        if (compCanvas) {
-            const sorted = [...trainerScores].sort((a, b) => b.points - a.points);
-            const tLabels = sorted.map(t => t.name.split(' ')[0]);
-            const tValues = sorted.map(t => t.points);
-            const tColors = sorted.map(t => t.points >= INDIVIDUAL_SOB_TARGET ? '#10b981' : '#7c3aed');
-
-            if (trainerChartInstance) trainerChartInstance.destroy();
-            trainerChartInstance = new Chart(compCanvas.getContext('2d'), {
-                type: 'bar',
-                data: {
-                    labels: tLabels,
-                    datasets: [{
-                        label: 'Poin Bulan Aktif',
-                        data: tValues,
-                        backgroundColor: tColors,
-                        borderRadius: 8,
-                        maxBarThickness: 28
-                    }]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    plugins: {
-                        legend: { display: false },
-                        tooltip: {
-                            callbacks: {
-                                title: (items) => {
-                                    const idx = items[0].dataIndex;
-                                    return sorted[idx] ? sorted[idx].name : '';
-                                }
-                            }
-                        }
-                    },
-                    scales: {
-                        x: {
-                            grid: { display: false },
-                            ticks: { color: '#9ca3af', font: { size: 10 } }
-                        },
-                        y: {
-                            beginAtZero: true,
-                            grid: { color: 'rgba(255,255,255,0.04)' },
-                            ticks: { color: '#9ca3af', font: { size: 10 } }
-                        }
-                    }
-                }
-            });
-        }
-    }
-
-    // --- EVALUASI HISTORIS BULANAN & EKSPOR ---
-    function getEvaluationMonthKeys() {
-        const range = parseInt(document.getElementById('evalRange')?.value || '6', 10);
-        const [y, m] = selectedMonth.split('-').map(Number);
-        const keys = [];
-        for (let i = range - 1; i >= 0; i--) {
-            const d = new Date(y, (m - 1) - i, 1);
-            keys.push(d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0'));
-        }
-        return keys;
-    }
-
-    function renderMonthlyEvaluation() {
-        const monthKeys = getEvaluationMonthKeys();
-        const trainersOnly = trainerList.filter(t => !isManagerEntryName(t));
-
-        const monthlyStats = monthKeys.map((mk) => {
-            const mLogs = appData.filter(d => normalizeMonthKey(normalizeEntryDateStr(d.date)) === mk);
-            const totalPts = mLogs.reduce((a, b) => a + parseManagerNumber(b.points), 0);
-            const totalBdl = mLogs.reduce((a, b) => a + (parseInt(b.bundling, 10) || 0), 0);
-            const totalCnd = mLogs.reduce((a, b) => a + (parseInt(b.conduct, 10) || 0), 0);
-
-            const perTrainer = {};
-            let hitSobCount = 0;
-            trainerList.forEach(t => {
-                const pts = mLogs.filter(d => isSameTrainerName(d.trainer, t)).reduce((a, b) => a + parseManagerNumber(b.points), 0);
-                perTrainer[t] = pts;
-                if (!isManagerEntryName(t) && pts >= INDIVIDUAL_SOB_TARGET) hitSobCount++;
-            });
-
-            return {
-                monthKey: mk,
-                label: formatMonthLabel(mk),
-                totalPts,
-                pctTarget: ((totalPts / DIVISION_TARGET) * 100).toFixed(1),
-                totalBdl,
-                totalCnd,
-                hitSobCount,
-                perTrainer
-            };
-        });
-
-        const evalCanvas = document.getElementById('monthlyTrendChart');
-        if (evalCanvas) {
-            if (monthlyTrendChartInstance) monthlyTrendChartInstance.destroy();
-            const barColors = monthlyStats.map((s, idx) => {
-                if (idx === 0) return '#7c3aed';
-                const prev = monthlyStats[idx - 1].totalPts;
-                if (s.totalPts < prev) return '#f43f5e';
-                if (s.totalPts >= DIVISION_TARGET) return '#10b981';
-                if (s.totalPts > prev) return '#34d399';
-                return '#6366f1';
-            });
-
-            monthlyTrendChartInstance = new Chart(evalCanvas.getContext('2d'), {
-                type: 'bar',
-                data: {
-                    labels: monthlyStats.map(s => s.label),
-                    datasets: [{
-                        label: 'Total Poin Divisi',
-                        data: monthlyStats.map(s => s.totalPts),
-                        backgroundColor: barColors,
-                        borderRadius: 10,
-                        maxBarThickness: 40
+                        tension: 0.35
                     }]
                 },
                 options: {
@@ -3262,262 +3791,124 @@ function isAuthorized(key) {
                     maintainAspectRatio: false,
                     plugins: { legend: { display: false } },
                     scales: {
-                        x: { grid: { display: false }, ticks: { color: '#9ca3af', font: { size: 10 } } },
-                        y: { beginAtZero: true, grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#9ca3af', font: { size: 10 } } }
+                        x: { grid: { color: 'rgba(255,255,255,0.04)' }, ticks: { color: '#94a3b8', font: { size: 10 } } },
+                        y: { beginAtZero: true, grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#94a3b8', font: { size: 10 } } }
                     }
                 }
             });
         }
 
-        const activeTrainersCount = trainersOnly.length;
-        const summaryBody = document.getElementById('evalSummaryBody');
-        if (summaryBody) {
-            summaryBody.innerHTML = monthlyStats.map((st, idx) => {
-                const prevSt = idx > 0 ? monthlyStats[idx - 1] : null;
-                let momHtml = '<span class="text-gray-500 text-[11px] font-semibold">Baseline</span>';
-                let bdlDeltaHtml = '';
-                let cndDeltaHtml = '';
+        const compCanvas = document.getElementById('trainerComparisonChart');
+        if (compCanvas) {
+            const labels = trainerScores.map(t => t.name.split(' ')[0]);
+            const values = trainerScores.map(t => t.points);
+            const colors = trainerScores.map(t => t.points >= activeSobTarget ? '#10b981' : '#7c3aed');
 
-                if (prevSt !== null) {
-                    const diff = st.totalPts - prevSt.totalPts;
-                    const pctStr = prevSt.totalPts > 0
-                        ? ` (${diff >= 0 ? '+' : ''}${((diff / prevSt.totalPts) * 100).toFixed(1)}%)`
-                        : (diff > 0 ? ' (Baru)' : '');
-
-                    if (diff > 0) {
-                        momHtml = `<span class="inline-flex items-center gap-1 bg-emerald-950/80 text-emerald-400 border border-emerald-700/60 px-2.5 py-0.5 rounded-full text-[11px] font-extrabold"><i class="fa-solid fa-arrow-trend-up text-[10px]"></i> +${diff.toLocaleString('id-ID')}${pctStr}</span>`;
-                    } else if (diff < 0) {
-                        momHtml = `<span class="inline-flex items-center gap-1 bg-rose-950/80 text-rose-400 border border-rose-700/60 px-2.5 py-0.5 rounded-full text-[11px] font-extrabold"><i class="fa-solid fa-arrow-trend-down text-[10px]"></i> ${diff.toLocaleString('id-ID')}${pctStr}</span>`;
-                    } else {
-                        momHtml = `<span class="inline-flex items-center gap-1 bg-white/[0.05] text-gray-400 border border-white/[0.08] px-2.5 py-0.5 rounded-full text-[11px] font-bold"><i class="fa-solid fa-minus text-[9px]"></i> 0 (0.0%)</span>`;
-                    }
-
-                    const bdlDiff = st.totalBdl - prevSt.totalBdl;
-                    if (bdlDiff > 0) bdlDeltaHtml = `<span class="text-[10px] font-extrabold text-emerald-400 ml-1">&#9650;${bdlDiff}</span>`;
-                    else if (bdlDiff < 0) bdlDeltaHtml = `<span class="text-[10px] font-extrabold text-rose-400 ml-1">&#9660;${Math.abs(bdlDiff)}</span>`;
-
-                    const cndDiff = st.totalCnd - prevSt.totalCnd;
-                    if (cndDiff > 0) cndDeltaHtml = `<span class="text-[10px] font-extrabold text-emerald-400 ml-1">&#9650;${cndDiff}</span>`;
-                    else if (cndDiff < 0) cndDeltaHtml = `<span class="text-[10px] font-extrabold text-rose-400 ml-1">&#9660;${Math.abs(cndDiff)}</span>`;
-                }
-
-                const hitTarget = st.totalPts >= DIVISION_TARGET;
-                return `
-                    <tr class="hover:bg-white/[0.03] transition">
-                        <td class="p-2.5 font-bold text-white">${st.label}</td>
-                        <td class="p-2.5 font-black text-violet-300">${st.totalPts.toLocaleString('id-ID')}</td>
-                        <td class="p-2.5 font-extrabold ${hitTarget ? 'text-emerald-400' : 'text-amber-300'}">${st.pctTarget}%</td>
-                        <td class="p-2.5">${momHtml}</td>
-                        <td class="p-2.5 text-gray-300">${st.totalBdl} Unit${bdlDeltaHtml}</td>
-                        <td class="p-2.5 text-gray-300">${st.totalCnd} Sesi${cndDeltaHtml}</td>
-                        <td class="p-2.5 font-bold text-amber-300">${st.hitSobCount} / ${activeTrainersCount} PT</td>
-                        <td class="p-2.5 text-center">
-                            <button type="button" onclick="onMonthChange('${st.monthKey}'); switchDashSubTab('overview')" class="bg-violet-600/20 hover:bg-violet-600/40 text-violet-300 px-2.5 py-1 rounded-lg text-[10px] font-bold">Lihat</button>
-                        </td>
-                    </tr>
-                `;
-            }).join('');
-        }
-
-        const matrixHead = document.getElementById('evalMatrixHead');
-        const matrixBody = document.getElementById('evalMatrixBody');
-        const matrixSummaryEl = document.getElementById('evalMatrixTrendSummary');
-        const lastIdx = monthlyStats.length - 1;
-        const prevIdx = monthlyStats.length - 2;
-
-        if (matrixHead) {
-            matrixHead.innerHTML = `
-                <tr>
-                    <th class="p-2.5">Personal Trainer</th>
-                    ${monthlyStats.map(s => `<th class="p-2.5">${s.label}</th>`).join('')}
-                    <th class="p-2.5">Total Periode</th>
-                    <th class="p-2.5">Tren Bulan Terakhir</th>
-                </tr>
-            `;
-        }
-
-        let upTrainerCount = 0;
-        let downTrainerCount = 0;
-
-        if (matrixBody) {
-            matrixBody.innerHTML = trainersOnly.map(t => {
-                let rowSum = 0;
-                const cells = monthlyStats.map((s, mIdx) => {
-                    const val = s.perTrainer[t] || 0;
-                    rowSum += val;
-                    const hit = val >= INDIVIDUAL_SOB_TARGET;
-                    const prevVal = mIdx > 0 ? (monthlyStats[mIdx - 1].perTrainer[t] || 0) : null;
-
-                    let deltaBadge = '';
-                    if (prevVal !== null) {
-                        const diff = val - prevVal;
-                        if (diff > 0) {
-                            deltaBadge = `<div class="text-[10px] font-bold text-emerald-400 flex items-center gap-0.5 mt-0.5"><span>&#9650;</span><span>+${diff.toLocaleString('id-ID')}</span></div>`;
-                        } else if (diff < 0) {
-                            deltaBadge = `<div class="text-[10px] font-bold text-rose-400 flex items-center gap-0.5 mt-0.5"><span>&#9660;</span><span>${diff.toLocaleString('id-ID')}</span></div>`;
-                        } else if (val > 0) {
-                            deltaBadge = `<div class="text-[10px] font-medium text-gray-500 mt-0.5">&bull; Tetap</div>`;
-                        }
-                    }
-
-                    const starIcon = hit ? `<i class="fa-solid fa-star text-amber-300 text-[9px] ml-1" title="Capai Target SOB"></i>` : '';
-                    return `
-                        <td class="p-2.5 align-top">
-                            <div class="font-extrabold ${hit ? 'text-emerald-400' : 'text-gray-200'}">${val.toLocaleString('id-ID')}${starIcon}</div>
-                            ${deltaBadge}
-                        </td>
-                    `;
-                }).join('');
-
-                let latestTrendHtml = '<span class="text-gray-500 text-[11px]">-</span>';
-                if (prevIdx >= 0) {
-                    const lastVal = monthlyStats[lastIdx].perTrainer[t] || 0;
-                    const prevVal = monthlyStats[prevIdx].perTrainer[t] || 0;
-                    const diff = lastVal - prevVal;
-                    const pctStr = prevVal > 0
-                        ? ` (${diff >= 0 ? '+' : ''}${((diff / prevVal) * 100).toFixed(0)}%)`
-                        : (diff > 0 ? ' (Baru)' : '');
-
-                    if (diff > 0) {
-                        upTrainerCount++;
-                        latestTrendHtml = `<span class="inline-flex items-center gap-1 bg-emerald-950/80 text-emerald-400 border border-emerald-700/60 px-2.5 py-1 rounded-full text-[10px] font-extrabold whitespace-nowrap"><i class="fa-solid fa-caret-up"></i> Naik +${diff.toLocaleString('id-ID')}${pctStr}</span>`;
-                    } else if (diff < 0) {
-                        downTrainerCount++;
-                        latestTrendHtml = `<span class="inline-flex items-center gap-1 bg-rose-950/80 text-rose-400 border border-rose-700/60 px-2.5 py-1 rounded-full text-[10px] font-extrabold whitespace-nowrap"><i class="fa-solid fa-caret-down"></i> Turun ${diff.toLocaleString('id-ID')}${pctStr}</span>`;
-                    } else {
-                        latestTrendHtml = `<span class="inline-flex items-center gap-1 bg-white/[0.05] text-gray-400 border border-white/[0.08] px-2.5 py-1 rounded-full text-[10px] font-bold whitespace-nowrap">&bull; Stabil</span>`;
+            if (trainerChartInstance) trainerChartInstance.destroy();
+            trainerChartInstance = new Chart(compCanvas.getContext('2d'), {
+                type: 'bar',
+                data: {
+                    labels,
+                    datasets: [{
+                        label: 'Poin Bulan Ini',
+                        data: values,
+                        backgroundColor: colors,
+                        borderRadius: 8
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        x: { grid: { display: false }, ticks: { color: '#cbd5e1', font: { size: 10, weight: 'bold' } } },
+                        y: { beginAtZero: true, grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#94a3b8', font: { size: 10 } } }
                     }
                 }
-
-                return `
-                    <tr class="hover:bg-white/[0.03] transition">
-                        <td class="p-2.5 font-bold text-white align-top">${escapeHtmlAttr(t)}</td>
-                        ${cells}
-                        <td class="p-2.5 font-black text-violet-300 align-top">${rowSum.toLocaleString('id-ID')}</td>
-                        <td class="p-2.5 align-top">${latestTrendHtml}</td>
-                    </tr>
-                `;
-            }).join('');
-        }
-
-        if (matrixSummaryEl && prevIdx >= 0) {
-            matrixSummaryEl.innerHTML = `
-                <span class="bg-emerald-950/80 text-emerald-400 border border-emerald-700/60 px-2.5 py-0.5 rounded-full">&#9650; ${upTrainerCount} PT Meningkat</span>
-                <span class="bg-rose-950/80 text-rose-400 border border-rose-700/60 px-2.5 py-0.5 rounded-full">&#9660; ${downTrainerCount} PT Menurun</span>
-            `;
-        }
-    }
-
-    function exportEvaluationCSV() {
-        const monthKeys = getEvaluationMonthKeys();
-        let csvLines = ["Trainer," + monthKeys.map(k => `"${formatMonthLabel(k)}"`).join(",") + ",Total"];
-        trainerList.filter(t => !isManagerEntryName(t)).forEach(t => {
-            let sum = 0;
-            const vals = monthKeys.map(mk => {
-                const pts = appData
-                    .filter(d => normalizeMonthKey(normalizeEntryDateStr(d.date)) === mk && isSameTrainerName(d.trainer, t))
-                    .reduce((a, b) => a + parseManagerNumber(b.points), 0);
-                sum += pts;
-                return pts;
             });
-            csvLines.push(`"${t}",${vals.join(",")},${sum}`);
-        });
-
-        const blob = new Blob([csvLines.join('\n')], { type: 'text/csv;charset=utf-8;' });
-        const link = document.createElement('a');
-        link.href = URL.createObjectURL(blob);
-        link.download = `Evaluasi_Bulanan_FTL_${selectedMonth}.csv`;
-        link.click();
-        showToast('File CSV Evaluasi Bulanan berhasil diunduh!', 'success');
-    }
-
-    function generateExecutivePDF() {
-        const element = document.getElementById('monthlyEvaluationSection');
-        if (!element || typeof html2pdf === 'undefined') {
-            showToast('Modul PDF sedang dimuat, coba sesaat lagi.', 'warning');
-            return;
         }
-        showToast('Membuat laporan PDF Eksekutif...', 'info');
-        html2pdf().set({
-            margin: 0.4,
-            filename: `Laporan_Eksekutif_FTL_${selectedMonth}.pdf`,
-            image: { type: 'jpeg', quality: 0.96 },
-            html2canvas: { scale: 2, backgroundColor: '#0d0f18' },
-            jsPDF: { unit: 'in', format: 'a4', orientation: 'landscape' }
-        }).from(element).save();
     }
 
-    // --- INPUT AKTIVITAS, VALIDASI & TABEL RIWAYAT ---
+    // --- INPUT FORM AKTIVITAS HARIAN ---
     function validateConductAndRA() {
-        const trainerVal = document.getElementById('inputTrainer')?.value || '';
-        const conductVal = parseInt(document.getElementById('inputConduct')?.value || '0', 10);
-        const raVal = parseInt(document.getElementById('inputRA')?.value || '0', 10);
-
+        const conduct = parseInt(document.getElementById('inputConduct').value, 10) || 0;
+        const ra = parseInt(document.getElementById('inputRA').value, 10) || 0;
         const conductWarn = document.getElementById('conductWarning');
         const raWarn = document.getElementById('raWarning');
-        const raWarnTxt = document.getElementById('raWarningText');
+        const raWarnText = document.getElementById('raWarningText');
         const raCounter = document.getElementById('raCounter');
 
-        if (raCounter) raCounter.innerText = `${isNaN(raVal) ? 0 : raVal} / 20 RA`;
+        if (raCounter) raCounter.innerText = `${ra} / 20 RA`;
 
-        const isMgr = isManagerEntryName(trainerVal);
-        if (!isMgr && !isNaN(conductVal) && conductVal < 5) {
-            if (conductWarn) conductWarn.classList.remove('hidden');
+        if (conduct < 5) {
+            conductWarn?.classList.remove('hidden');
+            if (ra < 1) {
+                raWarn?.classList.remove('hidden');
+                if (raWarnText) raWarnText.innerText = 'Melatih < 5 sesi, wajib mengisi minimal 1 RA!';
+            } else if (ra > 20) {
+                raWarn?.classList.remove('hidden');
+                if (raWarnText) raWarnText.innerText = 'Maksimal RA harian adalah 20!';
+            } else {
+                raWarn?.classList.add('hidden');
+            }
         } else {
-            if (conductWarn) conductWarn.classList.add('hidden');
+            conductWarn?.classList.add('hidden');
+            if (ra > 20) {
+                raWarn?.classList.remove('hidden');
+                if (raWarnText) raWarnText.innerText = 'Maksimal RA harian adalah 20!';
+            } else {
+                raWarn?.classList.add('hidden');
+            }
         }
-
-        if (!isNaN(raVal) && raVal > 20) {
-            if (raWarn) raWarn.classList.remove('hidden');
-            if (raWarnTxt) raWarnTxt.innerText = 'Maksimal RA adalah 20!';
-            return false;
-        }
-        if (!isMgr && !isNaN(conductVal) && conductVal < 5 && (!raVal || raVal < 1)) {
-            if (raWarn) raWarn.classList.remove('hidden');
-            if (raWarnTxt) raWarnTxt.innerText = 'Wajib isi minimal 1 RA jika melatih < 5 sesi!';
-            return false;
-        }
-        if (raWarn) raWarn.classList.add('hidden');
-        return true;
     }
 
     document.getElementById('activityForm').addEventListener('submit', function(e) {
         e.preventDefault();
-        if (!validateConductAndRA()) {
-            showToast('Periksa kembali aturan Conduct & RA harian sebelum menyimpan.', 'warning');
+        const trainer = document.getElementById('inputTrainer').value;
+        const date = document.getElementById('inputDate').value;
+        const points = parseManagerNumber(document.getElementById('inputPoints').value);
+        const bundling = parseInt(document.getElementById('inputBundling').value, 10) || 0;
+        const conduct = parseInt(document.getElementById('inputConduct').value, 10) || 0;
+        const ra = parseInt(document.getElementById('inputRA').value, 10) || 0;
+        const maint = document.getElementById('taskMaint').checked;
+        const followupGO = document.getElementById('taskFollowupGO').checked;
+
+        if (!isManagerEntryName(trainer) && conduct < 5 && ra < 1) {
+            showToast('SOP Peringatan: Melatih < 5 sesi wajib mengisi minimal 1 RA!', 'warning');
+            return;
+        }
+        if (ra < 0 || ra > 20) {
+            showToast('Jumlah RA harus di antara 0 sampai 20!', 'warning');
             return;
         }
 
-        const entry = {
+        const newEntry = {
             id: generateUniqueId(),
-            trainer: document.getElementById('inputTrainer').value,
-            date: document.getElementById('inputDate').value,
-            points: parseManagerNumber(document.getElementById('inputPoints').value),
-            bundling: parseInt(document.getElementById('inputBundling').value, 10) || 0,
-            conduct: parseInt(document.getElementById('inputConduct').value, 10) || 0,
-            ra: parseInt(document.getElementById('inputRA').value, 10) || 0,
-            tasks: {
-                maint: document.getElementById('taskMaint').checked,
-                followupGO: document.getElementById('taskFollowupGO').checked
-            }
+            date,
+            trainer,
+            points,
+            bundling,
+            conduct,
+            ra,
+            tasks: { maint, followupGO }
         };
 
-        appData.unshift(entry);
+        appData.unshift(newEntry);
         saveActivitiesToStorage();
-        pushSingleActivityToCloud(entry);
+        pushSingleActivityToCloud(newEntry);
 
-        document.getElementById('inputPoints').value = '';
-        document.getElementById('inputBundling').value = '';
-        document.getElementById('inputConduct').value = '';
-        document.getElementById('inputRA').value = '';
-        document.getElementById('taskMaint').checked = false;
-        document.getElementById('taskFollowupGO').checked = false;
-        validateConductAndRA();
+        this.reset();
+        document.getElementById('inputDate').value = localDateStr();
+        document.getElementById('raCounter').innerText = '0 / 20 RA';
+        document.getElementById('conductWarning').classList.add('hidden');
+        document.getElementById('raWarning').classList.add('hidden');
 
         populateMonthSelects();
-        renderRecentTable();
         renderDashboard();
-        showToast(`Aktivitas ${entry.trainer} (${entry.points} Poin) berhasil disimpan!`, 'success');
+        renderRecentTable();
+        renderAnalytics();
+        renderMonthlyEvaluation();
+        showToast(`Aktivitas ${trainer} (${points.toLocaleString('id-ID')} Poin) berhasil disimpan!`, 'success');
     });
 
     function importActivityFile(event) {
@@ -3526,47 +3917,50 @@ function isAuthorized(key) {
         const reader = new FileReader();
         reader.onload = function(e) {
             try {
-                const wb = XLSX.read(e.target.result, { type: 'array' });
-                const firstSheet = wb.Sheets[wb.SheetNames[0]];
-                const rows = XLSX.utils.sheet_to_json(firstSheet);
-                let imported = 0;
+                const wb = XLSX.read(e.target.result, { type: 'binary' });
+                const ws = wb.Sheets[wb.SheetNames[0]];
+                const rows = XLSX.utils.sheet_to_json(ws, { defval: '' });
+                let importedCount = 0;
 
                 rows.forEach((r, idx) => {
                     const norm = normalizeActivityRecord(r, idx);
                     if (norm) {
                         norm.id = generateUniqueId();
                         appData.unshift(norm);
-                        imported++;
+                        pushSingleActivityToCloud(norm);
+                        importedCount++;
                     }
                 });
 
+                ensureTrainersRegisteredFromRecords(appData);
                 saveActivitiesToStorage();
+                refreshAllTrainerUI();
                 populateMonthSelects();
-                renderRecentTable();
                 renderDashboard();
-                showToast(`Berhasil mengimpor ${imported} catatan aktivitas!`, 'success');
+                renderRecentTable();
+                renderAnalytics();
+                renderMonthlyEvaluation();
+                showToast(`Berhasil mengimpor ${importedCount} baris aktivitas dari file!`, 'success');
             } catch (err) {
-                showToast('Gagal memproses file spreadsheet: ' + err.message, 'error');
+                showToast('Gagal membaca file spreadsheet: ' + err.message, 'error');
             }
             event.target.value = '';
         };
-        reader.readAsArrayBuffer(file);
+        reader.readAsBinaryString(file);
     }
 
-    function getFilteredActivities() {
-        const q = (document.getElementById('recentSearchInput')?.value || '').trim().toLowerCase();
-        const trFilter = document.getElementById('recentTrainerFilter')?.value || 'all';
-
-        return appData
-            .filter(item => {
-                if (trFilter !== 'all' && !isSameTrainerName(item.trainer, trFilter)) return false;
-                if (q) {
-                    const hay = `${item.trainer} ${item.date} ${item.points}`.toLowerCase();
-                    if (!hay.includes(q)) return false;
-                }
-                return true;
-            })
-            .sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+    // --- PUSAT DATA TERINPUT (TABEL, FILTER, PAGINASI, HAPUS & EXPORT) ---
+    function getFilteredRecentData() {
+        const q = (document.getElementById('recentSearchInput')?.value || '').toLowerCase().trim();
+        const tr = document.getElementById('recentTrainerFilter')?.value || 'all';
+        return appData.filter(item => {
+            if (tr !== 'all' && !isSameTrainerName(item.trainer, tr)) return false;
+            if (q) {
+                const hay = `${item.trainer} ${item.date} ${item.points}`.toLowerCase();
+                if (!hay.includes(q)) return false;
+            }
+            return true;
+        }).sort((a, b) => (b.date || '').localeCompare(a.date || ''));
     }
 
     function onRecentTableFilterChange() {
@@ -3585,341 +3979,716 @@ function isAuthorized(key) {
         renderRecentTable();
     }
 
-    function toggleSelectActivityRow(idStr, checked) {
-        if (checked) selectedActivityIds.add(idStr);
-        else selectedActivityIds.delete(idStr);
-        updateSelectedActivityButton();
-    }
-
-    function toggleSelectAllActivity(masterCheckbox) {
-        const checkboxes = document.querySelectorAll('.activity-row-checkbox');
-        checkboxes.forEach(cb => {
-            cb.checked = masterCheckbox.checked;
-            const idStr = cb.getAttribute('data-id');
-            if (masterCheckbox.checked) selectedActivityIds.add(idStr);
-            else selectedActivityIds.delete(idStr);
-        });
-        updateSelectedActivityButton();
-    }
-
-    function updateSelectedActivityButton() {
+    function updateBulkDeleteButton() {
         const btn = document.getElementById('btnDeleteSelectedActivity');
         const cntEl = document.getElementById('selectedActivityCount');
-        if (cntEl) cntEl.innerText = selectedActivityIds.size;
-        if (btn) {
-            if (selectedActivityIds.size > 0) btn.classList.remove('hidden');
-            else btn.classList.add('hidden');
+        if (!btn || !cntEl) return;
+        if (selectedActivityIds.size > 0) {
+            btn.classList.remove('hidden');
+            cntEl.innerText = selectedActivityIds.size;
+        } else {
+            btn.classList.add('hidden');
         }
     }
 
-    async function deleteSelectedActivity() {
-        if (selectedActivityIds.size === 0) return;
-        const ok = await showConfirmModal(`Hapus ${selectedActivityIds.size} catatan aktivitas terpilih secara permanen?`, 'Hapus Data Massal');
+    function toggleSelectActivity(id, checked) {
+        if (checked) selectedActivityIds.add(String(id));
+        else selectedActivityIds.delete(String(id));
+        updateBulkDeleteButton();
+    }
+
+    function toggleSelectAllActivity(cb) {
+        const checkboxes = document.querySelectorAll('.activity-row-checkbox');
+        checkboxes.forEach(box => {
+            box.checked = cb.checked;
+            const id = box.getAttribute('data-id');
+            if (cb.checked) selectedActivityIds.add(String(id));
+            else selectedActivityIds.delete(String(id));
+        });
+        updateBulkDeleteButton();
+    }
+
+    async function deleteSingleActivity(id) {
+        const target = appData.find(x => String(x.id) === String(id));
+        if (!target) return;
+        const ok = await showConfirmModal(
+            `Hapus catatan aktivitas ${target.trainer} pada tanggal ${target.date} (${target.points} Poin)?`,
+            'Hapus Catatan Aktivitas'
+        );
         if (!ok) return;
 
-        const itemsToDelete = appData
-            .filter(item => selectedActivityIds.has(String(item.id)))
-            .map(item => ({
-                id: item.id,
-                date: item.date,
-                trainer: item.trainer,
-                points: item.points
-            }));
-        const idsToDelete = itemsToDelete.map(x => x.id);
-        appData = appData.filter(item => !selectedActivityIds.has(String(item.id)));
-        selectedActivityIds.clear();
+        appData = appData.filter(x => String(x.id) !== String(id));
+        selectedActivityIds.delete(String(id));
         saveActivitiesToStorage();
-        updateSelectedActivityButton();
-        renderRecentTable();
-        renderDashboard();
 
-        const scriptUrl = getCloudScriptUrl();
-        const secretKey = getCloudSecretKey();
-        if (scriptUrl) {
-            fetch(scriptUrl, {
+        try {
+            await fetch(getCloudScriptUrl(), {
                 method: 'POST',
                 mode: 'no-cors',
                 headers: { 'Content-Type': 'text/plain;charset=utf-8' },
                 body: JSON.stringify({
-                    action: 'delete_bulk',
-                    apiKey: secretKey,
-                    ids: idsToDelete,
-                    items: itemsToDelete
+                    action: 'delete',
+                    apiKey: getCloudSecretKey(),
+                    id: target.id,
+                    date: target.date,
+                    trainer: target.trainer,
+                    points: target.points
                 })
-            }).catch(() => {});
+            });
+        } catch (e) {}
+
+        renderDashboard();
+        renderRecentTable();
+        renderAnalytics();
+        renderMonthlyEvaluation();
+        showToast('Catatan aktivitas berhasil dihapus.', 'info');
+    }
+
+    async function deleteSelectedActivity() {
+        if (selectedActivityIds.size === 0) return;
+        const ok = await showConfirmModal(
+            `Hapus ${selectedActivityIds.size} data aktivitas terpilih secara permanen?`,
+            'Hapus Data Terpilih'
+        );
+        if (!ok) return;
+
+        const toDelete = appData.filter(x => selectedActivityIds.has(String(x.id)));
+        appData = appData.filter(x => !selectedActivityIds.has(String(x.id)));
+        selectedActivityIds.clear();
+        saveActivitiesToStorage();
+
+        for (const item of toDelete) {
+            try {
+                await fetch(getCloudScriptUrl(), {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify({
+                        action: 'delete',
+                        apiKey: getCloudSecretKey(),
+                        id: item.id,
+                        date: item.date,
+                        trainer: item.trainer,
+                        points: item.points
+                    })
+                });
+            } catch (e) {}
         }
-        showToast(`${idsToDelete.length} catatan aktivitas berhasil dihapus.`, 'info');
+
+        renderDashboard();
+        renderRecentTable();
+        renderAnalytics();
+        renderMonthlyEvaluation();
+        showToast(`${toDelete.length} catatan aktivitas berhasil dihapus.`, 'info');
     }
 
-    async function deleteActivity(idStr) {
-    const target = appData.find(d => String(d.id) === String(idStr));
-    if (!target) {
-        showToast('Data tidak ditemukan di daftar aktif.', 'warning');
-        return;
-    }
-    const ok = await showConfirmModal(
-        `Hapus laporan ${target.trainer} tanggal ${target.date} (${target.points} Poin)?`,
-        'Hapus Laporan'
-    );
-    if (!ok) return;
-
-    appData = appData.filter(d => String(d.id) !== String(idStr));
-    selectedActivityIds.delete(String(idStr));
-    saveActivitiesToStorage();
-    renderRecentTable();
-    renderDashboard();
-    renderAnalytics();
-    renderMonthlyEvaluation();
-
-    const scriptUrl = getCloudScriptUrl();
-    const secretKey = getCloudSecretKey();
-    if (scriptUrl) {
-        fetch(scriptUrl, {
-            method: 'POST',
-            mode: 'no-cors',
-            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-            body: JSON.stringify({
-                action: 'delete',
-                apiKey: secretKey,
-                id: target.id,
-                date: target.date,
-                trainer: target.trainer,
-                points: target.points
-            })
-        }).catch(() => {});
-    }
-    showToast('Catatan aktivitas berhasil dihapus.', 'info');
-}
-
-    function sendRowWA(idStr) {
-        const item = appData.find(d => String(d.id) === String(idStr));
+    function sendRowSummaryWA(id) {
+        const item = appData.find(x => String(x.id) === String(id));
         if (!item) return;
+        const savedPhones = JSON.parse(localStorage.getItem('FTL_TRAINER_PHONES') || '{}');
+        const phone = normalizeWAIndoNumber(savedPhones[item.trainer] || '');
         const msg =
-            `*LAPORAN AKTIVITAS HARIAN PT*\n` +
-            `Cabang: ${managerProfile.branch}\n` +
+            `*LAPORAN AKTIVITAS HARIAN - ${managerProfile.branch.toUpperCase()}*\n` +
+            `Trainer: *${item.trainer}*\n` +
             `Tanggal: ${item.date}\n` +
-            `Trainer: ${item.trainer}\n` +
-            `Penjualan: ${parseManagerNumber(item.points).toLocaleString('id-ID')} Poin\n` +
-            `Unit Bundling: ${item.bundling || 0} Unit\n` +
-            `Conduct Melatih: ${item.conduct || 0} Sesi\n` +
-            `RA Harian: ${item.ra || 0} / 20\n` +
-            `Checklist: Maint [${item.tasks?.maint ? 'V' : 'X'}], Follow-up GO [${item.tasks?.followupGO ? 'V' : 'X'}]`;
-        window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank');
+            `• Penjualan: *${parseManagerNumber(item.points).toLocaleString('id-ID')} Poin*\n` +
+            `• Unit Bundling: *${item.bundling} Unit*\n` +
+            `• Conduct Sesi: *${item.conduct} Sesi*\n` +
+            `• RA Done: *${item.ra} / 20 RA*\n` +
+            `• Checklist: ${item.tasks?.maint ? '✅ Maintenance' : '⬜ Maintenance'} | ${item.tasks?.followupGO ? '✅ Follow-up GO' : '⬜ Follow-up GO'}`;
+        const url = phone
+            ? `https://wa.me/${phone}?text=${encodeURIComponent(msg)}`
+            : `https://wa.me/?text=${encodeURIComponent(msg)}`;
+        window.open(url, '_blank');
     }
 
     function renderRecentTable() {
-        const filtered = getFilteredActivities();
-        const totalRecords = filtered.length;
-        const recCountEl = document.getElementById('recordCountText');
-        if (recCountEl) recCountEl.innerText = totalRecords;
-
-        const perPage = recentLimit === 'all' ? Math.max(1, totalRecords) : (parseInt(recentLimit, 10) || 25);
-        const totalPages = Math.max(1, Math.ceil(totalRecords / perPage));
-        if (recentPage > totalPages) recentPage = totalPages;
-
-        const startIdx = totalRecords === 0 ? 0 : (recentPage - 1) * perPage;
-        const endIdx = totalRecords === 0 ? 0 : Math.min(totalRecords, startIdx + perPage);
-        const pageRows = filtered.slice(startIdx, endIdx);
-
         const tbody = document.getElementById('recentTableBody');
-        if (tbody) {
-            if (pageRows.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="9" class="p-6 text-center text-xs text-gray-500">Belum ada data aktivitas yang sesuai filter.</td></tr>`;
-            } else {
-                tbody.innerHTML = pageRows.map(item => {
-                    const checkedAttr = selectedActivityIds.has(String(item.id)) ? 'checked' : '';
-                    const maintBadge = item.tasks?.maint
-                        ? `<span class="bg-emerald-950/80 text-emerald-400 border border-emerald-700/60 px-2 py-0.5 rounded text-[10px] font-bold">Maint</span>`
-                        : `<span class="bg-white/[0.04] text-gray-500 px-2 py-0.5 rounded text-[10px]">-</span>`;
-                    const fuBadge = item.tasks?.followupGO
-                        ? `<span class="bg-sky-950/80 text-sky-400 border border-sky-700/60 px-2 py-0.5 rounded text-[10px] font-bold">GO</span>`
-                        : `<span class="bg-white/[0.04] text-gray-500 px-2 py-0.5 rounded text-[10px]">-</span>`;
-
-                    return `
-                        <tr class="hover:bg-white/[0.03] transition text-xs">
-                            <td class="p-3 text-center">
-                                <input type="checkbox" ${checkedAttr} data-id="${escapeHtmlAttr(item.id)}" onchange="toggleSelectActivityRow('${escapeJsStr(item.id)}', this.checked)" class="activity-row-checkbox w-4 h-4 text-violet-600 bg-gray-900 border-gray-700 rounded cursor-pointer">
-                            </td>
-                            <td class="p-3 font-medium text-gray-300 whitespace-nowrap">${escapeHtmlAttr(item.date)}</td>
-                            <td class="p-3 font-bold text-white">${escapeHtmlAttr(item.trainer)}</td>
-                            <td class="p-3 font-extrabold text-violet-300">${parseManagerNumber(item.points).toLocaleString('id-ID')}</td>
-                            <td class="p-3 text-gray-300">${item.bundling || 0}</td>
-                            <td class="p-3 text-gray-300">${item.conduct || 0}</td>
-                            <td class="p-3 text-gray-300">${item.ra || 0}</td>
-                            <td class="p-3 space-x-1 whitespace-nowrap">${maintBadge} ${fuBadge}</td>
-                            <td class="p-3 text-center whitespace-nowrap space-x-1.5">
-                                <button type="button" onclick="sendRowWA('${escapeJsStr(item.id)}')" class="bg-emerald-950/70 hover:bg-emerald-900 text-emerald-400 border border-emerald-700/60 px-2 py-1 rounded-lg text-[11px] font-bold transition" title="Kirim Ringkasan WA">
-                                    <i class="fa-brands fa-whatsapp"></i>
-                                </button>
-                                <button type="button" onclick="deleteActivity('${escapeJsStr(item.id)}')" class="bg-rose-950/70 hover:bg-rose-900 text-rose-400 border border-rose-700/60 px-2 py-1 rounded-lg text-[11px] font-bold transition" title="Hapus Data">
-                                    <i class="fa-solid fa-trash-can"></i>
-                                </button>
-                            </td>
-                        </tr>
-                    `;
-                }).join('');
-            }
-        }
-
+        const countEl = document.getElementById('recordCountText');
         const infoEl = document.getElementById('recentPaginationInfo');
         const pageNumEl = document.getElementById('recentPageNum');
         const prevBtn = document.getElementById('btnRecentPrev');
         const nextBtn = document.getElementById('btnRecentNext');
 
-        if (infoEl) infoEl.innerText = `Menampilkan data ${totalRecords === 0 ? 0 : startIdx + 1} - ${endIdx} dari ${totalRecords}`;
+        const filtered = getFilteredRecentData();
+        const total = filtered.length;
+        if (countEl) countEl.innerText = total.toLocaleString('id-ID');
+
+        let pageItems = filtered;
+        let startIdx = 0;
+        let endIdx = total;
+        let totalPages = 1;
+
+        if (recentLimit !== 'all') {
+            const perPage = parseInt(recentLimit, 10) || 25;
+            totalPages = Math.max(1, Math.ceil(total / perPage));
+            if (recentPage > totalPages) recentPage = totalPages;
+            startIdx = (recentPage - 1) * perPage;
+            endIdx = Math.min(total, startIdx + perPage);
+            pageItems = filtered.slice(startIdx, endIdx);
+        } else {
+            recentPage = 1;
+        }
+
+        if (infoEl) {
+            infoEl.innerText = total === 0
+                ? 'Menampilkan data 0 - 0 dari 0'
+                : `Menampilkan data ${startIdx + 1} - ${endIdx} dari ${total}`;
+        }
         if (pageNumEl) pageNumEl.innerText = `${recentPage} / ${totalPages}`;
         if (prevBtn) prevBtn.disabled = recentPage <= 1;
         if (nextBtn) nextBtn.disabled = recentPage >= totalPages;
-        updateSelectedActivityButton();
-    }
 
-    function exportToCSV() {
-        const headers = ["id", "date", "trainer", "points", "bundling", "conduct", "ra", "maint", "followupGO"];
-        const lines = [headers.join(",")];
-        appData.forEach(item => {
-            lines.push([
-                `"${String(item.id || '').replace(/"/g, '""')}"`,
-                `"${String(item.date || '').replace(/"/g, '""')}"`,
-                `"${String(item.trainer || '').replace(/"/g, '""')}"`,
-                parseManagerNumber(item.points),
-                item.bundling || 0,
-                item.conduct || 0,
-                item.ra || 0,
-                Boolean(item.tasks?.maint),
-                Boolean(item.tasks?.followupGO)
-            ].join(","));
-        });
-        const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
-        const link = document.createElement('a');
-        link.href = URL.createObjectURL(blob);
-        link.download = `FTL_Aktivitas_Trainer_${localDateStr()}.csv`;
-        link.click();
-        showToast('File CSV Aktivitas berhasil diunduh!', 'success');
-    }
+        updateBulkDeleteButton();
+        if (!tbody) return;
 
-    // --- ANALISIS RUN-RATE SOB & COACHING ---
-    function renderAnalytics() {
-        const weekNum = parseInt(document.getElementById('selectWeeklyPeriod')?.value || '4', 10);
-        const weekTargets = {
-            1: 600,
-            2: 1200,
-            3: 1800,
-            4: 2400,
-            5: INDIVIDUAL_SOB_TARGET
-        };
-        const targetRunRate = weekTargets[weekNum] || INDIVIDUAL_SOB_TARGET;
-        const monthData = getMonthData();
-        const savedSwot = JSON.parse(localStorage.getItem('FTL_TRAINER_SWOT') || '{}');
+        if (pageItems.length === 0) {
+            tbody.innerHTML = `<tr><td colspan="9" class="p-6 text-center text-xs text-gray-500">Tidak ada data aktivitas ditemukan.</td></tr>`;
+            return;
+        }
 
-        const tbody = document.getElementById('analyticsTableBody');
-        const coachingEl = document.getElementById('coachingList');
-        const badgeEl = document.getElementById('coachingBadgeCount');
-
-        const ptList = trainerList.filter(t => !isManagerEntryName(t));
-        let underPerfCount = 0;
-
-        const rowsHtml = ptList.map(t => {
-            const tLogs = monthData.filter(d => isSameTrainerName(d.trainer, t));
-            const pts = tLogs.reduce((a, b) => a + parseManagerNumber(b.points), 0);
-            const bdl = tLogs.reduce((a, b) => a + (parseInt(b.bundling, 10) || 0), 0);
-            const cnd = tLogs.reduce((a, b) => a + (parseInt(b.conduct, 10) || 0), 0);
-            const comm = calculateCommission(pts, cnd).totalCommission;
-            const onTrack = pts >= targetRunRate;
-            if (!onTrack) underPerfCount++;
+        tbody.innerHTML = pageItems.map(item => {
+            const isChecked = selectedActivityIds.has(String(item.id));
+            const maintBadge = item.tasks?.maint
+                ? `<span class="bg-emerald-950 text-emerald-400 border border-emerald-700/60 px-1.5 py-0.5 rounded text-[10px] font-bold">Maint</span>`
+                : `<span class="bg-white/5 text-gray-500 px-1.5 py-0.5 rounded text-[10px]">Maint</span>`;
+            const goBadge = item.tasks?.followupGO
+                ? `<span class="bg-violet-950 text-violet-300 border border-violet-700/60 px-1.5 py-0.5 rounded text-[10px] font-bold">FU GO</span>`
+                : `<span class="bg-white/5 text-gray-500 px-1.5 py-0.5 rounded text-[10px]">FU GO</span>`;
 
             return `
-                <tr class="hover:bg-white/[0.03] transition text-xs">
-                    <td class="p-3 font-bold text-white">${escapeHtmlAttr(t)}</td>
-                    <td class="p-3">
-                        <span class="font-extrabold text-violet-300">${pts.toLocaleString('id-ID')}</span>
-                        <span class="text-gray-500"> / ${targetRunRate.toLocaleString('id-ID')}</span>
+                <tr class="hover:bg-white/[0.03] transition">
+                    <td class="p-3 text-center">
+                        <input type="checkbox" data-id="${escapeHtmlAttr(item.id)}" ${isChecked ? 'checked' : ''} onchange="toggleSelectActivity('${escapeJsStr(item.id)}', this.checked)" class="activity-row-checkbox w-4 h-4 text-violet-600 bg-gray-900 border-gray-700 rounded cursor-pointer">
                     </td>
-                    <td class="p-3 text-gray-300">${bdl} Unit</td>
-                    <td class="p-3 font-bold text-emerald-400">Rp ${comm.toLocaleString('id-ID')}</td>
-                    <td class="p-3">
-                        ${onTrack
-                            ? `<span class="bg-emerald-950/80 text-emerald-400 border border-emerald-700/60 px-2 py-0.5 rounded-full text-[10px] font-extrabold">On Track</span>`
-                            : `<span class="bg-rose-950/80 text-rose-400 border border-rose-700/60 px-2 py-0.5 rounded-full text-[10px] font-extrabold">Behind Target</span>`}
+                    <td class="p-3 font-mono text-xs text-gray-300 whitespace-nowrap">${escapeHtmlAttr(item.date)}</td>
+                    <td class="p-3 font-bold text-white">${escapeHtmlAttr(item.trainer)}</td>
+                    <td class="p-3 font-extrabold text-amber-400">${parseManagerNumber(item.points).toLocaleString('id-ID')}</td>
+                    <td class="p-3 text-emerald-400 font-semibold">${item.bundling} Unit</td>
+                    <td class="p-3 text-violet-300 font-semibold">${item.conduct} Sesi</td>
+                    <td class="p-3 text-pink-400 font-semibold">${item.ra} / 20</td>
+                    <td class="p-3 space-x-1 whitespace-nowrap">${maintBadge} ${goBadge}</td>
+                    <td class="p-3 text-center space-x-1 whitespace-nowrap">
+                        <button type="button" onclick="sendRowSummaryWA('${escapeJsStr(item.id)}')" title="Kirim Ringkasan ke WA" class="bg-emerald-950/80 hover:bg-emerald-900 text-emerald-300 border border-emerald-700/60 px-2 py-1 rounded-lg text-[11px] font-bold transition">
+                            <i class="fa-brands fa-whatsapp"></i>
+                        </button>
+                        <button type="button" onclick="deleteSingleActivity('${escapeJsStr(item.id)}')" title="Hapus Data" class="bg-rose-950/80 hover:bg-rose-900 text-rose-300 border border-rose-700/60 px-2 py-1 rounded-lg text-[11px] font-bold transition">
+                            <i class="fa-solid fa-trash-can"></i>
+                        </button>
                     </td>
                 </tr>
             `;
         }).join('');
+    }
 
-        if (tbody) tbody.innerHTML = rowsHtml;
-        if (badgeEl) badgeEl.innerText = `${underPerfCount} Trainer Under Performance`;
+    function exportToCSV() {
+        const filtered = getFilteredRecentData();
+        if (filtered.length === 0) {
+            showToast('Tidak ada data untuk diunduh.', 'warning');
+            return;
+        }
+        const rows = [
+            ['Tanggal', 'Trainer', 'Poin', 'Unit Bundling', 'Conduct', 'RA', 'Maintenance', 'FollowUp GO'],
+            ...filtered.map(d => [
+                d.date,
+                d.trainer,
+                parseManagerNumber(d.points),
+                d.bundling,
+                d.conduct,
+                d.ra,
+                d.tasks?.maint ? 'Ya' : 'Tidak',
+                d.tasks?.followupGO ? 'Ya' : 'Tidak'
+            ])
+        ];
+        const csv = rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
+        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+        const link = document.createElement('a');
+        link.href = URL.createObjectURL(blob);
+        link.download = `FTL_Aktivitas_${selectedMonth}.csv`;
+        link.click();
+        showToast('File CSV aktivitas berhasil diunduh!', 'success');
+    }
 
-        if (coachingEl) {
-            coachingEl.innerHTML = ptList.map(t => {
-                const tLogs = monthData.filter(d => isSameTrainerName(d.trainer, t));
-                const pts = tLogs.reduce((a, b) => a + parseManagerNumber(b.points), 0);
-                const noteVal = savedSwot[t] || '';
-                const gap = Math.max(0, targetRunRate - pts);
+    // --- ANALISIS & COACHING + GENERATOR CHAT WA OTOMATIS ---
+    let waPreviewTargetTrainer = '';
 
+    function saveTrainerSwotNote(trainerName, noteVal) {
+        const swotMap = JSON.parse(localStorage.getItem('FTL_TRAINER_SWOT') || '{}');
+        swotMap[trainerName] = noteVal;
+        localStorage.setItem('FTL_TRAINER_SWOT', JSON.stringify(swotMap));
+    }
+
+    function buildCoachingWhatsAppMessage(stats) {
+        const weekNum = Number(document.getElementById('selectWeeklyPeriod')?.value || 4);
+        const { individualTarget: activeSobTarget } = getTargetsForMonth(selectedMonth);
+        const periodLabel = formatMonthLabel(selectedMonth);
+        const branchTitle = (managerProfile.branch || 'FTL BLUE GYM').toUpperCase();
+
+        const gapPts = Math.max(0, stats.runRateTarget - stats.points);
+        const pointLine = stats.points >= stats.runRateTarget
+            ? `  ✅ Capaian Poin: ${stats.points.toLocaleString('id-ID')} / Target Run-Rate ${stats.runRateTarget.toLocaleString('id-ID')} Poin (Tercapai +${(stats.points - stats.runRateTarget).toLocaleString('id-ID')} Poin)`
+            : `  ❌ Capaian Poin: ${stats.points.toLocaleString('id-ID')} / Target Run-Rate ${stats.runRateTarget.toLocaleString('id-ID')} Poin (Kurang ${gapPts.toLocaleString('id-ID')} Poin)`;
+
+        const conductLine = stats.conduct >= 70
+            ? `  ✅ Conduct Sesi: Akumulasi ${stats.conduct} Sesi (Aman & Konsisten)`
+            : `  ⚠️ Conduct Sesi: Akumulasi ${stats.conduct} Sesi (Tingkatkan sesi melatih harian)`;
+
+        const raNum = parseFloat(stats.avgRA) || 0;
+        const raLine = raNum >= 5
+            ? `  ✅ Aktivitas RA: Rata-rata ${stats.avgRA}/hari (Memenuhi standar min. 5 RA/hari)`
+            : `  ❌ Aktivitas RA: Rata-rata ${stats.avgRA}/hari (Di bawah standar min. 5 RA/hari)`;
+
+        const [yr, mo] = selectedMonth.split('-').map(Number);
+        const daysInMo = new Date(yr, mo, 0).getDate();
+        const now = new Date();
+        let remDays = 14;
+        if (selectedMonth === currentMonthKey()) {
+            remDays = Math.max(1, (daysInMo - now.getDate()) + 1);
+        } else if (selectedMonth > currentMonthKey()) {
+            remDays = daysInMo;
+        }
+        const remToSob = Math.max(0, activeSobTarget - stats.points);
+        const dailyAddNeeded = remToSob > 0 ? Math.ceil(remToSob / remDays) : 0;
+
+        const swotMap = JSON.parse(localStorage.getItem('FTL_TRAINER_SWOT') || '{}');
+        const customSwot = (swotMap[stats.name] || '').trim();
+
+        let msg =
+            `*${branchTitle} - EVALUASI & REMINDER PERFORMA MINGGU KE-${weekNum}*\n` +
+            `--------------------------------------------------\n` +
+            `👤 *Nama Trainer:* ${stats.name}\n` +
+            `📅 *Periode Evaluasi:* Minggu ke-${weekNum} (${periodLabel})\n\n` +
+            `📊 *RINGKASAN EVALUASI PERFORMA:*\n` +
+            `${pointLine}\n` +
+            `  📦 Total Unit Bundling: ${stats.bundling} Unit\n` +
+            `${conductLine}\n` +
+            `${raLine}\n\n` +
+            `🎯 *TARGET & ACTION PLAN MINGGU KE-${weekNum}:*\n` +
+            `- *Kekurangan Target Poin:* +${dailyAddNeeded.toLocaleString('id-ID')} Poin / Hari sampai akhir periode\n` +
+            `- *Target Unit Bundling:* Tingkatkan penawaran bundling produk/layanan harian\n` +
+            `- *SOP Melatih < 5 Sesi:* WAJIB mengisi minimal 1 s/d 20 RA per hari\n` +
+            `- *Prioritas Prospek:* Follow-up client GO & Renewal client sesi Low (≤ 3 sesi)\n` +
+            `- *Target Final SOB:* ${activeSobTarget.toLocaleString('id-ID')} Poin / Trainer (Bulan Ini)\n`;
+
+        if (customSwot) {
+            msg += `\n📝 *CATATAN COACHING / SWOT MANAGER:*\n${customSwot}\n`;
+        }
+
+        msg +=
+            `\n--------------------------------------------------\n` +
+            `_Mohon tingkatkan aktivitas harian Anda demi mencapai target SOB & Bundling. Tetap Semangat! 🔥_`;
+
+        return msg;
+    }
+
+    let latestAnalyticsStatsMap = {};
+
+    function sendCoachingWhatsAppDirect(trainerName) {
+        const stats = latestAnalyticsStatsMap[trainerName];
+        if (!stats) return;
+        const msg = buildCoachingWhatsAppMessage(stats);
+        const savedPhones = JSON.parse(localStorage.getItem('FTL_TRAINER_PHONES') || '{}');
+        const phone = normalizeWAIndoNumber(savedPhones[trainerName] || '');
+        const url = phone
+            ? `https://wa.me/${phone}?text=${encodeURIComponent(msg)}`
+            : `https://wa.me/?text=${encodeURIComponent(msg)}`;
+        window.open(url, '_blank');
+    }
+
+    function openWaCoachingPreviewModal(trainerName) {
+        const stats = latestAnalyticsStatsMap[trainerName];
+        if (!stats) return;
+        waPreviewTargetTrainer = trainerName;
+        const titleEl = document.getElementById('waPreviewModalTitle');
+        const ta = document.getElementById('waCoachingPreviewTextarea');
+        if (titleEl) titleEl.innerText = `Chat WA Evaluasi — ${trainerName}`;
+        if (ta) ta.value = buildCoachingWhatsAppMessage(stats);
+        document.getElementById('waCoachingPreviewModal')?.classList.remove('hidden');
+    }
+
+    function closeWaCoachingPreviewModal() {
+        document.getElementById('waCoachingPreviewModal')?.classList.add('hidden');
+    }
+
+    function copyWaCoachingMessage() {
+        const ta = document.getElementById('waCoachingPreviewTextarea');
+        if (!ta) return;
+        ta.focus();
+        ta.select();
+        ta.setSelectionRange(0, ta.value.length);
+        try {
+            if (document.execCommand('copy')) {
+                showToast('Teks evaluasi WhatsApp berhasil disalin!', 'success');
+                return;
+            }
+        } catch (e) {}
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(ta.value).then(() => {
+                showToast('Teks evaluasi WhatsApp berhasil disalin!', 'success');
+            });
+        }
+    }
+
+    function sendWaFromPreviewModal() {
+        const ta = document.getElementById('waCoachingPreviewTextarea');
+        const msg = ta ? ta.value : '';
+        const savedPhones = JSON.parse(localStorage.getItem('FTL_TRAINER_PHONES') || '{}');
+        const phone = normalizeWAIndoNumber(savedPhones[waPreviewTargetTrainer] || '');
+        const url = phone
+            ? `https://wa.me/${phone}?text=${encodeURIComponent(msg)}`
+            : `https://wa.me/?text=${encodeURIComponent(msg)}`;
+        window.open(url, '_blank');
+    }
+
+    function renderAnalytics() {
+        const weekNum = Number(document.getElementById('selectWeeklyPeriod')?.value || 4);
+        const { individualTarget: activeSobTarget } = getTargetsForMonth(selectedMonth);
+        const runRateTarget = Math.round((activeSobTarget / 5) * weekNum);
+        const monthData = getMonthData();
+        const swotMap = JSON.parse(localStorage.getItem('FTL_TRAINER_SWOT') || '{}');
+
+        latestAnalyticsStatsMap = {};
+
+        const ptStats = trainerList
+            .filter(t => !isManagerEntryName(t))
+            .map(t => {
+                const logs = monthData.filter(d => isSameTrainerName(d.trainer, t));
+                const points = logs.reduce((a, b) => a + parseManagerNumber(b.points), 0);
+                const bundling = logs.reduce((a, b) => a + (parseInt(b.bundling, 10) || 0), 0);
+                const conduct = logs.reduce((a, b) => a + (parseInt(b.conduct, 10) || 0), 0);
+                const totalRa = logs.reduce((a, b) => a + (parseInt(b.ra, 10) || 0), 0);
+                const activeDays = new Set(logs.map(d => normalizeEntryDateStr(d.date)).filter(Boolean)).size || 1;
+                const avgRA = logs.length > 0 ? (totalRa / activeDays).toFixed(1) : '0.0';
+                const comm = calculateCommission(points, conduct);
+                const isOnTrack = points >= runRateTarget;
+
+                const obj = {
+                    name: t,
+                    points,
+                    bundling,
+                    conduct,
+                    totalRa,
+                    avgRA,
+                    runRateTarget,
+                    comm,
+                    isOnTrack
+                };
+                latestAnalyticsStatsMap[t] = obj;
+                return obj;
+            })
+            .sort((a, b) => b.points - a.points);
+
+        const tbody = document.getElementById('analyticsTableBody');
+        if (tbody) {
+            tbody.innerHTML = ptStats.map(s => {
+                const pct = Math.min(100, Math.round((s.points / (s.runRateTarget || 1)) * 100));
                 return `
-                    <div class="finova-subcard p-3.5 rounded-2xl space-y-2">
-                        <div class="flex justify-between items-center gap-2">
-                            <span class="text-xs font-extrabold text-white">${escapeHtmlAttr(t)}</span>
-                            <span class="text-[10px] font-bold ${gap === 0 ? 'text-emerald-400' : 'text-amber-300'}">
-                                ${gap === 0 ? 'Target Run-Rate Tercapai' : `Kurang ${gap.toLocaleString('id-ID')} Poin`}
-                            </span>
+                    <tr class="hover:bg-white/[0.03] transition">
+                        <td class="p-3">
+                            <p class="font-bold text-white">${escapeHtmlAttr(s.name)}</p>
+                            <p class="text-[10px] text-gray-400">${s.conduct} Sesi &bull; Avg ${s.avgRA} RA/hr</p>
+                        </td>
+                        <td class="p-3">
+                            <p class="font-extrabold ${s.isOnTrack ? 'text-emerald-400' : 'text-amber-400'}">${s.points.toLocaleString('id-ID')} <span class="text-gray-500 font-normal">/ ${s.runRateTarget.toLocaleString('id-ID')}</span></p>
+                            <div class="w-24 h-1.5 bg-white/10 rounded-full overflow-hidden mt-1">
+                                <div class="h-full ${s.isOnTrack ? 'bg-emerald-400' : 'bg-amber-400'}" style="width: ${pct}%"></div>
+                            </div>
+                        </td>
+                        <td class="p-3 font-bold text-violet-300">${s.bundling} Unit</td>
+                        <td class="p-3">
+                            <p class="font-black text-emerald-400">Rp ${s.comm.totalCommission.toLocaleString('id-ID')}</p>
+                            <p class="text-[10px] text-gray-400">Tier ${s.comm.code} (Poin: Rp ${s.comm.pointCommission.toLocaleString('id-ID')})</p>
+                        </td>
+                        <td class="p-3 whitespace-nowrap space-x-1">
+                            ${s.isOnTrack
+                                ? `<span class="bg-emerald-950 text-emerald-400 border border-emerald-700/60 px-2 py-0.5 rounded-full text-[10px] font-bold">On Track</span>`
+                                : `<span class="bg-rose-950 text-rose-400 border border-rose-700/60 px-2 py-0.5 rounded-full text-[10px] font-bold">Under</span>`}
+                            <button type="button" onclick="sendCoachingWhatsAppDirect('${escapeJsStr(s.name)}')" title="Kirim Evaluasi WA Langsung" class="bg-emerald-600/25 hover:bg-emerald-600/40 text-emerald-300 border border-emerald-500/40 px-2 py-1 rounded-lg text-[10px] font-bold transition">
+                                <i class="fa-brands fa-whatsapp"></i>
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        const underPerformers = ptStats.filter(s => !s.isOnTrack);
+        const coachingCountBadge = document.getElementById('coachingBadgeCount');
+        if (coachingCountBadge) {
+            coachingCountBadge.innerText = `${underPerformers.length} Trainer Under Performance`;
+        }
+
+        const coachingListEl = document.getElementById('coachingList');
+        if (coachingListEl) {
+            const targetCards = underPerformers.length > 0 ? underPerformers : ptStats;
+            coachingListEl.innerHTML = targetCards.map(s => {
+                const gap = Math.max(0, s.runRateTarget - s.points);
+                const savedNote = swotMap[s.name] || '';
+                return `
+                    <div class="finova-subcard p-4 rounded-2xl border ${s.isOnTrack ? 'border-emerald-700/30' : 'border-rose-700/40'} space-y-2.5">
+                        <div class="flex flex-wrap justify-between items-center gap-2">
+                            <div>
+                                <p class="text-xs font-black text-white">${escapeHtmlAttr(s.name)}</p>
+                                <p class="text-[10px] ${s.isOnTrack ? 'text-emerald-400' : 'text-rose-400'} font-bold">
+                                    ${s.isOnTrack
+                                        ? `On Track (+${(s.points - s.runRateTarget).toLocaleString('id-ID')} Poin di atas Run-Rate)`
+                                        : `Kurang ${gap.toLocaleString('id-ID')} Poin dari Run-Rate Minggu ke-${weekNum}`}
+                                </p>
+                            </div>
+                            <div class="flex items-center gap-1.5">
+                                <button type="button" onclick="openWaCoachingPreviewModal('${escapeJsStr(s.name)}')" class="bg-white/[0.06] hover:bg-white/[0.12] text-gray-200 border border-white/[0.1] px-2.5 py-1 rounded-lg text-[10px] font-bold transition">
+                                    <i class="fa-solid fa-eye mr-1 text-violet-400"></i>Preview WA
+                                </button>
+                                <button type="button" onclick="sendCoachingWhatsAppDirect('${escapeJsStr(s.name)}')" class="bg-emerald-600 hover:bg-emerald-500 text-white px-2.5 py-1 rounded-lg text-[10px] font-extrabold transition shadow">
+                                    <i class="fa-brands fa-whatsapp mr-1"></i>Kirim WA
+                                </button>
+                            </div>
                         </div>
-                        <input type="text" value="${escapeHtmlAttr(noteVal)}" onchange="saveTrainerCoachingNote('${escapeJsStr(t)}', this.value)" placeholder="Catatan coaching / SWOT / komitmen minggu ini..." class="w-full bg-[#141726] border border-white/[0.08] rounded-xl px-3 py-1.5 text-xs text-gray-200 focus:border-violet-500 focus:outline-none">
+                        <textarea rows="2" onchange="saveTrainerSwotNote('${escapeJsStr(s.name)}', this.value)" placeholder="Catatan SWOT / Action Plan spesifik untuk ${escapeHtmlAttr(s.name)} (otomatis terlampir di chat WA)..." class="w-full bg-[#141726] border border-white/[0.08] rounded-xl p-2 text-[11px] text-gray-200 placeholder-gray-600 focus:border-violet-500 focus:outline-none">${escapeHtmlAttr(savedNote)}</textarea>
                     </div>
                 `;
             }).join('');
         }
     }
 
-    function saveTrainerCoachingNote(trainerName, noteVal) {
-        const savedSwot = JSON.parse(localStorage.getItem('FTL_TRAINER_SWOT') || '{}');
-        savedSwot[trainerName] = noteVal;
-        localStorage.setItem('FTL_TRAINER_SWOT', JSON.stringify(savedSwot));
-        showToast(`Catatan coaching ${trainerName} disimpan.`, 'success');
+    // --- EVALUASI BULANAN & TREN HISTORIS ---
+    function renderMonthlyEvaluation() {
+        const rangeMonths = parseInt(document.getElementById('evalRange')?.value || '6', 10);
+        const [baseY, baseM] = selectedMonth.split('-').map(Number);
+
+        const monthKeys = [];
+        for (let i = rangeMonths - 1; i >= 0; i--) {
+            const d = new Date(baseY, (baseM - 1) - i, 1);
+            monthKeys.push(`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`);
+        }
+
+        const ptOnly = trainerList.filter(t => !isManagerEntryName(t));
+        const monthlyStats = monthKeys.map(mk => {
+            const logs = appData.filter(d => normalizeEntryDateStr(d.date).startsWith(mk));
+            const { divisionTarget, individualTarget } = getTargetsForMonth(mk);
+            const totalPts = logs.reduce((a, b) => a + parseManagerNumber(b.points), 0);
+            const totalBdl = logs.reduce((a, b) => a + (parseInt(b.bundling, 10) || 0), 0);
+            const totalCnd = logs.reduce((a, b) => a + (parseInt(b.conduct, 10) || 0), 0);
+            const sobCount = ptOnly.filter(t => {
+                const p = logs.filter(d => isSameTrainerName(d.trainer, t)).reduce((a, b) => a + parseManagerNumber(b.points), 0);
+                return p >= individualTarget;
+            }).length;
+
+            return {
+                mk,
+                label: formatMonthLabel(mk),
+                totalPts,
+                divisionTarget,
+                individualTarget,
+                pct: ((totalPts / (divisionTarget || 1)) * 100).toFixed(1),
+                totalBdl,
+                totalCnd,
+                sobCount,
+                logs
+            };
+        });
+
+        const chartCanvas = document.getElementById('monthlyTrendChart');
+        if (chartCanvas) {
+            if (monthlyTrendChartInstance) monthlyTrendChartInstance.destroy();
+            monthlyTrendChartInstance = new Chart(chartCanvas.getContext('2d'), {
+                type: 'bar',
+                data: {
+                    labels: monthlyStats.map(s => s.label),
+                    datasets: [
+                        {
+                            label: 'Realisasi Poin Divisi',
+                            data: monthlyStats.map(s => s.totalPts),
+                            backgroundColor: '#7c3aed',
+                            borderRadius: 8
+                        },
+                        {
+                            label: 'Target Divisi Bulanan',
+                            data: monthlyStats.map(s => s.divisionTarget),
+                            type: 'line',
+                            borderColor: '#10b981',
+                            backgroundColor: '#10b981',
+                            borderWidth: 2,
+                            tension: 0.25
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { labels: { color: '#cbd5e1', font: { size: 11 } } } },
+                    scales: {
+                        x: { grid: { display: false }, ticks: { color: '#94a3b8', font: { size: 10 } } },
+                        y: { beginAtZero: true, grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#94a3b8', font: { size: 10 } } }
+                    }
+                }
+            });
+        }
+
+        const summaryBody = document.getElementById('evalSummaryBody');
+        if (summaryBody) {
+            summaryBody.innerHTML = [...monthlyStats].reverse().map((s, idx, arr) => {
+                const prev = arr[idx + 1];
+                let momHtml = `<span class="text-gray-500">-</span>`;
+                if (prev) {
+                    const diff = s.totalPts - prev.totalPts;
+                    momHtml = diff >= 0
+                        ? `<span class="text-emerald-400 font-bold">+${diff.toLocaleString('id-ID')}</span>`
+                        : `<span class="text-rose-400 font-bold">${diff.toLocaleString('id-ID')}</span>`;
+                }
+                return `
+                    <tr class="hover:bg-white/[0.03] transition">
+                        <td class="p-2.5 font-bold text-white">${escapeHtmlAttr(s.label)}</td>
+                        <td class="p-2.5 font-extrabold text-amber-400">${s.totalPts.toLocaleString('id-ID')}</td>
+                        <td class="p-2.5 text-violet-300 font-semibold">${s.divisionTarget.toLocaleString('id-ID')}</td>
+                        <td class="p-2.5 font-bold ${parseFloat(s.pct) >= 100 ? 'text-emerald-400' : 'text-gray-300'}">${s.pct}%</td>
+                        <td class="p-2.5">${momHtml}</td>
+                        <td class="p-2.5 text-gray-300">${s.totalBdl} Unit</td>
+                        <td class="p-2.5 text-gray-300">${s.totalCnd} Sesi</td>
+                        <td class="p-2.5 font-bold text-emerald-400">${s.sobCount} / ${ptOnly.length} PT</td>
+                        <td class="p-2.5 text-center">
+                            <button type="button" onclick="onMonthChange('${s.mk}'); switchDashSubTab('overview')" class="bg-violet-600/20 hover:bg-violet-600/40 text-violet-300 border border-violet-500/40 px-2.5 py-1 rounded-lg text-[10px] font-bold transition">Lihat</button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        const matrixHead = document.getElementById('evalMatrixHead');
+        const matrixBody = document.getElementById('evalMatrixBody');
+        if (matrixHead) {
+            matrixHead.innerHTML = `
+                <tr>
+                    <th class="p-2.5">Personal Trainer</th>
+                    ${monthlyStats.map(s => `
+                        <th class="p-2.5 text-right">
+                            <div>${escapeHtmlAttr(s.label)}</div>
+                            <div class="text-[9px] font-bold text-violet-300 normal-case">SOB: ${s.individualTarget.toLocaleString('id-ID')}</div>
+                        </th>
+                    `).join('')}
+                    <th class="p-2.5 text-right">Total Periode</th>
+                    <th class="p-2.5 text-center">Tren Bulan Terakhir</th>
+                </tr>
+            `;
+        }
+
+        let upCount = 0;
+        let downCount = 0;
+
+        if (matrixBody) {
+            matrixBody.innerHTML = ptOnly.map(pt => {
+                const perMonthPts = monthlyStats.map(s =>
+                    s.logs.filter(d => isSameTrainerName(d.trainer, pt)).reduce((a, b) => a + parseManagerNumber(b.points), 0)
+                );
+                const totalPeriod = perMonthPts.reduce((a, b) => a + b, 0);
+                const lastVal = perMonthPts[perMonthPts.length - 1] || 0;
+                const prevVal = perMonthPts.length >= 2 ? perMonthPts[perMonthPts.length - 2] : 0;
+
+                let trendBadge = `<span class="text-gray-500 text-[10px]">Stabil</span>`;
+                if (perMonthPts.length >= 2) {
+                    if (lastVal > prevVal) {
+                        upCount++;
+                        trendBadge = `<span class="text-emerald-400 font-bold text-[10px]"><i class="fa-solid fa-caret-up mr-0.5"></i>Naik</span>`;
+                    } else if (lastVal < prevVal) {
+                        downCount++;
+                        trendBadge = `<span class="text-rose-400 font-bold text-[10px]"><i class="fa-solid fa-caret-down mr-0.5"></i>Turun</span>`;
+                    }
+                }
+
+                return `
+                    <tr class="hover:bg-white/[0.03] transition">
+                        <td class="p-2.5 font-bold text-white whitespace-nowrap">${escapeHtmlAttr(pt)}</td>
+                        ${perMonthPts.map((val, i) => {
+                            const tgt = monthlyStats[i].individualTarget;
+                            const hitSob = val >= tgt;
+                            return `<td class="p-2.5 text-right font-semibold ${hitSob ? 'text-amber-300 font-extrabold' : 'text-gray-300'}">${val.toLocaleString('id-ID')}${hitSob ? ' <i class="fa-solid fa-star text-[9px] text-amber-400"></i>' : ''}</td>`;
+                        }).join('')}
+                        <td class="p-2.5 text-right font-black text-violet-300">${totalPeriod.toLocaleString('id-ID')}</td>
+                        <td class="p-2.5 text-center">${trendBadge}</td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        const trendSumEl = document.getElementById('evalMatrixTrendSummary');
+        if (trendSumEl) {
+            trendSumEl.innerHTML = `<span class="text-emerald-400">${upCount} PT Naik</span> &bull; <span class="text-rose-400">${downCount} PT Turun</span>`;
+        }
     }
 
-    // --- AUTHENTIKASI LOGIN & REGISTRASI ---
-    const AUTH_SESSION_KEY = 'FTL_MANAGER_AUTH_SESSION';
+    function exportEvaluationCSV() {
+        const rangeMonths = parseInt(document.getElementById('evalRange')?.value || '6', 10);
+        const [baseY, baseM] = selectedMonth.split('-').map(Number);
+        const monthKeys = [];
+        for (let i = rangeMonths - 1; i >= 0; i--) {
+            const d = new Date(baseY, (baseM - 1) - i, 1);
+            monthKeys.push(`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`);
+        }
+        const ptOnly = trainerList.filter(t => !isManagerEntryName(t));
+        const header = ['Personal Trainer', ...monthKeys, 'Total Periode'];
+        const rows = ptOnly.map(pt => {
+            const vals = monthKeys.map(mk =>
+                appData.filter(d => normalizeEntryDateStr(d.date).startsWith(mk) && isSameTrainerName(d.trainer, pt))
+                    .reduce((a, b) => a + parseManagerNumber(b.points), 0)
+            );
+            return [pt, ...vals, vals.reduce((a, b) => a + b, 0)];
+        });
+        const csv = [header, ...rows].map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
+        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+        const link = document.createElement('a');
+        link.href = URL.createObjectURL(blob);
+        link.download = `FTL_Evaluasi_Bulanan_${selectedMonth}.csv`;
+        link.click();
+        showToast('CSV Evaluasi Bulanan berhasil diunduh!', 'success');
+    }
 
+    function generateExecutivePDF() {
+        const el = document.getElementById('monthlyEvaluationSection');
+        if (!el || typeof html2pdf === 'undefined') {
+            showToast('Modul PDF sedang dimuat, coba sesaat lagi.', 'warning');
+            return;
+        }
+        showToast('Menyiapkan laporan PDF Eksekutif...', 'info');
+        html2pdf()
+            .set({
+                margin: 8,
+                filename: `FTL_Executive_Report_${selectedMonth}.pdf`,
+                image: { type: 'jpeg', quality: 0.96 },
+                html2canvas: { scale: 2, backgroundColor: '#141726' },
+                jsPDF: { unit: 'mm', format: 'a4', orientation: 'landscape' }
+            })
+            .from(el)
+            .save();
+    }
+
+    // --- AUTENTIKASI LOGIN / LOGOUT & JAM REALTIME ---
     function toggleAuthForm(mode) {
         const signInBox = document.getElementById('signInContainer');
         const signUpBox = document.getElementById('signUpContainer');
         if (mode === 'signUp') {
-            signInBox.classList.add('hidden');
-            signUpBox.classList.remove('hidden');
+            signInBox?.classList.add('hidden');
+            signUpBox?.classList.remove('hidden');
         } else {
-            signUpBox.classList.add('hidden');
-            signInBox.classList.remove('hidden');
+            signUpBox?.classList.add('hidden');
+            signInBox?.classList.remove('hidden');
         }
     }
 
     function handleAuthSignIn(e) {
         e.preventDefault();
-        const emailInput = document.getElementById('signInEmail').value.trim().toLowerCase();
-        const passInput = document.getElementById('signInPassword').value;
-        const customPass = localStorage.getItem('FTL_CUSTOM_PASSWORD');
-        const validPasswords = customPass ? [customPass, 'admin123'] : ['admin123'];
+        const email = (document.getElementById('signInEmail')?.value || '').trim().toLowerCase();
+        const pass = document.getElementById('signInPassword')?.value || '';
+        const savedCustomPass = localStorage.getItem('FTL_CUSTOM_PASSWORD');
 
-        const registeredUsers = JSON.parse(localStorage.getItem('FTL_REGISTERED_USERS') || '[]');
-        const matchedUser = registeredUsers.find(u => u.email.toLowerCase() === emailInput);
-
-        const isAdminEmail = (emailInput === 'mfatihin96@gmail.com' || emailInput === 'fathir' || emailInput === 'manager');
-        const isPasswordValid = matchedUser
-            ? (passInput === matchedUser.password || validPasswords.includes(passInput))
-            : (isAdminEmail && validPasswords.includes(passInput));
-
-        if (!isPasswordValid) {
-            showToast('Email atau kata sandi tidak valid! (Default sandi: admin123)', 'error');
+        const validPasses = savedCustomPass ? [savedCustomPass, 'admin123'] : ['admin123', 'ftl2026', 'fathir123'];
+        if (!email || !validPasses.includes(pass)) {
+            showToast('Email atau Kata Sandi salah! (Default: admin123)', 'error');
             return;
         }
 
-        const sessionData = {
-            email: matchedUser ? matchedUser.email : (emailInput.includes('@') ? emailInput : managerProfile.email),
-            name: matchedUser ? matchedUser.name : managerProfile.fullName,
-            loginAt: new Date().toISOString()
-        };
-        localStorage.setItem(AUTH_SESSION_KEY, JSON.stringify(sessionData));
-        document.getElementById('authModalOverlay').classList.add('hidden');
-        showToast(`Selamat datang, ${managerProfile.alias || managerProfile.fullName}!`, 'success');
+        localStorage.setItem('FTL_AUTH_SESSION', JSON.stringify({ email, loggedInAt: Date.now() }));
+        document.getElementById('authModalOverlay')?.classList.add('hidden');
+        showToast(`Selamat datang kembali, ${managerProfile.alias || managerProfile.fullName}!`, 'success');
 
         if (loadAutoSyncPref()) {
             syncCloudToManager(true);
@@ -3928,84 +4697,55 @@ function isAuthorized(key) {
 
     function handleAuthSignUp(e) {
         e.preventDefault();
-        const name = document.getElementById('signUpName').value.trim();
-        const email = document.getElementById('signUpEmail').value.trim();
-        const password = document.getElementById('signUpPassword').value;
-
-        if (!name || !email || !password) {
-            showToast('Lengkapi semua kolom pengajuan akun.', 'warning');
+        const name = (document.getElementById('signUpName')?.value || '').trim();
+        const email = (document.getElementById('signUpEmail')?.value || '').trim();
+        const pass = document.getElementById('signUpPassword')?.value || '';
+        if (!name || !email || pass.length < 4) {
+            showToast('Lengkapi data pengajuan akun dengan sandi minimal 4 karakter.', 'warning');
             return;
         }
-
-        const users = JSON.parse(localStorage.getItem('FTL_REGISTERED_USERS') || '[]');
-        users.push({ name, email, password, createdAt: new Date().toISOString() });
-        localStorage.setItem('FTL_REGISTERED_USERS', JSON.stringify(users));
-
-        showToast('Pengajuan akun tersimpan! Silakan masuk menggunakan akun Anda.', 'success');
-        document.getElementById('signInEmail').value = email;
+        localStorage.setItem('FTL_CUSTOM_PASSWORD', pass);
+        managerProfile.fullName = name;
+        managerProfile.email = email;
+        localStorage.setItem('FTL_MANAGER_PROFILE', JSON.stringify(managerProfile));
+        applyManagerProfileUI();
         toggleAuthForm('signIn');
+        document.getElementById('signInEmail').value = email;
+        showToast('Akun berhasil dibuat! Silakan masuk dengan sandi baru Anda.', 'success');
     }
 
     function resetPasswordFromLogin(e) {
         e.preventDefault();
-        showToast('Kata sandi default adalah: admin123 (dapat diubah di menu Pengaturan & Profil).', 'info');
+        localStorage.removeItem('FTL_CUSTOM_PASSWORD');
+        showToast('Kata sandi direset ke default: admin123', 'info');
     }
 
     async function showLogoutConfirmation() {
-        const ok = await showConfirmModal('Keluar dari sesi Manager Portal saat ini?', 'Konfirmasi Keluar');
+        const ok = await showConfirmModal('Keluar dari sesi FTL Manager Portal sekarang?', 'Keluar Portal');
         if (!ok) return;
-        localStorage.removeItem(AUTH_SESSION_KEY);
+        localStorage.removeItem('FTL_AUTH_SESSION');
         document.getElementById('signInPassword').value = '';
-        document.getElementById('authModalOverlay').classList.remove('hidden');
+        document.getElementById('authModalOverlay')?.classList.remove('hidden');
     }
 
     function checkExistingSession() {
-        const rawSession = localStorage.getItem(AUTH_SESSION_KEY);
-        if (rawSession) {
-            try {
-                const parsed = JSON.parse(rawSession);
-                if (parsed && parsed.email) {
-                    document.getElementById('authModalOverlay').classList.add('hidden');
-                    if (loadAutoSyncPref()) {
-                        syncCloudToManager(true);
-                    }
-                }
-            } catch (e) {}
+        const sess = localStorage.getItem('FTL_AUTH_SESSION');
+        if (sess) {
+            document.getElementById('authModalOverlay')?.classList.add('hidden');
+            if (loadAutoSyncPref()) {
+                syncCloudToManager(true);
+            }
         }
     }
 
-    // --- JAM REALTIME & ALARM 18:00 ---
-    let lastAlarmTriggeredDate = '';
     function updateRealtimeClock() {
         const now = new Date();
-        const dateEl = document.getElementById('realtimeDate');
-        const clockEl = document.getElementById('realtimeClock');
-
-        if (dateEl) {
-            dateEl.innerText = now.toLocaleDateString('id-ID', {
-                weekday: 'short',
-                day: 'numeric',
-                month: 'short',
-                year: 'numeric'
-            });
-        }
-        if (clockEl) {
-            const hh = String(now.getHours()).padStart(2, '0');
-            const mm = String(now.getMinutes()).padStart(2, '0');
-            const ss = String(now.getSeconds()).padStart(2, '0');
-            clockEl.innerText = `${hh}:${mm}:${ss} WIB`;
-        }
-
-        const todayKey = localDateStr(now);
-        if (now.getHours() === 18 && now.getMinutes() === 0 && lastAlarmTriggeredDate !== todayKey) {
-            lastAlarmTriggeredDate = todayKey;
-            showToast('Pengingat 18:00 WIB: Waktunya audit kepatuhan laporan harian trainer!', 'warning');
-            if ('Notification' in window && Notification.permission === 'granted') {
-                new Notification('FTL Manager Portal - Pengingat 18:00', {
-                    body: 'Cek status laporan harian trainer & kirim rekap WA.'
-                });
-            }
-        }
+        const dateStr = now.toLocaleDateString('id-ID', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
+        const timeStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}:${String(now.getSeconds()).padStart(2, '0')} WIB`;
+        const dEl = document.getElementById('realtimeDate');
+        const cEl = document.getElementById('realtimeClock');
+        if (dEl) dEl.innerText = dateStr;
+        if (cEl) cEl.innerText = timeStr;
     }
 
     // --- INISIALISASI APLIKASI ---
@@ -4018,6 +4758,7 @@ function isAuthorized(key) {
         applyManagerProfileUI();
         refreshAllTrainerUI();
         populateMonthSelects();
+        updateWeeklyPeriodDropdownLabels();
         renderRecentTable();
         renderAnalytics();
         renderMonthlyEvaluation();
