@@ -948,7 +948,7 @@
                 <div class="finova-card p-5 rounded-3xl flex flex-wrap justify-between items-center gap-4">
                     <div>
                         <h3 class="text-base font-black text-white"><i class="fa-solid fa-user-doctor text-violet-400 mr-2"></i> Analisis Run-Rate SOB &amp; Coaching Mingguan</h3>
-                        <p class="text-xs text-gray-400 mt-0.5">Estimasi komisi dihitung dari (Poin &times; Rp 1.000) + Fee Conduct Smart Coach, serta generator pesan evaluasi WhatsApp otomatis.</p>
+                        <p class="text-xs text-gray-400 mt-0.5">Estimasi komisi dihitung dari (Poin &times; Rp 1.000) + Fee Conduct Smart Coach, serta generator Rekap Evaluasi Kinerja Mingguan otomatis per trainer.</p>
                     </div>
                     <div class="flex flex-wrap items-center gap-2">
                         <div class="flex items-center bg-[#0b0d15] border border-white/[0.08] rounded-xl p-1">
@@ -963,6 +963,10 @@
                             <option value="4" selected>Minggu 4 (Tgt Run-Rate: 2.400 Poin)</option>
                             <option value="5">Minggu 5 / Bulanan (Target SOB: 3.000 Poin)</option>
                         </select>
+                        <button type="button" onclick="openAllTrainersWeeklyRecapModal()" class="bg-gradient-to-r from-violet-600 to-indigo-600 hover:opacity-95 text-white font-extrabold px-3.5 py-2 rounded-xl text-xs transition shadow flex items-center gap-1.5">
+                            <i class="fa-solid fa-file-lines"></i>
+                            <span>Rekap Semua Trainer</span>
+                        </button>
                     </div>
                 </div>
 
@@ -980,7 +984,7 @@
                                         <th class="p-3">Poin / Run-Rate</th>
                                         <th class="p-3">Bundling</th>
                                         <th class="p-3">Est. Komisi (Tier)</th>
-                                        <th class="p-3">Status &amp; WA</th>
+                                        <th class="p-3">Status &amp; Rekap</th>
                                     </tr>
                                 </thead>
                                 <tbody id="analyticsTableBody" class="divide-y divide-white/[0.05] bg-[#141726]/70"></tbody>
@@ -990,10 +994,17 @@
 
                     <div class="lg:col-span-5 finova-card p-5 rounded-3xl space-y-4">
                         <div class="flex flex-wrap justify-between items-center gap-2">
-                            <h4 class="text-sm font-black text-rose-400"><i class="fa-solid fa-bullhorn mr-1.5"></i> Action Plan Coaching &amp; SWOT</h4>
+                            <div>
+                                <h4 class="text-sm font-black text-rose-400"><i class="fa-solid fa-bullhorn mr-1.5"></i> Rekap Mingguan &amp; SWOT per Trainer</h4>
+                                <p class="text-[10px] text-gray-400 mt-0.5">Teks evaluasi otomatis disesuaikan dengan capaian masing-masing trainer.</p>
+                            </div>
                             <span id="coachingBadgeCount" class="bg-rose-950 text-rose-300 border border-rose-800 text-[11px] font-extrabold px-2.5 py-0.5 rounded-full">0 Trainer Under Performance</span>
                         </div>
-                        <div id="coachingList" class="space-y-3"></div>
+                        <div class="flex items-center gap-1.5 bg-[#0b0d15] p-1 rounded-xl border border-white/[0.06]">
+                            <button type="button" id="coachingFilterBtn-all" onclick="setCoachingCardFilter('all')" class="flex-1 py-1 px-2.5 rounded-lg text-[11px] font-extrabold bg-gradient-to-r from-violet-600 to-indigo-600 text-white transition">Semua Trainer</button>
+                            <button type="button" id="coachingFilterBtn-under" onclick="setCoachingCardFilter('under')" class="flex-1 py-1 px-2.5 rounded-lg text-[11px] font-bold text-gray-400 hover:text-white transition">Perlu Perhatian (Under)</button>
+                        </div>
+                        <div id="coachingList" class="space-y-3 max-h-[680px] overflow-y-auto pr-1"></div>
                     </div>
                 </div>
             </section>
@@ -1260,12 +1271,12 @@
         <div class="bg-[#0b0d15] text-white p-4 flex justify-between items-center border-b border-white/[0.08] shrink-0">
             <h3 class="font-bold text-sm flex items-center gap-2">
                 <i class="fa-brands fa-whatsapp text-emerald-400 text-base"></i>
-                <span id="waPreviewModalTitle">Preview Chat Evaluasi &amp; Reminder WA</span>
+                <span id="waPreviewModalTitle">Preview Rekap Evaluasi Kinerja Mingguan</span>
             </h3>
             <button type="button" onclick="closeWaCoachingPreviewModal()" class="text-gray-400 hover:text-white text-xl">&times;</button>
         </div>
         <div class="p-5 space-y-4 overflow-y-auto">
-            <textarea id="waCoachingPreviewTextarea" rows="16" class="w-full bg-[#0b0d15] border border-white/[0.08] rounded-2xl p-3.5 text-xs font-mono text-gray-200 leading-relaxed focus:border-emerald-500 focus:outline-none"></textarea>
+            <textarea id="waCoachingPreviewTextarea" rows="19" class="w-full bg-[#0b0d15] border border-white/[0.08] rounded-2xl p-3.5 text-xs font-mono text-gray-200 leading-relaxed focus:border-emerald-500 focus:outline-none"></textarea>
             <div class="flex flex-wrap justify-between items-center gap-2 pt-2 border-t border-white/[0.08]">
                 <button type="button" onclick="copyWaCoachingMessage()" class="bg-white/[0.06] hover:bg-white/[0.1] text-gray-200 border border-white/[0.1] font-bold px-3.5 py-2 rounded-xl text-xs transition flex items-center gap-1.5">
                     <i class="fa-solid fa-copy text-violet-400"></i> Salin Teks
@@ -1274,6 +1285,37 @@
                     <button type="button" onclick="closeWaCoachingPreviewModal()" class="bg-white/[0.05] hover:bg-white/[0.1] text-gray-400 font-bold px-3.5 py-2 rounded-xl text-xs transition">Tutup</button>
                     <button type="button" id="btnSendWaFromPreview" onclick="sendWaFromPreviewModal()" class="bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold px-4 py-2 rounded-xl text-xs transition shadow flex items-center gap-1.5">
                         <i class="fa-brands fa-whatsapp"></i> Buka WhatsApp
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL REKAP EVALUASI MINGGUAN SEMUA TRAINER -->
+<div id="allTrainersWeeklyModal" class="fixed inset-0 bg-black/85 backdrop-blur-sm z-[66] flex items-center justify-center hidden p-4">
+    <div class="finova-card w-full max-w-2xl rounded-3xl overflow-hidden max-h-[90vh] flex flex-col">
+        <div class="bg-[#0b0d15] text-white p-4 flex justify-between items-center border-b border-white/[0.08] shrink-0">
+            <h3 class="font-bold text-sm flex items-center gap-2">
+                <i class="fa-solid fa-users-viewfinder text-violet-400 text-base"></i>
+                <span id="allTrainersWeeklyModalTitle">Rekap Evaluasi Kinerja Mingguan — Semua Trainer</span>
+            </h3>
+            <button type="button" onclick="closeAllTrainersWeeklyRecapModal()" class="text-gray-400 hover:text-white text-xl">&times;</button>
+        </div>
+        <div class="p-5 space-y-4 overflow-y-auto">
+            <div class="flex flex-wrap items-center justify-between gap-2 bg-[#0b0d15] p-3 rounded-2xl border border-white/[0.07]">
+                <label for="allTrainersWeeklySelect" class="text-xs font-bold text-gray-300">Pilih Trainer:</label>
+                <select id="allTrainersWeeklySelect" onchange="onAllTrainersWeeklySelectChange(this.value)" class="flex-1 min-w-[200px] bg-[#141726] border border-white/[0.1] rounded-xl px-3 py-1.5 text-xs font-bold text-violet-300 focus:border-violet-500 focus:outline-none"></select>
+            </div>
+            <textarea id="allTrainersWeeklyTextarea" rows="19" class="w-full bg-[#0b0d15] border border-white/[0.08] rounded-2xl p-3.5 text-xs font-mono text-gray-200 leading-relaxed focus:border-violet-500 focus:outline-none"></textarea>
+            <div class="flex flex-wrap justify-between items-center gap-2 pt-2 border-t border-white/[0.08]">
+                <button type="button" onclick="copyAllTrainersWeeklyTextarea()" class="bg-violet-600/25 hover:bg-violet-600/40 text-violet-200 border border-violet-500/40 font-bold px-3.5 py-2 rounded-xl text-xs transition flex items-center gap-1.5">
+                    <i class="fa-solid fa-copy"></i> Salin Teks
+                </button>
+                <div class="flex items-center gap-2">
+                    <button type="button" onclick="closeAllTrainersWeeklyRecapModal()" class="bg-white/[0.05] hover:bg-white/[0.1] text-gray-400 font-bold px-3.5 py-2 rounded-xl text-xs transition">Tutup</button>
+                    <button type="button" id="btnSendSelectedWeeklyWA" onclick="sendSelectedWeeklyModalWA()" class="bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold px-4 py-2 rounded-xl text-xs transition shadow flex items-center gap-1.5">
+                        <i class="fa-brands fa-whatsapp"></i> Kirim ke WhatsApp
                     </button>
                 </div>
             </div>
@@ -3345,16 +3387,104 @@ function doPost(e) {
         window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank');
     }
 
+    // ============================================================
+    // GENERATOR WHATSAPP REKAP LAPORAN HARIAN (SUDAH LAPOR)
+    // ============================================================
+
+    function formatPoinID(num) {
+        return Number(num || 0).toLocaleString('id-ID');
+    }
+
+    function buildDailyReportWAMessage(data) {
+        const trainerName = data.trainer || 'Trainer';
+        const dateStr = data.date || new Date().toISOString().slice(0, 10); // Format YYYY-MM-DD
+        const poin = Number(data.poin || 0);
+        const bundling = Number(data.bundling || 0);
+        const conduct = Number(data.conduct || 0);
+        const ra = Number(data.ra || 0);
+
+        // Evaluasi operasional harian otomatis
+        const evalNotes = [];
+        if (conduct < 5) {
+            evalNotes.push(
+                `- Jumlah conduct melatih Anda hari ini (${conduct} sesi) di bawah standar minimal 5 sesi/hari.`
+            );
+            if (ra < 1) {
+                evalNotes.push(
+                    `- Karena conduct di bawah 5 sesi, wajib mengisi minimal 1 s/d 20 RA per hari (saat ini ${ra} RA).`
+                );
+            }
+        }
+
+        let evaluationSection = '';
+        if (evalNotes.length > 0) {
+            evaluationSection = [
+                '⚠️ EVALUASI OPERASIONAL HARIAN:',
+                ...evalNotes
+            ].join('\n');
+        } else {
+            evaluationSection = [
+                '✅ EVALUASI OPERASIONAL HARIAN:',
+                `- Jumlah conduct melatih Anda hari ini (${conduct} sesi) sudah memenuhi standar minimal 5 sesi/hari. Pertahankan konsistensi Anda!`
+            ].join('\n');
+        }
+
+        return [
+            '*FTL BLUE GYM - REKAP LAPORAN HARIAN*',
+            '----------------------------------',
+            `Halo *${trainerName}*, berikut ringkasan catatan aktivitas Anda hari ini:`,
+            '',
+            `📅 *Tanggal:* ${dateStr}`,
+            `💰 *Penjualan (Poin):* ${formatPoinID(poin)} Poin`,
+            `📦 *Unit Bundling:* ${bundling} Unit`,
+            `🏋️ *Conduct (Sesi):* ${conduct} Sesi`,
+            `📋 *RA Done:* ${ra} / 20 RA`,
+            '',
+            evaluationSection,
+            '',
+            'Tetap semangat dan tingkatkan performa besok! 🔥',
+            '_FTL Blue Manager Monitoring System_'
+        ].join('\n');
+    }
+
+    // Fungsi pemicu tombol WhatsApp pada tabel Audit Kepatuhan Laporan Harian
+    function sendDailyRecapWA(trainerName, dateStr, poin, bundling, conduct, ra, phone = '') {
+        const message = buildDailyReportWAMessage({
+            trainer: trainerName,
+            date: dateStr,
+            poin: poin,
+            bundling: bundling,
+            conduct: conduct,
+            ra: ra
+        });
+
+        // Bersihkan nomor WA (ubah 08... menjadi 628...) jika tersedia
+        let cleanPhone = String(phone || '').replace(/\D/g, '');
+        if (cleanPhone.startsWith('0')) {
+            cleanPhone = '62' + cleanPhone.slice(1);
+        }
+
+        const encodedText = encodeURIComponent(message);
+        const waUrl = cleanPhone
+            ? `https://wa.me/${cleanPhone}?text=${encodedText}`
+            : `https://api.whatsapp.com/send?text=${encodedText}`;
+
+        window.open(waUrl, '_blank');
+    }
+
     function sendIndividualTrainerWA(trainerName, isReported, pts, bdl, cnd, ra) {
         const savedPhones = JSON.parse(localStorage.getItem('FTL_TRAINER_PHONES') || '{}');
         const phone = normalizeWAIndoNumber(savedPhones[trainerName] || '');
+
+        if (isReported) {
+            return sendDailyRecapWA(trainerName, selectedAuditDate, pts, bdl, cnd, ra, phone);
+        }
+
         const namaCabang = managerProfile.branch || 'FTL Gym Depok Lama';
         const tanggalIndo = formatAuditDateIndonesian(selectedAuditDate);
         const targetDate = selectedAuditDate;
 
-        const msg = isReported
-            ? `Halo ${trainerName}, terima kasih sudah input laporan harian tanggal ${tanggalIndo} (${pts} Poin, ${bdl} Bundling, ${cnd} Conduct, ${ra} RA). Pertahankan performanya!`
-            : `Halo *${trainerName}* 👋,\nPengingat dari *Manager* (*${namaCabang}*):\nData aktivitas harian Anda tanggal *${tanggalIndo}* (${targetDate}) belum tercatat di sistem (Poin, Unit Bundling, Conduct, & RA). Mohon segera melapor dan maksimalkan closing serta RA hari ini ya. Terima kasih! 💪`;
+        const msg = `Halo *${trainerName}* 👋,\nPengingat dari *Manager* (*${namaCabang}*):\nData aktivitas harian Anda tanggal *${tanggalIndo}* (${targetDate}) belum tercatat di sistem (Poin, Unit Bundling, Conduct, & RA). Mohon segera melapor dan maksimalkan closing serta RA hari ini ya. Terima kasih! 💪`;
 
         const url = phone
             ? `https://wa.me/${phone}?text=${encodeURIComponent(msg)}`
@@ -4041,65 +4171,7 @@ function doPost(e) {
         renderRecentTable();
         renderAnalytics();
         renderMonthlyEvaluation();
-        showToast('Catatan aktivitas berhasil dihapus.', 'info');
-    }
-
-    async function deleteSelectedActivity() {
-        if (selectedActivityIds.size === 0) return;
-        const ok = await showConfirmModal(
-            `Hapus ${selectedActivityIds.size} data aktivitas terpilih secara permanen?`,
-            'Hapus Data Terpilih'
-        );
-        if (!ok) return;
-
-        const toDelete = appData.filter(x => selectedActivityIds.has(String(x.id)));
-        appData = appData.filter(x => !selectedActivityIds.has(String(x.id)));
-        selectedActivityIds.clear();
-        saveActivitiesToStorage();
-
-        for (const item of toDelete) {
-            try {
-                await fetch(getCloudScriptUrl(), {
-                    method: 'POST',
-                    mode: 'no-cors',
-                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                    body: JSON.stringify({
-                        action: 'delete',
-                        apiKey: getCloudSecretKey(),
-                        id: item.id,
-                        date: item.date,
-                        trainer: item.trainer,
-                        points: item.points
-                    })
-                });
-            } catch (e) {}
-        }
-
-        renderDashboard();
-        renderRecentTable();
-        renderAnalytics();
-        renderMonthlyEvaluation();
-        showToast(`${toDelete.length} catatan aktivitas berhasil dihapus.`, 'info');
-    }
-
-    function sendRowSummaryWA(id) {
-        const item = appData.find(x => String(x.id) === String(id));
-        if (!item) return;
-        const savedPhones = JSON.parse(localStorage.getItem('FTL_TRAINER_PHONES') || '{}');
-        const phone = normalizeWAIndoNumber(savedPhones[item.trainer] || '');
-        const msg =
-            `*LAPORAN AKTIVITAS HARIAN - ${managerProfile.branch.toUpperCase()}*\n` +
-            `Trainer: *${item.trainer}*\n` +
-            `Tanggal: ${item.date}\n` +
-            `• Penjualan: *${parseManagerNumber(item.points).toLocaleString('id-ID')} Poin*\n` +
-            `• Unit Bundling: *${item.bundling} Unit*\n` +
-            `• Conduct Sesi: *${item.conduct} Sesi*\n` +
-            `• RA Done: *${item.ra} / 20 RA*\n` +
-            `• Checklist: ${item.tasks?.maint ? '✅ Maintenance' : '⬜ Maintenance'} | ${item.tasks?.followupGO ? '✅ Follow-up GO' : '⬜ Follow-up GO'}`;
-        const url = phone
-            ? `https://wa.me/${phone}?text=${encodeURIComponent(msg)}`
-            : `https://wa.me/?text=${encodeURIComponent(msg)}`;
-        window.open(url, '_blank');
+        showToast(`${toDelete.length} data aktivitas berhasil dihapus.`, 'info');
     }
 
     function renderRecentTable() {
@@ -4107,28 +4179,21 @@ function doPost(e) {
         const countEl = document.getElementById('recordCountText');
         const infoEl = document.getElementById('recentPaginationInfo');
         const pageNumEl = document.getElementById('recentPageNum');
-        const prevBtn = document.getElementById('btnRecentPrev');
-        const nextBtn = document.getElementById('btnRecentNext');
+        const btnPrev = document.getElementById('btnRecentPrev');
+        const btnNext = document.getElementById('btnRecentNext');
+        const selectAllCb = document.getElementById('selectAllActivity');
 
         const filtered = getFilteredRecentData();
         const total = filtered.length;
         if (countEl) countEl.innerText = total.toLocaleString('id-ID');
 
-        let pageItems = filtered;
-        let startIdx = 0;
-        let endIdx = total;
-        let totalPages = 1;
+        const limitNum = recentLimit === 'all' ? Math.max(1, total) : (parseInt(recentLimit, 10) || 25);
+        const totalPages = Math.max(1, Math.ceil(total / limitNum));
+        if (recentPage > totalPages) recentPage = totalPages;
 
-        if (recentLimit !== 'all') {
-            const perPage = parseInt(recentLimit, 10) || 25;
-            totalPages = Math.max(1, Math.ceil(total / perPage));
-            if (recentPage > totalPages) recentPage = totalPages;
-            startIdx = (recentPage - 1) * perPage;
-            endIdx = Math.min(total, startIdx + perPage);
-            pageItems = filtered.slice(startIdx, endIdx);
-        } else {
-            recentPage = 1;
-        }
+        const startIdx = total === 0 ? 0 : (recentPage - 1) * limitNum;
+        const endIdx = recentLimit === 'all' ? total : Math.min(total, startIdx + limitNum);
+        const pageItems = filtered.slice(startIdx, endIdx);
 
         if (infoEl) {
             infoEl.innerText = total === 0
@@ -4136,81 +4201,117 @@ function doPost(e) {
                 : `Menampilkan data ${startIdx + 1} - ${endIdx} dari ${total}`;
         }
         if (pageNumEl) pageNumEl.innerText = `${recentPage} / ${totalPages}`;
-        if (prevBtn) prevBtn.disabled = recentPage <= 1;
-        if (nextBtn) nextBtn.disabled = recentPage >= totalPages;
+        if (btnPrev) btnPrev.disabled = recentPage <= 1;
+        if (btnNext) btnNext.disabled = recentPage >= totalPages;
 
-        updateBulkDeleteButton();
         if (!tbody) return;
 
         if (pageItems.length === 0) {
-            tbody.innerHTML = `<tr><td colspan="9" class="p-6 text-center text-xs text-gray-500">Tidak ada data aktivitas ditemukan.</td></tr>`;
+            tbody.innerHTML = `<tr><td colspan="9" class="p-6 text-center text-xs text-gray-500">Tidak ada catatan aktivitas yang sesuai dengan filter.</td></tr>`;
+            if (selectAllCb) selectAllCb.checked = false;
+            updateBulkDeleteButton();
             return;
         }
 
+        const savedPhones = JSON.parse(localStorage.getItem('FTL_TRAINER_PHONES') || '{}');
+
         tbody.innerHTML = pageItems.map(item => {
-            const isChecked = selectedActivityIds.has(String(item.id));
-            const maintBadge = item.tasks?.maint
-                ? `<span class="bg-emerald-950 text-emerald-400 border border-emerald-700/60 px-1.5 py-0.5 rounded text-[10px] font-bold">Maint</span>`
-                : `<span class="bg-white/5 text-gray-500 px-1.5 py-0.5 rounded text-[10px]">Maint</span>`;
-            const goBadge = item.tasks?.followupGO
-                ? `<span class="bg-violet-950 text-violet-300 border border-violet-700/60 px-1.5 py-0.5 rounded text-[10px] font-bold">FU GO</span>`
-                : `<span class="bg-white/5 text-gray-500 px-1.5 py-0.5 rounded text-[10px]">FU GO</span>`;
+            const idStr = String(item.id);
+            const isChecked = selectedActivityIds.has(idStr);
+            const pts = parseManagerNumber(item.points);
+            const bdl = parseInt(item.bundling, 10) || 0;
+            const cnd = parseInt(item.conduct, 10) || 0;
+            const ra = parseInt(item.ra, 10) || 0;
+            const maint = Boolean(item.tasks?.maint);
+            const fuGo = Boolean(item.tasks?.followupGO);
+            const phone = normalizeWAIndoNumber(savedPhones[item.trainer] || '');
+
+            const maintBadge = maint
+                ? `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-950/80 text-emerald-400 border border-emerald-700/60 mr-1"><i class="fa-solid fa-check mr-1"></i>Maint</span>`
+                : `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-white/[0.04] text-gray-500 border border-white/[0.06] mr-1">Maint</span>`;
+
+            const goBadge = fuGo
+                ? `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-violet-950/80 text-violet-300 border border-violet-700/60"><i class="fa-solid fa-check mr-1"></i>FU GO</span>`
+                : `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-white/[0.04] text-gray-500 border border-white/[0.06]">FU GO</span>`;
 
             return `
-                <tr class="hover:bg-white/[0.03] transition">
+                <tr class="hover:bg-white/[0.03] transition text-xs">
                     <td class="p-3 text-center">
-                        <input type="checkbox" data-id="${escapeHtmlAttr(item.id)}" ${isChecked ? 'checked' : ''} onchange="toggleSelectActivity('${escapeJsStr(item.id)}', this.checked)" class="activity-row-checkbox w-4 h-4 text-violet-600 bg-gray-900 border-gray-700 rounded cursor-pointer">
+                        <input type="checkbox" data-id="${escapeHtmlAttr(idStr)}" ${isChecked ? 'checked' : ''} onchange="toggleSelectActivity('${escapeJsStr(idStr)}', this.checked)" class="activity-row-checkbox w-4 h-4 text-violet-600 bg-gray-900 border-gray-700 rounded focus:ring-violet-500 cursor-pointer">
                     </td>
-                    <td class="p-3 font-mono text-xs text-gray-300 whitespace-nowrap">${escapeHtmlAttr(item.date)}</td>
-                    <td class="p-3 font-bold text-white">${escapeHtmlAttr(item.trainer)}</td>
-                    <td class="p-3 font-extrabold text-amber-400">${parseManagerNumber(item.points).toLocaleString('id-ID')}</td>
-                    <td class="p-3 text-emerald-400 font-semibold">${item.bundling} Unit</td>
-                    <td class="p-3 text-violet-300 font-semibold">${item.conduct} Sesi</td>
-                    <td class="p-3 text-pink-400 font-semibold">${item.ra} / 20</td>
-                    <td class="p-3 space-x-1 whitespace-nowrap">${maintBadge} ${goBadge}</td>
-                    <td class="p-3 text-center space-x-1 whitespace-nowrap">
-                        <button type="button" onclick="sendRowSummaryWA('${escapeJsStr(item.id)}')" title="Kirim Ringkasan ke WA" class="bg-emerald-950/80 hover:bg-emerald-900 text-emerald-300 border border-emerald-700/60 px-2 py-1 rounded-lg text-[11px] font-bold transition">
+                    <td class="p-3 font-mono font-semibold text-gray-300 whitespace-nowrap">${escapeHtmlAttr(item.date)}</td>
+                    <td class="p-3 font-bold text-white whitespace-nowrap">${escapeHtmlAttr(item.trainer)}</td>
+                    <td class="p-3 font-extrabold text-amber-400 whitespace-nowrap">${pts.toLocaleString('id-ID')}</td>
+                    <td class="p-3 text-gray-300 whitespace-nowrap">${bdl} Unit</td>
+                    <td class="p-3 text-gray-300 whitespace-nowrap">${cnd} Sesi</td>
+                    <td class="p-3 text-gray-300 whitespace-nowrap">${ra} / 20</td>
+                    <td class="p-3 whitespace-nowrap">${maintBadge}${goBadge}</td>
+                    <td class="p-3 text-center whitespace-nowrap space-x-1">
+                        <button type="button" onclick="sendDailyRecapWA('${escapeJsStr(item.trainer)}', '${escapeJsStr(item.date)}', ${pts}, ${bdl}, ${cnd}, ${ra}, '${escapeJsStr(phone)}')" title="Kirim Rekap Harian via WhatsApp" class="bg-emerald-950/80 hover:bg-emerald-900 text-emerald-300 border border-emerald-700/60 px-2.5 py-1 rounded-lg text-[11px] font-bold transition">
                             <i class="fa-brands fa-whatsapp"></i>
                         </button>
-                        <button type="button" onclick="deleteSingleActivity('${escapeJsStr(item.id)}')" title="Hapus Data" class="bg-rose-950/80 hover:bg-rose-900 text-rose-300 border border-rose-700/60 px-2 py-1 rounded-lg text-[11px] font-bold transition">
+                        <button type="button" onclick="deleteSingleActivity('${escapeJsStr(idStr)}')" title="Hapus Catatan" class="bg-rose-950/70 hover:bg-rose-900 text-rose-300 border border-rose-800/60 px-2.5 py-1 rounded-lg text-[11px] font-bold transition">
                             <i class="fa-solid fa-trash-can"></i>
                         </button>
                     </td>
                 </tr>
             `;
         }).join('');
+
+        if (selectAllCb) {
+            selectAllCb.checked = pageItems.length > 0 && pageItems.every(it => selectedActivityIds.has(String(it.id)));
+        }
+        updateBulkDeleteButton();
     }
 
     function exportToCSV() {
-        const filtered = getFilteredRecentData();
-        if (filtered.length === 0) {
-            showToast('Tidak ada data untuk diunduh.', 'warning');
+        const rows = getFilteredRecentData();
+        if (rows.length === 0) {
+            showToast('Tidak ada data aktivitas untuk diunduh.', 'warning');
             return;
         }
-        const rows = [
-            ['Tanggal', 'Trainer', 'Poin', 'Unit Bundling', 'Conduct', 'RA', 'Maintenance', 'FollowUp GO'],
-            ...filtered.map(d => [
-                d.date,
-                d.trainer,
-                parseManagerNumber(d.points),
-                d.bundling,
-                d.conduct,
-                d.ra,
-                d.tasks?.maint ? 'Ya' : 'Tidak',
-                d.tasks?.followupGO ? 'Ya' : 'Tidak'
-            ])
+        const header = ['Tanggal', 'Trainer', 'Poin', 'Unit Bundling', 'Conduct', 'RA', 'Maintenance', 'Follow-up GO'];
+        const csvLines = [
+            header.join(','),
+            ...rows.map(r => [
+                `"${String(r.date || '').replace(/"/g, '""')}"`,
+                `"${String(r.trainer || '').replace(/"/g, '""')}"`,
+                parseManagerNumber(r.points),
+                parseInt(r.bundling, 10) || 0,
+                parseInt(r.conduct, 10) || 0,
+                parseInt(r.ra, 10) || 0,
+                r.tasks?.maint ? 'Ya' : 'Tidak',
+                r.tasks?.followupGO ? 'Ya' : 'Tidak'
+            ].join(','))
         ];
-        const csv = rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
-        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+        const blob = new Blob([csvLines.join('\n')], { type: 'text/csv;charset=utf-8;' });
         const link = document.createElement('a');
         link.href = URL.createObjectURL(blob);
-        link.download = `FTL_Aktivitas_${selectedMonth}.csv`;
+        link.download = `FTL_Aktivitas_Trainer_${localDateStr()}.csv`;
         link.click();
-        showToast('File CSV aktivitas berhasil diunduh!', 'success');
+        showToast(`File CSV (${rows.length} baris) berhasil diunduh!`, 'success');
     }
 
-    // --- ANALISIS & COACHING + GENERATOR CHAT WA OTOMATIS ---
+    // --- ANALISIS & COACHING + GENERATOR REKAP EVALUASI MINGGUAN OTOMATIS ---
     let waPreviewTargetTrainer = '';
+    let coachingCardFilter = 'all';
+
+    function setCoachingCardFilter(mode) {
+        coachingCardFilter = mode;
+        const btnAll = document.getElementById('coachingFilterBtn-all');
+        const btnUnder = document.getElementById('coachingFilterBtn-under');
+        if (btnAll) {
+            btnAll.className = mode === 'all'
+                ? 'flex-1 py-1 px-2.5 rounded-lg text-[11px] font-extrabold bg-gradient-to-r from-violet-600 to-indigo-600 text-white transition'
+                : 'flex-1 py-1 px-2.5 rounded-lg text-[11px] font-bold text-gray-400 hover:text-white transition';
+        }
+        if (btnUnder) {
+            btnUnder.className = mode === 'under'
+                ? 'flex-1 py-1 px-2.5 rounded-lg text-[11px] font-extrabold bg-gradient-to-r from-rose-600 to-orange-600 text-white transition'
+                : 'flex-1 py-1 px-2.5 rounded-lg text-[11px] font-bold text-gray-400 hover:text-white transition';
+        }
+        renderAnalytics();
+    }
 
     function saveTrainerSwotNote(trainerName, noteVal) {
         const swotMap = JSON.parse(localStorage.getItem('FTL_TRAINER_SWOT') || '{}');
@@ -4221,67 +4322,112 @@ function doPost(e) {
     function buildCoachingWhatsAppMessage(stats) {
         const weekNum = Number(document.getElementById('selectWeeklyPeriod')?.value || 4);
         const { individualTarget: activeSobTarget } = getTargetsForMonth(selectedMonth);
-        const periodLabel = formatMonthLabel(selectedMonth);
-        const branchTitle = (managerProfile.branch || 'FTL BLUE GYM').toUpperCase();
+        const runRatePct = Math.round((stats.points / (stats.runRateTarget || 1)) * 100);
+        const avgRaNum = parseFloat(stats.avgRA) || 0;
+        const avgRaDisplay = Number.isInteger(avgRaNum) ? String(avgRaNum) : avgRaNum.toFixed(1);
 
-        const gapPts = Math.max(0, stats.runRateTarget - stats.points);
-        const pointLine = stats.points >= stats.runRateTarget
-            ? `  ✅ Capaian Poin: ${stats.points.toLocaleString('id-ID')} / Target Run-Rate ${stats.runRateTarget.toLocaleString('id-ID')} Poin (Tercapai +${(stats.points - stats.runRateTarget).toLocaleString('id-ID')} Poin)`
-            : `  ❌ Capaian Poin: ${stats.points.toLocaleString('id-ID')} / Target Run-Rate ${stats.runRateTarget.toLocaleString('id-ID')} Poin (Kurang ${gapPts.toLocaleString('id-ID')} Poin)`;
+        const gapRunRate = Math.max(0, stats.runRateTarget - stats.points);
+        const dailyAddNeeded = gapRunRate > 0 ? Math.ceil(gapRunRate / 7) : 0;
 
-        const conductLine = stats.conduct >= 70
-            ? `  ✅ Conduct Sesi: Akumulasi ${stats.conduct} Sesi (Aman & Konsisten)`
-            : `  ⚠️ Conduct Sesi: Akumulasi ${stats.conduct} Sesi (Tingkatkan sesi melatih harian)`;
-
-        const raNum = parseFloat(stats.avgRA) || 0;
-        const raLine = raNum >= 5
-            ? `  ✅ Aktivitas RA: Rata-rata ${stats.avgRA}/hari (Memenuhi standar min. 5 RA/hari)`
-            : `  ❌ Aktivitas RA: Rata-rata ${stats.avgRA}/hari (Di bawah standar min. 5 RA/hari)`;
-
-        const [yr, mo] = selectedMonth.split('-').map(Number);
-        const daysInMo = new Date(yr, mo, 0).getDate();
-        const now = new Date();
-        let remDays = 14;
-        if (selectedMonth === currentMonthKey()) {
-            remDays = Math.max(1, (daysInMo - now.getDate()) + 1);
-        } else if (selectedMonth > currentMonthKey()) {
-            remDays = daysInMo;
+        // Analisis SWOT otomatis disesuaikan dengan capaian masing-masing trainer
+        let strengthText = 'Disiplin menginput laporan harian';
+        if ((stats.logsCount || 0) === 0) {
+            strengthText = 'Memiliki peluang besar untuk memulai akselerasi poin melalui aktivitas harian';
+        } else if (stats.points >= stats.runRateTarget && stats.conduct >= 70) {
+            strengthText = `Konsisten melampaui target poin & aktif menjaga sesi melatih (${stats.conduct} sesi)`;
+        } else if (stats.points >= stats.runRateTarget) {
+            strengthText = `Disiplin menginput laporan harian & berhasil melampaui target run-rate W${weekNum}`;
         }
-        const remToSob = Math.max(0, activeSobTarget - stats.points);
-        const dailyAddNeeded = remToSob > 0 ? Math.ceil(remToSob / remDays) : 0;
+
+        let weaknessText = '';
+        if (stats.points < stats.runRateTarget) {
+            weaknessText = `Baru mencapai ${stats.points.toLocaleString('id-ID')} dari target run-rate W${weekNum} (${stats.runRateTarget.toLocaleString('id-ID')} Poin)`;
+        } else if (avgRaNum < 5) {
+            weaknessText = `Rata-rata aktivitas RA harian (${avgRaDisplay} / 20 RA) masih di bawah standar minimal 5 RA/hari`;
+        } else {
+            weaknessText = `Perlu menjaga konsistensi closing & unit bundling agar momentum performa tetap stabil`;
+        }
+
+        let opportunityText = '';
+        if (dailyAddNeeded > 0) {
+            opportunityText = `Dibutuhkan target ${dailyAddNeeded.toLocaleString('id-ID')} Poin/hari sampai akhir minggu`;
+        } else {
+            opportunityText = `Peluang besar menembus tier komisi lebih tinggi & melampaui target SOB (${activeSobTarget.toLocaleString('id-ID')} Poin)`;
+        }
+
+        let threatText = '';
+        if (stats.points < stats.runRateTarget) {
+            threatText = `Risiko tertinggal akumulasi SOB akhir bulan jika pace minggu ke-${weekNum} tidak ditingkatkan`;
+        } else {
+            threatText = `Risiko penurunan pace akhir bulan jika follow-up prospek & renewal tidak dikawal`;
+        }
 
         const swotMap = JSON.parse(localStorage.getItem('FTL_TRAINER_SWOT') || '{}');
         const customSwot = (swotMap[stats.name] || '').trim();
 
         let msg =
-            `*${branchTitle} - EVALUASI & REMINDER PERFORMA MINGGU KE-${weekNum}*\n` +
-            `--------------------------------------------------\n` +
-            `👤 *Nama Trainer:* ${stats.name}\n` +
-            `📅 *Periode Evaluasi:* Minggu ke-${weekNum} (${periodLabel})\n\n` +
-            `📊 *RINGKASAN EVALUASI PERFORMA:*\n` +
-            `${pointLine}\n` +
-            `  📦 Total Unit Bundling: ${stats.bundling} Unit\n` +
-            `${conductLine}\n` +
-            `${raLine}\n\n` +
-            `🎯 *TARGET & ACTION PLAN MINGGU KE-${weekNum}:*\n` +
-            `- *Kekurangan Target Poin:* +${dailyAddNeeded.toLocaleString('id-ID')} Poin / Hari sampai akhir periode\n` +
-            `- *Target Unit Bundling:* Tingkatkan penawaran bundling produk/layanan harian\n` +
-            `- *SOP Melatih < 5 Sesi:* WAJIB mengisi minimal 1 s/d 20 RA per hari\n` +
-            `- *Prioritas Prospek:* Follow-up client GO & Renewal client sesi Low (≤ 3 sesi)\n` +
-            `- *Target Final SOB:* ${activeSobTarget.toLocaleString('id-ID')} Poin / Trainer (Bulan Ini)\n`;
+            `*FTL ULTRA GYM - REKAP EVALUASI KINERJA MINGGUAN*\n` +
+            `----------------------------------------------------\n` +
+            `Halo *${stats.name}*, berikut adalah laporan evaluasi kinerja mingguan Anda (Minggu ke-${weekNum}):\n\n` +
+            `📊 *CAPAIAN PERFORMANCE:*\n` +
+            `• *Total Poin SOB:* ${stats.points.toLocaleString('id-ID')} Poin (Target Run-Rate: ${stats.runRateTarget.toLocaleString('id-ID')} Poin / ${runRatePct}%)\n` +
+            `• *Total Conduct (Sesi):* ${stats.conduct} Sesi Melatih\n` +
+            `• *Rata-Rata RA Done:* ${avgRaDisplay} / 20 RA per hari\n` +
+            `• *Target Tambahan:* ${dailyAddNeeded.toLocaleString('id-ID')} Poin/Hari hingga akhir minggu\n\n` +
+            `🔍 *ANALISIS SWOT EVALUASI MANAGER:*\n` +
+            `💪 *Strength (Kekuatan):* ${strengthText}\n` +
+            `⚠️ *Weakness (Kelemahan):* ${weaknessText}\n` +
+            `🚀 *Opportunity (Peluang):* ${opportunityText}\n` +
+            `🛡️ *Threat (Risiko Target):* ${threatText}\n`;
 
         if (customSwot) {
-            msg += `\n📝 *CATATAN COACHING / SWOT MANAGER:*\n${customSwot}\n`;
+            msg += `📝 *Catatan Manager:* ${customSwot}\n`;
         }
 
         msg +=
-            `\n--------------------------------------------------\n` +
-            `_Mohon tingkatkan aktivitas harian Anda demi mencapai target SOB & Bundling. Tetap Semangat! 🔥_`;
+            `\n📌 *INSTRUKSI MANDAT MANAGER:*\n` +
+            `1. Selalu patuhi SOP: Jika melatih < 5 sesi hari ini, *WAJIB* min. 1 s/d 20 RA.\n` +
+            `2. Segera *Follow-up GO*`;
 
         return msg;
     }
 
     let latestAnalyticsStatsMap = {};
+
+    function copyTextSafely(text, successMsg) {
+        const temp = document.createElement('textarea');
+        temp.value = text;
+        temp.style.position = 'fixed';
+        temp.style.opacity = '0';
+        document.body.appendChild(temp);
+        temp.focus();
+        temp.select();
+        temp.setSelectionRange(0, temp.value.length);
+        let copied = false;
+        try {
+            copied = document.execCommand('copy');
+        } catch (e) {}
+        document.body.removeChild(temp);
+
+        if (copied) {
+            showToast(successMsg, 'success');
+            return;
+        }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(() => {
+                showToast(successMsg, 'success');
+            }).catch(() => {
+                showToast('Gagal menyalin otomatis. Silakan gunakan tombol Preview.', 'warning');
+            });
+        }
+    }
+
+    function copyCoachingMessageDirect(trainerName) {
+        const stats = latestAnalyticsStatsMap[trainerName];
+        if (!stats) return;
+        const msg = buildCoachingWhatsAppMessage(stats);
+        copyTextSafely(msg, `Rekap mingguan ${trainerName} berhasil disalin!`);
+    }
 
     function sendCoachingWhatsAppDirect(trainerName) {
         const stats = latestAnalyticsStatsMap[trainerName];
@@ -4301,7 +4447,7 @@ function doPost(e) {
         waPreviewTargetTrainer = trainerName;
         const titleEl = document.getElementById('waPreviewModalTitle');
         const ta = document.getElementById('waCoachingPreviewTextarea');
-        if (titleEl) titleEl.innerText = `Chat WA Evaluasi — ${trainerName}`;
+        if (titleEl) titleEl.innerText = `Rekap Mingguan — ${trainerName}`;
         if (ta) ta.value = buildCoachingWhatsAppMessage(stats);
         document.getElementById('waCoachingPreviewModal')?.classList.remove('hidden');
     }
@@ -4313,20 +4459,7 @@ function doPost(e) {
     function copyWaCoachingMessage() {
         const ta = document.getElementById('waCoachingPreviewTextarea');
         if (!ta) return;
-        ta.focus();
-        ta.select();
-        ta.setSelectionRange(0, ta.value.length);
-        try {
-            if (document.execCommand('copy')) {
-                showToast('Teks evaluasi WhatsApp berhasil disalin!', 'success');
-                return;
-            }
-        } catch (e) {}
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-            navigator.clipboard.writeText(ta.value).then(() => {
-                showToast('Teks evaluasi WhatsApp berhasil disalin!', 'success');
-            });
-        }
+        copyTextSafely(ta.value, 'Teks rekap evaluasi mingguan berhasil disalin!');
     }
 
     function sendWaFromPreviewModal() {
@@ -4338,6 +4471,59 @@ function doPost(e) {
             ? `https://wa.me/${phone}?text=${encodeURIComponent(msg)}`
             : `https://wa.me/?text=${encodeURIComponent(msg)}`;
         window.open(url, '_blank');
+    }
+
+    function openAllTrainersWeeklyRecapModal() {
+        const modal = document.getElementById('allTrainersWeeklyModal');
+        const sel = document.getElementById('allTrainersWeeklySelect');
+        const names = Object.keys(latestAnalyticsStatsMap);
+        if (!modal || !sel || names.length === 0) return;
+
+        sel.innerHTML = `<option value="__ALL__">-- Gabungan Semua Trainer (${names.length} PT) --</option>` +
+            names.map(n => `<option value="${escapeHtmlAttr(n)}">${escapeHtmlAttr(n)}</option>`).join('');
+
+        sel.value = names[0];
+        onAllTrainersWeeklySelectChange(names[0]);
+        modal.classList.remove('hidden');
+    }
+
+    function onAllTrainersWeeklySelectChange(val) {
+        const ta = document.getElementById('allTrainersWeeklyTextarea');
+        const btnWa = document.getElementById('btnSendSelectedWeeklyWA');
+        if (!ta) return;
+
+        if (val === '__ALL__') {
+            const allMsgs = Object.values(latestAnalyticsStatsMap).map(s => buildCoachingWhatsAppMessage(s));
+            ta.value = allMsgs.join('\n\n====================================================\n\n');
+            if (btnWa) btnWa.classList.add('hidden');
+        } else {
+            const stats = latestAnalyticsStatsMap[val];
+            ta.value = stats ? buildCoachingWhatsAppMessage(stats) : '';
+            if (btnWa) btnWa.classList.remove('hidden');
+        }
+    }
+
+    function copyAllTrainersWeeklyTextarea() {
+        const ta = document.getElementById('allTrainersWeeklyTextarea');
+        if (!ta) return;
+        copyTextSafely(ta.value, 'Teks rekap evaluasi mingguan berhasil disalin!');
+    }
+
+    function sendSelectedWeeklyModalWA() {
+        const sel = document.getElementById('allTrainersWeeklySelect');
+        const ta = document.getElementById('allTrainersWeeklyTextarea');
+        if (!sel || !ta || sel.value === '__ALL__') return;
+        const trainerName = sel.value;
+        const savedPhones = JSON.parse(localStorage.getItem('FTL_TRAINER_PHONES') || '{}');
+        const phone = normalizeWAIndoNumber(savedPhones[trainerName] || '');
+        const url = phone
+            ? `https://wa.me/${phone}?text=${encodeURIComponent(ta.value)}`
+            : `https://wa.me/?text=${encodeURIComponent(ta.value)}`;
+        window.open(url, '_blank');
+    }
+
+    function closeAllTrainersWeeklyRecapModal() {
+        document.getElementById('allTrainersWeeklyModal')?.classList.add('hidden');
     }
 
     function renderAnalytics() {
@@ -4358,18 +4544,22 @@ function doPost(e) {
                 const conduct = logs.reduce((a, b) => a + (parseInt(b.conduct, 10) || 0), 0);
                 const totalRa = logs.reduce((a, b) => a + (parseInt(b.ra, 10) || 0), 0);
                 const activeDays = new Set(logs.map(d => normalizeEntryDateStr(d.date)).filter(Boolean)).size || 1;
-                const avgRA = logs.length > 0 ? (totalRa / activeDays).toFixed(1) : '0.0';
+                const avgRA = logs.length > 0 ? (totalRa / activeDays).toFixed(1) : '0';
                 const comm = calculateCommission(points, conduct);
                 const isOnTrack = points >= runRateTarget;
+                const gapRunRate = Math.max(0, runRateTarget - points);
+                const dailyAddNeeded = gapRunRate > 0 ? Math.ceil(gapRunRate / 7) : 0;
 
                 const obj = {
                     name: t,
+                    logsCount: logs.length,
                     points,
                     bundling,
                     conduct,
                     totalRa,
                     avgRA,
                     runRateTarget,
+                    dailyAddNeeded,
                     comm,
                     isOnTrack
                 };
@@ -4403,7 +4593,10 @@ function doPost(e) {
                             ${s.isOnTrack
                                 ? `<span class="bg-emerald-950 text-emerald-400 border border-emerald-700/60 px-2 py-0.5 rounded-full text-[10px] font-bold">On Track</span>`
                                 : `<span class="bg-rose-950 text-rose-400 border border-rose-700/60 px-2 py-0.5 rounded-full text-[10px] font-bold">Under</span>`}
-                            <button type="button" onclick="sendCoachingWhatsAppDirect('${escapeJsStr(s.name)}')" title="Kirim Evaluasi WA Langsung" class="bg-emerald-600/25 hover:bg-emerald-600/40 text-emerald-300 border border-emerald-500/40 px-2 py-1 rounded-lg text-[10px] font-bold transition">
+                            <button type="button" onclick="openWaCoachingPreviewModal('${escapeJsStr(s.name)}')" title="Preview Rekap Mingguan" class="bg-white/[0.06] hover:bg-white/[0.14] text-violet-300 border border-white/[0.1] px-2 py-1 rounded-lg text-[10px] font-bold transition">
+                                <i class="fa-solid fa-file-lines"></i>
+                            </button>
+                            <button type="button" onclick="sendCoachingWhatsAppDirect('${escapeJsStr(s.name)}')" title="Kirim Rekap Mingguan via WA" class="bg-emerald-600/25 hover:bg-emerald-600/40 text-emerald-300 border border-emerald-500/40 px-2 py-1 rounded-lg text-[10px] font-bold transition">
                                 <i class="fa-brands fa-whatsapp"></i>
                             </button>
                         </td>
@@ -4420,31 +4613,51 @@ function doPost(e) {
 
         const coachingListEl = document.getElementById('coachingList');
         if (coachingListEl) {
-            const targetCards = underPerformers.length > 0 ? underPerformers : ptStats;
-            coachingListEl.innerHTML = targetCards.map(s => {
+            const orderedCards = [
+                ...underPerformers,
+                ...(coachingCardFilter === 'all' ? ptStats.filter(s => s.isOnTrack) : [])
+            ];
+
+            if (orderedCards.length === 0) {
+                coachingListEl.innerHTML = `<p class="text-xs text-gray-500 text-center py-6">Semua trainer sudah mencapai target run-rate minggu ini!</p>`;
+                return;
+            }
+
+            coachingListEl.innerHTML = orderedCards.map(s => {
                 const gap = Math.max(0, s.runRateTarget - s.points);
+                const runRatePct = Math.round((s.points / (s.runRateTarget || 1)) * 100);
                 const savedNote = swotMap[s.name] || '';
                 return `
                     <div class="finova-subcard p-4 rounded-2xl border ${s.isOnTrack ? 'border-emerald-700/30' : 'border-rose-700/40'} space-y-2.5">
-                        <div class="flex flex-wrap justify-between items-center gap-2">
+                        <div class="flex flex-wrap justify-between items-start gap-2">
                             <div>
-                                <p class="text-xs font-black text-white">${escapeHtmlAttr(s.name)}</p>
-                                <p class="text-[10px] ${s.isOnTrack ? 'text-emerald-400' : 'text-rose-400'} font-bold">
+                                <div class="flex items-center gap-2">
+                                    <p class="text-xs font-black text-white">${escapeHtmlAttr(s.name)}</p>
+                                    <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full ${s.isOnTrack ? 'bg-emerald-950 text-emerald-400 border border-emerald-700/50' : 'bg-rose-950 text-rose-400 border border-rose-700/50'}">${runRatePct}% W${weekNum}</span>
+                                </div>
+                                <p class="text-[10px] ${s.isOnTrack ? 'text-emerald-400' : 'text-rose-400'} font-bold mt-0.5">
                                     ${s.isOnTrack
                                         ? `On Track (+${(s.points - s.runRateTarget).toLocaleString('id-ID')} Poin di atas Run-Rate)`
-                                        : `Kurang ${gap.toLocaleString('id-ID')} Poin dari Run-Rate Minggu ke-${weekNum}`}
+                                        : `Kurang ${gap.toLocaleString('id-ID')} Poin &bull; Target Tambahan: +${s.dailyAddNeeded.toLocaleString('id-ID')} Poin/Hari`}
                                 </p>
                             </div>
-                            <div class="flex items-center gap-1.5">
-                                <button type="button" onclick="openWaCoachingPreviewModal('${escapeJsStr(s.name)}')" class="bg-white/[0.06] hover:bg-white/[0.12] text-gray-200 border border-white/[0.1] px-2.5 py-1 rounded-lg text-[10px] font-bold transition">
-                                    <i class="fa-solid fa-eye mr-1 text-violet-400"></i>Preview WA
+                            <div class="flex items-center gap-1">
+                                <button type="button" onclick="copyCoachingMessageDirect('${escapeJsStr(s.name)}')" title="Salin Teks Rekap Mingguan" class="bg-white/[0.06] hover:bg-white/[0.12] text-gray-200 border border-white/[0.1] px-2 py-1 rounded-lg text-[10px] font-bold transition">
+                                    <i class="fa-solid fa-copy text-violet-400 mr-1"></i>Salin
                                 </button>
-                                <button type="button" onclick="sendCoachingWhatsAppDirect('${escapeJsStr(s.name)}')" class="bg-emerald-600 hover:bg-emerald-500 text-white px-2.5 py-1 rounded-lg text-[10px] font-extrabold transition shadow">
-                                    <i class="fa-brands fa-whatsapp mr-1"></i>Kirim WA
+                                <button type="button" onclick="openWaCoachingPreviewModal('${escapeJsStr(s.name)}')" title="Preview & Edit Teks Rekap" class="bg-white/[0.06] hover:bg-white/[0.12] text-gray-200 border border-white/[0.1] px-2 py-1 rounded-lg text-[10px] font-bold transition">
+                                    <i class="fa-solid fa-eye text-amber-400 mr-1"></i>Preview
+                                </button>
+                                <button type="button" onclick="sendCoachingWhatsAppDirect('${escapeJsStr(s.name)}')" title="Kirim Rekap via WhatsApp" class="bg-emerald-600 hover:bg-emerald-500 text-white px-2.5 py-1 rounded-lg text-[10px] font-extrabold transition shadow">
+                                    <i class="fa-brands fa-whatsapp mr-1"></i>WA
                                 </button>
                             </div>
                         </div>
-                        <textarea rows="2" onchange="saveTrainerSwotNote('${escapeJsStr(s.name)}', this.value)" placeholder="Catatan SWOT / Action Plan spesifik untuk ${escapeHtmlAttr(s.name)} (otomatis terlampir di chat WA)..." class="w-full bg-[#141726] border border-white/[0.08] rounded-xl p-2 text-[11px] text-gray-200 placeholder-gray-600 focus:border-violet-500 focus:outline-none">${escapeHtmlAttr(savedNote)}</textarea>
+                        <div class="bg-[#0b0d15] border border-white/[0.05] rounded-xl p-2.5 text-[10px] text-gray-300 space-y-1">
+                            <p><strong class="text-rose-300">Weakness:</strong> ${s.points < s.runRateTarget ? `Baru mencapai ${s.points.toLocaleString('id-ID')} dari target run-rate W${weekNum} (${s.runRateTarget.toLocaleString('id-ID')} Poin)` : `Target run-rate W${weekNum} tercapai (${s.points.toLocaleString('id-ID')} Poin)`}</p>
+                            <p><strong class="text-sky-300">Opportunity:</strong> ${s.dailyAddNeeded > 0 ? `Dibutuhkan target ${s.dailyAddNeeded.toLocaleString('id-ID')} Poin/hari sampai akhir minggu` : `Peluang menembus tier komisi lebih tinggi`}</p>
+                        </div>
+                        <textarea rows="2" onchange="saveTrainerSwotNote('${escapeJsStr(s.name)}', this.value)" placeholder="Catatan tambahan Manager untuk ${escapeHtmlAttr(s.name)} (opsional, otomatis masuk ke teks rekap)..." class="w-full bg-[#141726] border border-white/[0.08] rounded-xl p-2 text-[11px] text-gray-200 placeholder-gray-600 focus:border-violet-500 focus:outline-none">${escapeHtmlAttr(savedNote)}</textarea>
                     </div>
                 `;
             }).join('');
