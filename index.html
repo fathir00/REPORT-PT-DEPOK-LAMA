@@ -4038,59 +4038,27 @@ function doPost(e) {
         renderRecentTable();
         renderAnalytics();
         renderMonthlyEvaluation();
-        showToast(`Aktivitas ${trainer} (${points.toLocaleString('id-ID')} Poin) berhasil disimpan!`, 'success');
+        showToast(`Aktivitas harian ${trainer} (${date}) berhasil disimpan!`, 'success');
     });
 
-    function importActivityFile(event) {
-        const file = event.target.files[0];
-        if (!file) return;
-        const reader = new FileReader();
-        reader.onload = function(e) {
-            try {
-                const wb = XLSX.read(e.target.result, { type: 'binary' });
-                const ws = wb.Sheets[wb.SheetNames[0]];
-                const rows = XLSX.utils.sheet_to_json(ws, { defval: '' });
-                let importedCount = 0;
-
-                rows.forEach((r, idx) => {
-                    const norm = normalizeActivityRecord(r, idx);
-                    if (norm) {
-                        norm.id = generateUniqueId();
-                        appData.unshift(norm);
-                        pushSingleActivityToCloud(norm);
-                        importedCount++;
-                    }
-                });
-
-                ensureTrainersRegisteredFromRecords(appData);
-                saveActivitiesToStorage();
-                refreshAllTrainerUI();
-                populateMonthSelects();
-                renderDashboard();
-                renderRecentTable();
-                renderAnalytics();
-                renderMonthlyEvaluation();
-                showToast(`Berhasil mengimpor ${importedCount} baris aktivitas dari file!`, 'success');
-            } catch (err) {
-                showToast('Gagal membaca file spreadsheet: ' + err.message, 'error');
-            }
-            event.target.value = '';
-        };
-        reader.readAsBinaryString(file);
-    }
-
-    // --- PUSAT DATA TERINPUT (TABEL, FILTER, PAGINASI, HAPUS & EXPORT) ---
+    // --- FILTER, PAGINASI, SELEKSI, HAPUS & IMPORT SPREADSHEET AKTIVITAS ---
     function getFilteredRecentData() {
-        const q = (document.getElementById('recentSearchInput')?.value || '').toLowerCase().trim();
-        const tr = document.getElementById('recentTrainerFilter')?.value || 'all';
-        return appData.filter(item => {
-            if (tr !== 'all' && !isSameTrainerName(item.trainer, tr)) return false;
-            if (q) {
-                const hay = `${item.trainer} ${item.date} ${item.points}`.toLowerCase();
-                if (!hay.includes(q)) return false;
-            }
-            return true;
-        }).sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+        const query = (document.getElementById('recentSearchInput')?.value || '').trim().toLowerCase();
+        const trainerFilter = document.getElementById('recentTrainerFilter')?.value || 'all';
+
+        return [...appData]
+            .filter(item => {
+                if (trainerFilter && trainerFilter !== 'all' && !isSameTrainerName(item.trainer, trainerFilter)) {
+                    return false;
+                }
+                if (query) {
+                    const nameMatch = String(item.trainer || '').toLowerCase().includes(query);
+                    const dateMatch = String(item.date || '').toLowerCase().includes(query);
+                    if (!nameMatch && !dateMatch) return false;
+                }
+                return true;
+            })
+            .sort((a, b) => (b.date || '').localeCompare(a.date || ''));
     }
 
     function onRecentTableFilterChange() {
@@ -4099,7 +4067,7 @@ function doPost(e) {
     }
 
     function changeRecentLimit(val) {
-        recentLimit = val;
+        recentLimit = val || '25';
         recentPage = 1;
         renderRecentTable();
     }
@@ -4111,44 +4079,60 @@ function doPost(e) {
 
     function updateBulkDeleteButton() {
         const btn = document.getElementById('btnDeleteSelectedActivity');
-        const cntEl = document.getElementById('selectedActivityCount');
-        if (!btn || !cntEl) return;
-        if (selectedActivityIds.size > 0) {
-            btn.classList.remove('hidden');
-            cntEl.innerText = selectedActivityIds.size;
-        } else {
-            btn.classList.add('hidden');
+        const countEl = document.getElementById('selectedActivityCount');
+        const count = selectedActivityIds.size;
+        if (countEl) countEl.innerText = count;
+        if (btn) {
+            if (count > 0) {
+                btn.classList.remove('hidden');
+            } else {
+                btn.classList.add('hidden');
+            }
         }
     }
 
-    function toggleSelectActivity(id, checked) {
-        if (checked) selectedActivityIds.add(String(id));
-        else selectedActivityIds.delete(String(id));
+    function toggleSelectActivity(idStr, isChecked) {
+        const key = String(idStr);
+        if (isChecked) {
+            selectedActivityIds.add(key);
+        } else {
+            selectedActivityIds.delete(key);
+        }
+        const selectAllCb = document.getElementById('selectAllActivity');
+        const rowCheckboxes = Array.from(document.querySelectorAll('.activity-row-checkbox'));
+        if (selectAllCb) {
+            selectAllCb.checked = rowCheckboxes.length > 0 && rowCheckboxes.every(cb => cb.checked);
+        }
         updateBulkDeleteButton();
     }
 
-    function toggleSelectAllActivity(cb) {
-        const checkboxes = document.querySelectorAll('.activity-row-checkbox');
-        checkboxes.forEach(box => {
-            box.checked = cb.checked;
-            const id = box.getAttribute('data-id');
-            if (cb.checked) selectedActivityIds.add(String(id));
-            else selectedActivityIds.delete(String(id));
+    function toggleSelectAllActivity(checkboxEl) {
+        const isChecked = Boolean(checkboxEl?.checked);
+        document.querySelectorAll('.activity-row-checkbox').forEach(cb => {
+            cb.checked = isChecked;
+            const idAttr = cb.getAttribute('data-id');
+            if (!idAttr) return;
+            if (isChecked) {
+                selectedActivityIds.add(String(idAttr));
+            } else {
+                selectedActivityIds.delete(String(idAttr));
+            }
         });
         updateBulkDeleteButton();
     }
 
-    async function deleteSingleActivity(id) {
-        const target = appData.find(x => String(x.id) === String(id));
+    async function deleteSingleActivity(idStr) {
+        const target = appData.find(x => String(x.id) === String(idStr));
         if (!target) return;
+
         const ok = await showConfirmModal(
-            `Hapus catatan aktivitas ${target.trainer} pada tanggal ${target.date} (${target.points} Poin)?`,
+            `Hapus catatan aktivitas ${target.trainer} pada tanggal ${target.date} (${parseManagerNumber(target.points).toLocaleString('id-ID')} Poin)?`,
             'Hapus Catatan Aktivitas'
         );
         if (!ok) return;
 
-        appData = appData.filter(x => String(x.id) !== String(id));
-        selectedActivityIds.delete(String(id));
+        appData = appData.filter(x => String(x.id) !== String(idStr));
+        selectedActivityIds.delete(String(idStr));
         saveActivitiesToStorage();
 
         try {
@@ -4171,7 +4155,108 @@ function doPost(e) {
         renderRecentTable();
         renderAnalytics();
         renderMonthlyEvaluation();
-        showToast(`${toDelete.length} data aktivitas berhasil dihapus.`, 'info');
+        showToast(`Catatan aktivitas ${target.trainer} (${target.date}) berhasil dihapus.`, 'info');
+    }
+
+    function importActivityFile(event) {
+        const file = event.target.files[0];
+        if (!file) return;
+
+        if (typeof XLSX === 'undefined') {
+            showToast('Library pembaca Excel/CSV belum siap, silakan muat ulang halaman.', 'error');
+            event.target.value = '';
+            return;
+        }
+
+        const reader = new FileReader();
+        reader.onload = async function(e) {
+            try {
+                const data = new Uint8Array(e.target.result);
+                const workbook = XLSX.read(data, { type: 'array' });
+                const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
+                const rawRows = XLSX.utils.sheet_to_json(firstSheet, { defval: '' });
+
+                if (!Array.isArray(rawRows) || rawRows.length === 0) {
+                    showToast('File spreadsheet kosong atau tidak memiliki baris data.', 'warning');
+                    return;
+                }
+
+                const imported = rawRows
+                    .map((row, idx) => {
+                        const norm = normalizeActivityRecord(row, idx);
+                        if (norm) norm.id = generateUniqueId();
+                        return norm;
+                    })
+                    .filter(Boolean);
+
+                if (imported.length === 0) {
+                    showToast('Tidak ditemukan kolom Tanggal dan Trainer yang valid pada file.', 'warning');
+                    return;
+                }
+
+                const rosterUpdated = ensureTrainersRegisteredFromRecords(imported);
+                appData = [...imported, ...appData];
+                saveActivitiesToStorage();
+
+                if (rosterUpdated) refreshAllTrainerUI();
+                populateMonthSelects();
+                renderDashboard();
+                renderRecentTable();
+                renderAnalytics();
+                renderMonthlyEvaluation();
+                showToast(`Berhasil mengimpor ${imported.length} baris aktivitas dari file!`, 'success');
+            } catch (err) {
+                showToast('Gagal memproses file spreadsheet: ' + err.message, 'error');
+            } finally {
+                event.target.value = '';
+            }
+        };
+        reader.readAsArrayBuffer(file);
+    }
+
+    async function deleteSelectedActivity() {
+        if (selectedActivityIds.size === 0) return;
+        const idsToDelete = Array.from(selectedActivityIds);
+        const toDelete = appData.filter(x => selectedActivityIds.has(String(x.id)));
+        if (toDelete.length === 0) {
+            selectedActivityIds.clear();
+            updateBulkDeleteButton();
+            return;
+        }
+
+        const ok = await showConfirmModal(
+            `Hapus ${toDelete.length} catatan aktivitas terpilih secara permanen dari portal & Cloud?`,
+            'Hapus Data Terpilih'
+        );
+        if (!ok) return;
+
+        appData = appData.filter(x => !selectedActivityIds.has(String(x.id)));
+        selectedActivityIds.clear();
+        saveActivitiesToStorage();
+
+        for (const item of toDelete) {
+            try {
+                await fetch(getCloudScriptUrl(), {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify({
+                        action: 'delete',
+                        apiKey: getCloudSecretKey(),
+                        id: item.id,
+                        date: item.date,
+                        trainer: item.trainer,
+                        points: item.points
+                    })
+                });
+            } catch (e) {}
+        }
+
+        renderDashboard();
+        renderRecentTable();
+        renderAnalytics();
+        renderMonthlyEvaluation();
+        showToast(`${idsToDelete.length} data aktivitas terpilih berhasil dihapus.`, 'info');
     }
 
     function renderRecentTable() {
@@ -4959,13 +5044,41 @@ function doPost(e) {
         const cEl = document.getElementById('realtimeClock');
         if (dEl) dEl.innerText = dateStr;
         if (cEl) cEl.innerText = timeStr;
+
+        // Pemicu otomatis notifikasi Audit Harian pukul 18:00 WIB
+        if (now.getHours() === 18 && now.getMinutes() === 0 && now.getSeconds() === 0) {
+            const todayKey = localDateStr(now);
+            const alarmFlagKey = `FTL_ALARM_1800_${todayKey}`;
+            if (!localStorage.getItem(alarmFlagKey) && 'Notification' in window && Notification.permission === 'granted') {
+                localStorage.setItem(alarmFlagKey, '1');
+                const dayLogs = appData.filter(d => normalizeEntryDateStr(d.date) === todayKey);
+                const missing = trainerList.filter(t => !isManagerEntryName(t) && !dayLogs.some(d => isSameTrainerName(d.trainer, t)));
+                new Notification('Audit Laporan Harian FTL Blue (18:00 WIB)', {
+                    body: missing.length > 0
+                        ? `${missing.length} trainer belum input laporan hari ini: ${missing.join(', ')}`
+                        : 'Seluruh Personal Trainer sudah melapor aktivitas hari ini!'
+                });
+            }
+        }
     }
+
+    document.addEventListener('keydown', function(e) {
+        if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+            e.preventDefault();
+            const searchInp = document.getElementById('globalQuickSearch');
+            if (searchInp) searchInp.focus();
+        }
+    });
 
     // --- INISIALISASI APLIKASI ---
     (function initPortal() {
         const inputDateEl = document.getElementById('inputDate');
         if (inputDateEl && !inputDateEl.value) {
             inputDateEl.value = localDateStr();
+        }
+        if ('Notification' in window && Notification.permission === 'granted') {
+            const statusEl = document.getElementById('alarmStatusText');
+            if (statusEl) statusEl.innerText = 'Alarm 18:00 Aktif';
         }
         loadAutoSyncPref();
         applyManagerProfileUI();
