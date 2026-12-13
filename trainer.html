@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Portal Trainer & Dashboard Performa - FTL Blue</title>
+    <title>Portal Smart Coach - FTL Blue</title>
     <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- FontAwesome Icons -->
@@ -11,85 +11,111 @@
     <!-- Google Fonts: Inter -->
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
     <style>
-        :root {
-            --bg-canvas: #08090f;
-            --bg-shell: #0d0f18;
-            --bg-card: #141726;
-            --bg-card-inner: #0e101b;
-            --border-subtle: rgba(255, 255, 255, 0.07);
-            --accent-violet: #7c3aed;
-            --accent-indigo: #4f46e5;
-        }
         body {
             font-family: 'Inter', sans-serif;
-            background-color: var(--bg-canvas);
+            background-color: #07080e;
             color: #e2e8f0;
             background-image:
-                radial-gradient(circle at 12% 10%, rgba(124, 58, 237, 0.12), transparent 32%),
-                radial-gradient(circle at 88% 18%, rgba(244, 63, 94, 0.08), transparent 30%);
+                radial-gradient(circle at 15% 8%, rgba(124, 58, 237, 0.14), transparent 36%),
+                radial-gradient(circle at 85% 22%, rgba(79, 70, 229, 0.10), transparent 34%);
         }
-        .finova-card {
-            background: linear-gradient(180deg, rgba(23, 26, 43, 0.96) 0%, rgba(18, 20, 34, 0.98) 100%);
+        .coach-card {
+            background: linear-gradient(180deg, rgba(20, 23, 38, 0.96) 0%, rgba(15, 17, 29, 0.99) 100%);
             border: 1px solid rgba(255, 255, 255, 0.07);
-            box-shadow: 0 18px 40px -15px rgba(0, 0, 0, 0.65), inset 0 1px 0 0 rgba(255, 255, 255, 0.05);
+            box-shadow: 0 18px 40px -15px rgba(0, 0, 0, 0.7), inset 0 1px 0 0 rgba(255, 255, 255, 0.05);
         }
-        .finova-subcard {
-            background: rgba(12, 14, 24, 0.85);
+        .coach-subcard {
+            background: rgba(11, 13, 22, 0.88);
             border: 1px solid rgba(255, 255, 255, 0.06);
         }
-        .finova-violet-promo {
-            background: radial-gradient(circle at 85% 85%, rgba(168, 85, 247, 0.42) 0%, rgba(76, 29, 149, 0.52) 45%, rgba(15, 18, 32, 0.98) 100%);
-            border: 1px solid rgba(139, 92, 246, 0.30);
-            box-shadow: 0 18px 40px -15px rgba(109, 40, 217, 0.35), inset 0 1px 0 0 rgba(255, 255, 255, 0.08);
+        .earnings-gradient-box {
+            background: linear-gradient(135deg, rgba(46, 26, 94, 0.75) 0%, rgba(28, 20, 62, 0.85) 55%, rgba(18, 21, 38, 0.95) 100%);
+            border: 1px solid rgba(139, 92, 246, 0.35);
+            box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.12);
+        }
+        .finisher-zone-glow {
+            background: linear-gradient(90deg, rgba(16, 185, 129, 0.08) 0%, rgba(16, 185, 129, 0.25) 100%);
+            box-shadow: inset 0 0 18px rgba(16, 185, 129, 0.25);
+        }
+        .tab-btn-active {
+            background: linear-gradient(135deg, #7c3aed 0%, #4f46e5 100%);
+            color: #ffffff;
+            box-shadow: 0 6px 18px -4px rgba(124, 58, 237, 0.55);
+            border: 1px solid rgba(167, 139, 250, 0.45);
+        }
+        .tab-btn-inactive {
+            background: transparent;
+            color: #94a3b8;
+            border: 1px solid transparent;
+        }
+        .tab-btn-inactive:hover {
+            color: #f8fafc;
+            background: rgba(255, 255, 255, 0.04);
+        }
+        @keyframes marqueeTicker {
+            0% { transform: translateX(0%); }
+            100% { transform: translateX(-50%); }
+        }
+        .ticker-track {
+            display: flex;
+            width: max-content;
+            animation: marqueeTicker 34s linear infinite;
+        }
+        .ticker-track:hover {
+            animation-play-state: paused;
+        }
+        @keyframes pulseFlame {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.14); }
+        }
+        .flame-icon {
+            display: inline-block;
+            animation: pulseFlame 1.6s ease-in-out infinite;
         }
         input[type="date"]::-webkit-calendar-picker-indicator {
             filter: invert(0.85);
             cursor: pointer;
         }
-        ::-webkit-scrollbar { width: 6px; height: 6px; }
-        ::-webkit-scrollbar-track { background: #0a0c14; }
+        ::-webkit-scrollbar { width: 5px; height: 5px; }
+        ::-webkit-scrollbar-track { background: #090b12; }
         ::-webkit-scrollbar-thumb { background: #262b42; border-radius: 9999px; }
         ::-webkit-scrollbar-thumb:hover { background: #7c3aed; }
     </style>
 </head>
-<body class="bg-[#08090f] text-gray-200 pb-10 min-h-screen">
+<body class="min-h-screen pb-8">
 
-    <!-- TOAST NOTIFICATION CONTAINER (PENGGANTI ALERT) -->
-    <div id="toastContainer" class="fixed bottom-5 right-5 z-[10000] flex flex-col gap-2 max-w-sm pointer-events-none"></div>
+<!-- TOAST NOTIFICATION -->
+<div id="toastContainer" class="fixed bottom-4 right-4 z-[9999] flex flex-col gap-2 max-w-xs sm:max-w-sm pointer-events-none"></div>
 
-    <!-- BANNER APRESIASI KATEGORI TARGET MINGGUAN (TEPAT DI ATAS HEADER) -->
-    <div id="weeklyAppreciationBanner" class="bg-gradient-to-r from-amber-950/90 via-[#181533] to-emerald-950/90 border-b border-amber-400/30 text-white relative overflow-hidden">
-        <div class="max-w-4xl mx-auto px-4 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-            <div class="flex items-start sm:items-center gap-2.5 min-w-0">
-                <div class="w-8 h-8 rounded-xl bg-amber-400/15 border border-amber-400/40 flex items-center justify-center text-amber-300 shrink-0 shadow-inner">
-                    <i class="fa-solid fa-trophy text-sm"></i>
-                </div>
-                <div class="min-w-0 flex-1">
-                    <div class="flex flex-wrap items-center gap-1.5">
-                        <span id="weeklyAppreciationTag" class="bg-amber-400 text-black text-[9px] font-black px-2 py-0.5 rounded-full uppercase tracking-wider">Apresiasi Target Mingguan</span>
-                        <span id="weeklyAppreciationWeekBadge" class="text-[10px] font-bold text-emerald-300 bg-emerald-950/80 border border-emerald-500/30 px-2 py-0.5 rounded-full">Minggu ke-1 &bull; Target 600 Poin</span>
-                    </div>
-                    <p id="weeklyAppreciationText" class="text-xs font-semibold text-gray-100 mt-1 leading-snug">
-                        Memuat evaluasi apresiasi kategori mingguan sesuai target...
-                    </p>
-                </div>
+<!-- 1. TOP LIVE FLOOR TICKER (1 BARIS TIPIS) -->
+<div class="bg-gradient-to-r from-[#17122b] via-[#1d1538] to-[#13172c] border-b border-amber-500/25 overflow-hidden">
+    <div class="max-w-3xl mx-auto px-3 py-1.5 flex items-center gap-2">
+        <span class="shrink-0 inline-flex items-center gap-1 bg-amber-500/20 border border-amber-400/40 text-amber-300 text-[9px] sm:text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full">
+            <i class="fa-solid fa-bolt text-amber-400"></i>
+            <span id="weeklyBannerBadge">LIVE FLOOR</span>
+        </span>
+        <div class="overflow-hidden flex-1 relative">
+            <div id="liveFloorTickerTrack" class="ticker-track text-[11px] font-semibold text-gray-200 gap-8 items-center">
+                <span>Memuat aktivitas terbaru lantai gym &amp; klasemen mingguan...</span>
             </div>
-            <div id="weeklyAppreciationBadges" class="flex flex-wrap items-center gap-1.5 sm:justify-end shrink-0"></div>
         </div>
     </div>
+</div>
 
-    <!-- Header Trainer (Selaras dengan Dashboard Manager) -->
-    <header class="bg-[#0d0f18]/90 backdrop-blur-md text-white sticky top-0 z-50 border-b border-white/[0.06]">
-        <div class="max-w-4xl mx-auto px-4 py-3.5 flex flex-wrap justify-between items-center gap-3">
-            <div class="flex items-center space-x-3">
-                <div class="px-2.5 py-1.5 rounded-xl bg-[#111528] border border-blue-500/30 flex items-center justify-center shadow-lg shadow-blue-950/60 shrink-0">
-                    <svg class="w-[54px] h-[30px]" viewBox="0 0 220 112" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="FTL Blue Logo">
+<!-- MAIN CONTAINER -->
+<div class="max-w-3xl mx-auto px-3 sm:px-4 pt-2.5 space-y-2.5">
+
+    <!-- 2. COMPACT HEADER & PROFIL RINGKAS (ABOVE THE FOLD) -->
+    <section class="coach-card rounded-2xl p-3 sm:p-3.5 space-y-2.5">
+        <!-- Baris Atas: Logo, Judul, Jam WIB, Cloud Status, Refresh -->
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-white/[0.06]">
+            <div class="flex items-center gap-2.5">
+                <div class="px-2 py-1 rounded-xl bg-[#0d1122] border border-blue-500/30 flex items-center justify-center shadow shrink-0">
+                    <svg class="w-10 h-6" viewBox="0 0 220 112" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="FTL Blue Logo">
                         <g transform="translate(38, 4) skewX(-19)">
-                            <!-- Huruf F, T, L -->
                             <path d="M4 16 Q4 4 16 4 H56 V19 H20 V32 H48 V47 H20 V74 H4 Z" fill="#FFFFFF"/>
                             <path d="M62 4 H118 V19 H98 V74 H82 V19 H62 Z" fill="#FFFFFF"/>
                             <path d="M124 4 H140 V59 H174 V74 H136 Q124 74 124 62 Z" fill="#FFFFFF"/>
-                            <!-- Pita Bawah 3 Warna FTL BLUE -->
                             <rect x="4" y="83" width="122" height="21" fill="#1B3B8B"/>
                             <rect x="126" y="83" width="25" height="21" fill="#2563B8"/>
                             <rect x="151" y="83" width="23" height="21" fill="#18A6E4"/>
@@ -98,957 +124,1170 @@
                     </svg>
                 </div>
                 <div>
-                    <h1 class="text-sm sm:text-base font-black tracking-wide text-white uppercase leading-tight">PORTAL SMART COACH</h1>
-                    <p class="text-[11px] text-gray-400 font-medium">Dashboard Performa &amp; Form Laporan Harian</p>
+                    <div class="flex items-center gap-1.5">
+                        <h1 class="text-xs sm:text-sm font-black tracking-tight text-white leading-none">PORTAL SMART COACH</h1>
+                        <span id="activePeriodLabel" class="hidden sm:inline-block text-[10px] text-violet-300 bg-violet-950/80 border border-violet-700/40 px-2 py-0.5 rounded-full font-semibold">Periode Aktif</span>
+                    </div>
+                    <p id="headerDateText" class="text-[10px] text-gray-400 mt-1 leading-none">Memuat tanggal...</p>
                 </div>
             </div>
-            
-            <div class="flex items-center space-x-2.5">
-                <!-- KOTAK JAM REAL-TIME -->
-                <div class="text-right bg-[#141726] px-3.5 py-1.5 rounded-2xl border border-white/[0.07] inline-block">
-                    <div id="realtimeDateTrainer" class="text-[10px] text-gray-400 font-medium leading-tight">Loading tanggal...</div>
-                    <div id="realtimeClockTrainer" class="text-xs font-extrabold text-amber-400 font-mono tracking-wider leading-tight mt-0.5">00:00:00 WIB</div>
+
+            <div class="flex items-center gap-1.5 ml-auto">
+                <div class="hidden md:flex flex-col items-end mr-1">
+                    <span id="cloudStatusBadge" class="inline-flex items-center gap-1 bg-emerald-950/80 text-emerald-400 border border-emerald-700/60 px-2 py-0.5 rounded-full text-[10px] font-bold">
+                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                        <span>Cloud Terhubung</span>
+                    </span>
+                    <span id="lastSyncText" class="text-[9px] text-gray-500 mt-0.5">Sync: -</span>
                 </div>
-                
-                <button type="button" id="btnManualSync" onclick="syncTrainerData(true)" class="bg-gradient-to-r from-violet-600 to-indigo-600 hover:opacity-95 text-white font-bold px-4 py-2.5 rounded-2xl text-xs transition shadow-lg shadow-violet-600/30 flex items-center">
-                    <i id="syncIcon" class="fa-solid fa-rotate mr-1.5"></i> Refresh
+                <div class="bg-[#0b0d16] border border-white/[0.07] rounded-xl px-2.5 py-1.5 text-right">
+                    <p id="headerClockText" class="text-[11px] font-extrabold text-violet-400 font-mono leading-none">00:00:00 WIB</p>
+                </div>
+                <button type="button" onclick="syncCloudData(false)" id="btnRefreshCloud" title="Sinkronkan Data Cloud" class="bg-gradient-to-r from-violet-600 to-indigo-600 hover:opacity-95 text-white font-bold px-2.5 py-2 rounded-xl text-[11px] transition shadow-lg shadow-violet-600/25 flex items-center gap-1">
+                    <i id="refreshIcon" class="fa-solid fa-rotate"></i>
+                    <span class="hidden sm:inline">Refresh</span>
                 </button>
             </div>
         </div>
-    </header>
 
-    <main class="max-w-4xl mx-auto px-4 py-6 space-y-6">
-
-        <!-- PILIH NAMA TRAINER -->
-        <div class="finova-card p-5 rounded-3xl flex flex-wrap justify-between items-center gap-4">
-            <div class="w-full sm:w-auto flex-1 max-w-md">
-                <label for="selectTrainerHeader" class="block text-xs font-extrabold text-violet-300 uppercase tracking-wider mb-2">
-                    <i class="fa-solid fa-user-gear text-violet-400 mr-1.5"></i> Pilih Profil Trainer Anda:
-                </label>
-                <div class="relative">
-                    <select id="selectTrainerHeader" onchange="onTrainerChange(this.value)" autocomplete="off" class="w-full bg-[#0b0d15] border border-white/[0.08] rounded-xl px-4 py-3 text-xs sm:text-sm font-bold text-white focus:border-violet-500 focus:ring-1 focus:ring-violet-500 focus:outline-none transition cursor-pointer appearance-none pr-10">
-                        <option value="" selected>-- Pilih Nama Trainer --</option>
-                        <option value="Arini Permata Pahwandi">Arini Permata Pahwandi</option>
-                        <option value="Bima Aminulah">Bima Aminulah</option>
-                        <option value="Caraka Vira Satriya">Caraka Vira Satriya</option>
-                        <option value="Davara Cahya Alamanda">Davara Cahya Alamanda</option>
-                        <option value="Dedy Mawansyah">Dedy Mawansyah</option>
-                        <option value="Mega Putri Lusiana Sirait">Mega Putri Lusiana Sirait</option>
-                        <option value="Muhammad Alwansyah Arsathama">Muhammad Alwansyah Arsathama</option>
-                        <option value="Rindu Adji">Rindu Adji</option>
-                        <option value="Rosi Kurnia Ayu Indah Sari">Rosi Kurnia Ayu Indah Sari</option>
-                        <option value="Wahyu Setiawan">Wahyu Setiawan</option>
-                        <option value="Yomi David Armada Siahaan">Yomi David Armada Siahaan</option>
-                        <option value="Manager">Manager</option>
-                    </select>
-                    <i class="fa-solid fa-chevron-down text-xs text-gray-400 absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
-                </div>
-            </div>
-            <div class="sm:text-right space-y-1">
-                <div id="statusSyncBadge" class="text-xs font-semibold">
-                    <span class="inline-flex items-center text-violet-300 font-bold bg-violet-950/60 border border-violet-700/50 px-3 py-1 rounded-full">
-                        <i class="fa-solid fa-spinner fa-spin mr-1.5"></i> Menghubungkan Cloud...
+        <!-- Baris Profil Terpadu: Dropdown Trainer + Ringkasan Cepat & Komisi -->
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-2.5 items-center">
+            <div class="md:col-span-5">
+                <div class="flex items-center justify-between mb-1">
+                    <label for="selectActiveTrainer" class="text-[10px] font-extrabold uppercase tracking-wider text-violet-300">
+                        <i class="fa-solid fa-user-check mr-1"></i>Pilih Profil Trainer Anda
+                    </label>
+                    <span id="mobileCloudDot" class="md:hidden inline-flex items-center gap-1 text-[9px] font-bold text-emerald-400">
+                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span> Cloud OK
                     </span>
                 </div>
-                <div id="lastSyncTimeText" class="text-[11px] text-gray-400 font-mono">Auto-sync aktif (30 dtk)</div>
+                <select id="selectActiveTrainer" onchange="onTrainerProfileChange(this.value)" class="w-full bg-[#0a0c14] border border-white/[0.14] focus:border-violet-500 rounded-xl px-3 py-2 text-xs font-bold text-white focus:outline-none cursor-pointer">
+                    <option value="">-- Pilih Nama Trainer --</option>
+                </select>
+            </div>
+
+            <div class="md:col-span-7 earnings-gradient-box rounded-xl px-3 py-2 flex items-center justify-between gap-2">
+                <div class="min-w-0">
+                    <div class="flex flex-wrap items-center gap-1.5">
+                        <h2 id="activeTrainerHeading" class="text-xs sm:text-sm font-black text-white truncate">Pilih Nama Trainer</h2>
+                        <span id="trainerStreakBadge" class="hidden inline-flex items-center gap-1 bg-orange-950/90 text-orange-300 border border-orange-500/40 px-2 py-0.5 rounded-full text-[10px] font-extrabold shrink-0">
+                            <span class="flame-icon">🔥</span>
+                            <span id="trainerStreakText">0 Hari Beruntun</span>
+                        </span>
+                    </div>
+                    <div class="flex items-center gap-1.5 mt-1">
+                        <span id="activeTierBadge" class="inline-block bg-amber-500/15 border border-amber-400/35 text-amber-300 text-[10px] font-extrabold px-2 py-0.5 rounded-md">
+                            FC (Flat Rate)
+                        </span>
+                    </div>
+                </div>
+
+                <div class="text-right shrink-0">
+                    <span class="block text-[9px] font-extrabold uppercase tracking-wider text-emerald-300">Estimasi Komisi</span>
+                    <p id="estTotalCommissionText" class="text-base sm:text-xl font-black text-emerald-400 tracking-tight leading-tight">Rp 0</p>
+                </div>
             </div>
         </div>
 
-        <!-- DASHBOARD TRAINER HALAMAN AWAL -->
-        <div id="summaryCard" class="finova-card text-white p-5 sm:p-6 rounded-3xl space-y-5 relative overflow-hidden">
-            <div class="flex flex-wrap justify-between items-center border-b border-white/[0.07] pb-4 gap-3">
+        <!-- Strip Rivalry Alert Ringkas -->
+        <div id="rivalryAlertBox" class="hidden bg-gradient-to-r from-amber-950/45 via-violet-950/45 to-[#121526] border border-amber-500/35 rounded-xl px-3 py-1.5 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2 min-w-0">
+                <span id="rivalryRankPill" class="bg-amber-400 text-black font-black text-[10px] px-2 py-0.5 rounded-full shrink-0">Rank #1</span>
+                <p id="rivalryMessageText" class="text-[11px] font-bold text-amber-100 truncate">Memuat posisi klasemen...</p>
+            </div>
+            <button type="button" onclick="switchPortalTab('arena')" class="text-[10px] font-extrabold text-violet-300 hover:text-white underline shrink-0">
+                Klasemen &rarr;
+            </button>
+        </div>
+    </section>
+
+    <!-- 3. NAVIGASI 3 TAB SEGMENTED CONTROL (BERALIH INSTAN 1-TAP) -->
+    <nav class="coach-card rounded-2xl p-1.5 grid grid-cols-3 gap-1.5" role="tablist" aria-label="Menu Utama Portal Smart Coach">
+        <button type="button" id="tabBtn-input" onclick="switchPortalTab('input')" role="tab" aria-selected="true" class="tab-btn-active py-2 px-2 rounded-xl text-[11px] sm:text-xs font-extrabold transition flex items-center justify-center gap-1.5">
+            <span>📝</span>
+            <span>Input Laporan</span>
+        </button>
+        <button type="button" id="tabBtn-arena" onclick="switchPortalTab('arena')" role="tab" aria-selected="false" class="tab-btn-inactive py-2 px-2 rounded-xl text-[11px] sm:text-xs font-extrabold transition flex items-center justify-center gap-1.5">
+            <span>🏆</span>
+            <span>Arena Kompetisi</span>
+        </button>
+        <button type="button" id="tabBtn-riwayat" onclick="switchPortalTab('riwayat')" role="tab" aria-selected="false" class="tab-btn-inactive py-2 px-2 rounded-xl text-[11px] sm:text-xs font-extrabold transition flex items-center justify-center gap-1.5">
+            <span>📋</span>
+            <span>Riwayat</span>
+            <span id="tabHistoryBadge" class="bg-white/15 text-white text-[10px] font-black px-1.5 py-0.2 rounded-full">0</span>
+        </button>
+    </nav>
+
+    <!-- ===================================================================== -->
+    <!-- TAB 1 (DEFAULT AKTIF): FORM INPUT LAPORAN HARIAN + RINGKASAN KPI      -->
+    <!-- ===================================================================== -->
+    <div id="tabPanel-input" class="space-y-3">
+        <!-- Form Input Laporan Harian Trainer (Langsung Terlihat Tanpa Scroll) -->
+        <section class="coach-card rounded-2xl p-3.5 sm:p-4 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-1.5 border-b border-white/[0.07] pb-2">
+                <h3 class="text-xs sm:text-sm font-black text-white flex items-center gap-1.5">
+                    <i class="fa-solid fa-pen-to-square text-violet-400"></i>
+                    <span>Form Input Laporan Harian Trainer</span>
+                </h3>
+                <span class="text-[10px] text-emerald-400 font-semibold flex items-center gap-1">
+                    <i class="fa-solid fa-bolt"></i> Auto-Sync Dashboard Manager
+                </span>
+            </div>
+
+            <form id="trainerDailyForm" onsubmit="handleTrainerReportSubmit(event)" class="space-y-3">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    <div>
+                        <label class="block text-[10px] font-bold uppercase text-gray-400 mb-1">Nama Trainer</label>
+                        <input type="text" id="formTrainerName" readonly placeholder="Pilih nama trainer di atas..." class="w-full bg-[#090b12] border border-white/[0.08] rounded-xl px-3 py-2 text-xs font-bold text-violet-200 placeholder-gray-600 focus:outline-none cursor-not-allowed">
+                    </div>
+                    <div>
+                        <label for="formReportDate" class="block text-[10px] font-bold uppercase text-gray-400 mb-1">Tanggal Laporan</label>
+                        <input type="date" id="formReportDate" required class="w-full bg-[#0a0c14] border border-white/[0.12] focus:border-violet-500 rounded-xl px-3 py-2 text-xs font-bold text-white focus:outline-none">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-2.5">
+                    <div>
+                        <label for="formPoints" class="block text-[10px] font-bold uppercase text-gray-400 mb-1">Penjualan (Poin)</label>
+                        <input type="number" id="formPoints" min="0" step="any" required placeholder="Contoh: 150" class="w-full bg-[#0a0c14] border border-white/[0.12] focus:border-violet-500 rounded-xl px-3 py-2 text-xs font-semibold text-white placeholder-gray-600 focus:outline-none">
+                    </div>
+                    <div>
+                        <label for="formBundling" class="block text-[10px] font-bold uppercase text-gray-400 mb-1">
+                            <i class="fa-solid fa-box-open text-violet-400 mr-1"></i>Unit Bundling
+                        </label>
+                        <input type="number" id="formBundling" min="0" required placeholder="Jumlah unit" class="w-full bg-[#0a0c14] border border-white/[0.12] focus:border-violet-500 rounded-xl px-3 py-2 text-xs font-semibold text-white placeholder-gray-600 focus:outline-none">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-2.5">
+                    <div>
+                        <div class="flex justify-between items-center mb-1">
+                            <label for="formConduct" class="text-[10px] font-bold uppercase text-gray-400">Melatih (Conduct)</label>
+                            <span class="text-[9px] text-gray-500 font-semibold">Tgt: 5/hari</span>
+                        </div>
+                        <input type="number" id="formConduct" min="0" required oninput="validateSopRA()" placeholder="Jumlah sesi" class="w-full bg-[#0a0c14] border border-white/[0.12] focus:border-violet-500 rounded-xl px-3 py-2 text-xs font-semibold text-white placeholder-gray-600 focus:outline-none">
+                        <p id="sopConductHint" class="hidden text-[10px] text-amber-400 font-semibold mt-1">
+                            <i class="fa-solid fa-triangle-exclamation mr-0.5"></i> &lt; 5 sesi wajib min. 1 RA!
+                        </p>
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between items-center mb-1">
+                            <label for="formRA" class="text-[10px] font-bold uppercase text-gray-400">RA Done</label>
+                            <span id="formRaCounter" class="text-[10px] font-extrabold text-violet-400">0 / 20 RA</span>
+                        </div>
+                        <input type="number" id="formRA" min="0" max="20" required oninput="validateSopRA()" placeholder="Maks. 20" class="w-full bg-[#0a0c14] border border-white/[0.12] focus:border-violet-500 rounded-xl px-3 py-2 text-xs font-semibold text-white placeholder-gray-600 focus:outline-none">
+                        <p id="sopRaError" class="hidden text-[10px] text-rose-400 font-semibold mt-1">
+                            <i class="fa-solid fa-circle-exclamation mr-0.5"></i> <span id="sopRaErrorText">Wajib min. 1 RA!</span>
+                        </p>
+                    </div>
+                </div>
+
                 <div>
-                    <div class="flex flex-wrap items-center gap-2">
-                        <span class="bg-gradient-to-r from-violet-600 to-indigo-600 text-white text-[10px] font-extrabold px-3 py-0.5 rounded-full uppercase tracking-wider shadow shadow-violet-600/30">Dashboard Performa Berjalan</span>
-                        <span id="summaryActivePeriod" class="text-xs text-gray-400 font-semibold"></span>
-                    </div>
-                    <h2 id="summaryTrainerName" class="text-lg sm:text-2xl font-black mt-1.5 text-amber-400 tracking-tight">Silakan Pilih Nama Trainer di Atas</h2>
-                </div>
-                <div class="sm:text-right bg-[#0b0d15]/80 border border-white/[0.07] rounded-2xl px-4 py-2.5">
-                    <span class="text-[11px] text-gray-400 font-bold block"><i class="fa-solid fa-award text-amber-400 mr-1"></i> Tier Komisi Aktif</span>
-                    <span id="summaryCurrentTierBadge" class="text-sm font-black text-violet-300 mt-0.5 block">FC (Flat Rate)</span>
-                </div>
-            </div>
-
-            <!-- TOTAL ESTIMASI PENDAPATAN & TARGET BREAKDOWN -->
-            <div class="finova-violet-promo p-5 rounded-2xl space-y-4 relative overflow-hidden">
-                <div class="flex flex-wrap justify-between items-center gap-3 border-b border-white/10 pb-4">
-                    <div>
-                        <p class="text-[11px] font-extrabold text-emerald-300 uppercase tracking-wider"><i class="fa-solid fa-wallet mr-1.5"></i> Total Estimasi Pendapatan Berjalan</p>
-                        <h3 id="summaryTotalCommission" class="text-3xl sm:text-4xl font-black text-emerald-400 mt-1 tracking-tight">Rp 0</h3>
-                    </div>
-                    <div class="bg-[#0b0d15]/85 backdrop-blur-md px-4 py-3 rounded-2xl border border-white/10 sm:text-right">
-                        <p class="text-[10px] text-gray-400 font-bold uppercase tracking-wider">Pace Target SOB Harian</p>
-                        <p id="summaryBracketNextGoal" class="text-xs font-extrabold text-amber-300 mt-0.5">Kejar &gt; 700 Poin untuk buka Tier Fee!</p>
-                    </div>
-                </div>
-
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-                    <div class="finova-subcard p-3.5 rounded-2xl flex justify-between items-center">
-                        <div>
-                            <span class="text-xs text-gray-300 font-bold block"><i class="fa-solid fa-coins text-amber-400 mr-1.5"></i> Komisi Poin Sales</span>
-                            <span id="summaryPointCommDetail" class="text-[11px] text-emerald-400 font-semibold mt-0.5 block">0 Poin &times; Rp 1.000</span>
-                        </div>
-                        <span id="summaryPointCommAmount" class="font-black text-amber-400 text-sm sm:text-base">Rp 0</span>
-                    </div>
-
-                    <div class="finova-subcard p-3.5 rounded-2xl flex justify-between items-center">
-                        <div>
-                            <span class="text-xs text-gray-300 font-bold block"><i class="fa-solid fa-dumbbell text-violet-400 mr-1.5"></i> Komisi Sesi Conduct</span>
-                            <span id="summaryFeeBracketInfo" class="text-[11px] text-violet-300 font-semibold mt-0.5 block">Tier: FC (Rp 0/Sesi)</span>
-                        </div>
-                        <span id="summaryConductCommAmount" class="font-black text-violet-300 text-sm sm:text-base">Rp 0</span>
-                    </div>
-                </div>
-            </div>
-
-            <!-- METRIKS PERFORMA -->
-            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3.5 text-center">
-                <div class="finova-subcard p-4 rounded-2xl">
-                    <p class="text-[10px] text-gray-400 font-extrabold uppercase tracking-wider">Total Poin SOB</p>
-                    <p id="summaryTotalPoints" class="text-lg font-black text-amber-400 mt-1">0 Poin</p>
-                </div>
-                <div class="finova-subcard p-4 rounded-2xl">
-                    <p class="text-[10px] text-gray-400 font-extrabold uppercase tracking-wider"><i class="fa-solid fa-box-open text-emerald-400 mr-1"></i> Unit Bundling</p>
-                    <p id="summaryTotalBundling" class="text-lg font-black text-emerald-400 mt-1">0 Unit</p>
-                </div>
-                <div class="finova-subcard p-4 rounded-2xl">
-                    <p class="text-[10px] text-gray-400 font-extrabold uppercase tracking-wider">Total Conduct</p>
-                    <p id="summaryTotalConduct" class="text-lg font-black text-violet-400 mt-1">0 Sesi</p>
-                </div>
-                <div class="finova-subcard p-4 rounded-2xl">
-                    <p class="text-[10px] text-gray-400 font-extrabold uppercase tracking-wider">Rata-Rata RA</p>
-                    <p id="summaryAvgRA" class="text-lg font-black text-pink-400 mt-1">0 / 20 RA</p>
-                </div>
-            </div>
-        </div>
-
-        <!-- FORM INPUT LAPORAN -->
-        <div class="finova-card p-5 sm:p-6 rounded-3xl space-y-5">
-            <div class="flex flex-wrap justify-between items-center gap-2 border-b border-white/[0.07] pb-3.5">
-                <h2 class="text-base sm:text-lg font-extrabold flex items-center text-white">
-                    <i class="fa-solid fa-pen-to-square text-violet-400 mr-2"></i> Form Input Laporan Harian Trainer
-                </h2>
-                <span class="text-[11px] font-semibold text-gray-400">Otomatis tersinkron ke Dashboard Manager</span>
-            </div>
-            
-            <form id="trainerActivityForm" class="space-y-4">
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div>
-                        <label class="block text-xs font-bold text-gray-400 uppercase mb-1.5">Nama Trainer</label>
-                        <input type="text" id="inputTrainerDisplay" readonly placeholder="Pilih nama trainer di atas..." class="w-full bg-[#0b0d15] border border-white/[0.08] rounded-xl p-3 text-xs sm:text-sm font-bold text-gray-200 placeholder-gray-600 focus:outline-none cursor-not-allowed">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-bold text-gray-400 uppercase mb-1.5">Tanggal Laporan</label>
-                        <input type="date" id="inputDate" required class="w-full bg-[#0b0d15] border border-white/[0.08] rounded-xl p-3 text-xs sm:text-sm font-bold text-white focus:border-violet-500 focus:ring-1 focus:ring-violet-500 focus:outline-none transition">
-                    </div>
-                </div>
-
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div>
-                        <label class="block text-xs font-bold text-gray-400 uppercase mb-1.5">Penjualan (Poin)</label>
-                        <input type="number" id="inputPoints" min="0" step="any" placeholder="Contoh: 150" required class="w-full bg-[#0b0d15] border border-white/[0.08] rounded-xl p-3 text-xs sm:text-sm text-white placeholder-gray-600 focus:border-violet-500 focus:ring-1 focus:ring-violet-500 focus:outline-none transition">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-bold text-gray-400 uppercase mb-1.5"><i class="fa-solid fa-box-open text-violet-400 mr-1"></i> Unit Bundling</label>
-                        <input type="number" id="inputBundling" min="0" step="1" placeholder="Jumlah unit bundling" required class="w-full bg-[#0b0d15] border border-white/[0.08] rounded-xl p-3 text-xs sm:text-sm text-white placeholder-gray-600 focus:border-violet-500 focus:ring-1 focus:ring-violet-500 focus:outline-none transition">
-                    </div>
-                </div>
-
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div>
-                        <div class="flex justify-between items-center mb-1.5">
-                            <label class="block text-xs font-bold text-gray-400 uppercase">Jumlah Melatih (Conduct)</label>
-                            <span class="text-[11px] font-bold text-gray-500">Target: 5 Sesi/hari</span>
-                        </div>
-                        <input type="number" id="inputConduct" min="0" step="1" placeholder="Jumlah sesi" required oninput="validateForm()" class="w-full bg-[#0b0d15] border border-white/[0.08] rounded-xl p-3 text-xs sm:text-sm text-white placeholder-gray-600 focus:border-violet-500 focus:ring-1 focus:ring-violet-500 focus:outline-none transition">
-                        <p id="conductWarning" class="text-xs text-amber-400 hidden mt-1.5 font-semibold">
-                            <i class="fa-solid fa-triangle-exclamation mr-1"></i> Melatih &lt; 5 sesi harian! Wajib mengisi minimal 1 RA hari ini.
-                        </p>
-                    </div>
-
-                    <div>
-                        <div class="flex justify-between items-center mb-1.5">
-                            <label class="block text-xs font-bold text-gray-400 uppercase">Jumlah RA Done (Maks. 20)</label>
-                            <span id="raCounter" class="text-xs font-extrabold text-violet-400">0 / 20 RA</span>
-                        </div>
-                        <input type="number" id="inputRA" min="0" max="20" step="1" placeholder="Min. 1 (jika melatih < 5)" required oninput="validateForm()" class="w-full bg-[#0b0d15] border border-white/[0.08] rounded-xl p-3 text-xs sm:text-sm text-white placeholder-gray-600 focus:border-violet-500 focus:ring-1 focus:ring-violet-500 focus:outline-none transition">
-                        <p id="raWarning" class="text-xs text-rose-400 hidden mt-1.5 font-semibold">
-                            <i class="fa-solid fa-circle-exclamation mr-1"></i> <span id="raWarningText">Maksimal RA adalah 20!</span>
-                        </p>
-                    </div>
-                </div>
-
-                <div class="border-t border-white/[0.07] pt-4">
-                    <label class="block text-xs font-bold text-gray-400 uppercase mb-2.5">Checklist Tugas Operasional Harian:</label>
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                        <label class="flex items-center space-x-2.5 p-3 bg-[#0b0d15] border border-white/[0.08] rounded-xl cursor-pointer hover:border-violet-500/60 text-xs font-semibold text-gray-200 transition">
-                            <input type="checkbox" id="taskMaint" class="w-4 h-4 rounded bg-gray-900 border-gray-700 text-violet-600 focus:ring-violet-500">
-                            <span>Pengecekan Alat (Maintenance)</span>
+                    <label class="block text-[10px] font-bold uppercase text-gray-400 mb-1.5">Checklist Tugas Operasional Harian:</label>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        <label class="flex items-center gap-2.5 px-3 py-2 bg-[#0a0c14] border border-white/[0.08] hover:border-violet-500/50 rounded-xl cursor-pointer transition">
+                            <input type="checkbox" id="formCheckMaint" class="w-4 h-4 rounded bg-gray-900 border-gray-700 text-violet-600 focus:ring-violet-500">
+                            <span class="text-xs font-semibold text-gray-200">Pengecekan Alat (Maintenance)</span>
                         </label>
-                        <label class="flex items-center space-x-2.5 p-3 bg-[#0b0d15] border border-white/[0.08] rounded-xl cursor-pointer hover:border-violet-500/60 text-xs font-semibold text-gray-200 transition">
-                            <input type="checkbox" id="taskFollowupGO" class="w-4 h-4 rounded bg-gray-900 border-gray-700 text-violet-600 focus:ring-violet-500">
-                            <span>Follow-up GO</span>
+                        <label class="flex items-center gap-2.5 px-3 py-2 bg-[#0a0c14] border border-white/[0.08] hover:border-violet-500/50 rounded-xl cursor-pointer transition">
+                            <input type="checkbox" id="formCheckFollowupGO" class="w-4 h-4 rounded bg-gray-900 border-gray-700 text-violet-600 focus:ring-violet-500">
+                            <span class="text-xs font-semibold text-gray-200">Follow-up GO</span>
                         </label>
                     </div>
                 </div>
 
-                <button type="submit" id="btnSubmit" class="w-full bg-gradient-to-r from-violet-600 via-purple-600 to-indigo-600 hover:opacity-95 text-white font-extrabold py-3.5 rounded-xl transition shadow-lg shadow-violet-600/30 text-xs sm:text-sm uppercase tracking-wider flex items-center justify-center">
-                    <i class="fa-solid fa-paper-plane mr-2"></i> Kirim Laporan Harian
+                <button type="submit" id="btnSubmitDailyReport" class="w-full bg-gradient-to-r from-violet-600 via-purple-600 to-indigo-600 hover:opacity-95 text-white font-extrabold py-3 rounded-xl text-xs uppercase tracking-wider transition shadow-lg shadow-violet-600/30 flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-paper-plane"></i>
+                    <span>KIRIM LAPORAN HARIAN</span>
                 </button>
             </form>
-        </div>
 
-        <!-- RIWAYAT LAPORAN BULAN INI (VERIFIKASI SINKRONISASI) -->
-        <div class="finova-card p-5 sm:p-6 rounded-3xl space-y-4">
-            <div class="flex flex-wrap justify-between items-center gap-2">
-                <h3 class="text-sm sm:text-base font-extrabold text-white flex items-center">
-                    <i class="fa-solid fa-list-check text-violet-400 mr-2"></i> Riwayat Laporan Tersinkron (Bulan Ini)
-                </h3>
-                <span id="historyCountBadge" class="text-[11px] font-bold bg-violet-950/70 text-violet-300 border border-violet-700/60 px-3 py-1 rounded-full">0 Laporan</span>
+            <!-- Banner Pintas Setelah Submit Sukses -->
+            <div id="postSubmitSuccessBanner" class="hidden bg-emerald-950/80 border border-emerald-500/50 rounded-xl p-2.5 flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2 text-xs font-bold text-emerald-200">
+                    <i class="fa-solid fa-circle-check text-emerald-400"></i>
+                    <span id="postSubmitSuccessText">Laporan harian berhasil dikirim!</span>
+                </div>
+                <button type="button" onclick="switchPortalTab('arena')" class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-[11px] px-3 py-1.5 rounded-lg shrink-0 transition">
+                    Lihat Posisi Klasemen &rarr;
+                </button>
             </div>
-            <div class="overflow-x-auto rounded-2xl border border-white/[0.07]">
-                <table class="w-full text-left border-collapse text-xs">
-                    <thead>
-                        <tr class="bg-[#0b0d15] border-b border-white/[0.07] text-[10px] font-black text-gray-400 uppercase">
-                            <th class="py-3 px-3">Tanggal</th>
-                            <th class="py-3 px-3 text-right">Poin</th>
-                            <th class="py-3 px-3 text-right">Bundling</th>
-                            <th class="py-3 px-3 text-right">Conduct</th>
-                            <th class="py-3 px-3 text-right">RA</th>
-                            <th class="py-3 px-3 text-center">Status Cloud</th>
+        </section>
+
+        <!-- Ringkasan 4 KPI Mini-Card & Rincian Komisi -->
+        <section class="coach-card rounded-2xl p-3.5 space-y-2.5">
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                <div class="coach-subcard rounded-xl p-2.5 text-center">
+                    <span class="block text-[9px] font-bold uppercase text-gray-400">Total Poin SOB</span>
+                    <p id="kpiTotalPoints" class="text-sm sm:text-base font-black text-amber-400 mt-0.5">0 Poin</p>
+                </div>
+                <div class="coach-subcard rounded-xl p-2.5 text-center">
+                    <span class="block text-[9px] font-bold uppercase text-gray-400"><i class="fa-solid fa-box-open text-violet-400 mr-1"></i>Unit Bundling</span>
+                    <p id="kpiTotalBundling" class="text-sm sm:text-base font-black text-emerald-400 mt-0.5">0 Unit</p>
+                </div>
+                <div class="coach-subcard rounded-xl p-2.5 text-center">
+                    <span class="block text-[9px] font-bold uppercase text-gray-400">Total Conduct</span>
+                    <p id="kpiTotalConduct" class="text-sm sm:text-base font-black text-sky-400 mt-0.5">0 Sesi</p>
+                </div>
+                <div class="coach-subcard rounded-xl p-2.5 text-center">
+                    <span class="block text-[9px] font-bold uppercase text-gray-400">Rata-Rata RA</span>
+                    <p id="kpiAvgRA" class="text-sm sm:text-base font-black text-rose-400 mt-0.5">0 / 20 RA</p>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <div class="coach-subcard rounded-xl px-3 py-2 flex items-center justify-between">
+                    <div>
+                        <span class="text-[11px] font-bold text-gray-200 block"><i class="fa-solid fa-coins text-amber-400 mr-1"></i>Komisi Poin Sales</span>
+                        <span id="pointCommFormulaText" class="text-[10px] text-emerald-400 font-semibold">0 Poin x Rp 1.000</span>
+                    </div>
+                    <span id="pointCommValueText" class="text-xs sm:text-sm font-black text-white">Rp 0</span>
+                </div>
+
+                <div class="coach-subcard rounded-xl px-3 py-2 flex items-center justify-between">
+                    <div>
+                        <span class="text-[11px] font-bold text-gray-200 block"><i class="fa-solid fa-dumbbell text-sky-400 mr-1"></i>Komisi Sesi Conduct</span>
+                        <span id="conductCommFormulaText" class="text-[10px] text-violet-300 font-semibold">Tier: FC (Rp 0/Sesi)</span>
+                    </div>
+                    <span id="conductCommValueText" class="text-xs sm:text-sm font-black text-white">Rp 0</span>
+                </div>
+            </div>
+
+            <div class="bg-[#0a0c14] border border-amber-500/25 rounded-xl px-3 py-2 flex items-center justify-between gap-2">
+                <span class="text-[10px] font-bold uppercase text-gray-400 shrink-0"><i class="fa-solid fa-bullseye text-amber-400 mr-1"></i>Target Tier Berikutnya:</span>
+                <span id="paceTargetNoteText" class="text-[11px] font-extrabold text-amber-300 text-right">Kejar &gt; 700 Poin untuk buka Tier Fee!</span>
+            </div>
+        </section>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- TAB 2: ARENA KOMPETISI (RACE TRACK, PODIUM, SPESIALIS, KLASEMEN 11 PT) -->
+    <!-- ===================================================================== -->
+    <div id="tabPanel-arena" class="hidden space-y-3">
+        <section id="arenaKompetisiSection" class="coach-card rounded-2xl p-3.5 sm:p-4 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-white/[0.07] pb-2.5">
+                <div>
+                    <h3 class="text-xs sm:text-sm font-black text-white flex items-center gap-1.5">
+                        <i class="fa-solid fa-trophy text-amber-400"></i>
+                        <span>Arena Kompetisi &amp; Klasemen Live</span>
+                    </h3>
+                    <p class="text-[10px] text-gray-400">Update real-time performa seluruh Personal Trainer bulan berjalan.</p>
+                </div>
+                <span id="arenaSobTargetBadge" class="bg-violet-950/80 text-violet-300 border border-violet-700/60 text-[10px] font-extrabold px-2.5 py-0.5 rounded-full">
+                    Target SOB: 3.000 Poin
+                </span>
+            </div>
+
+            <!-- SOB Race Track (Lintasan Balap Menuju 3.000 Poin) -->
+            <div class="coach-subcard rounded-2xl p-3 space-y-2.5">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <span class="text-[11px] font-extrabold text-white flex items-center gap-1.5">
+                        <i class="fa-solid fa-flag-checkered text-emerald-400"></i>
+                        <span>SOB Race Track (Lintasan Balap Menuju 3.000 Poin)</span>
+                    </span>
+                    <span id="finisherClubCountBadge" class="text-[10px] font-bold bg-emerald-950/80 text-emerald-300 border border-emerald-600/50 px-2 py-0.5 rounded-full">
+                        0 Finisher SOB
+                    </span>
+                </div>
+
+                <div class="relative pt-7 pb-2 px-2">
+                    <div class="h-3.5 w-full bg-[#07080e] rounded-full border border-white/10 relative overflow-hidden flex">
+                        <div class="h-full bg-gradient-to-r from-violet-900/40 via-indigo-800/40 to-amber-700/30" style="width: 85%;"></div>
+                        <div class="h-full finisher-zone-glow border-l border-emerald-400/50" style="width: 15%;" title="Zona SOB Finisher Club"></div>
+                    </div>
+
+                    <div class="flex justify-between text-[9px] font-bold text-gray-500 mt-1.5 px-0.5">
+                        <span>0</span>
+                        <span>700 (NC)</span>
+                        <span>1.600 (VC)</span>
+                        <span>2.300 (XC)</span>
+                        <span class="text-emerald-400 font-extrabold">3.000 SOB 🏁</span>
+                    </div>
+
+                    <div id="sobRaceTrackPins" class="absolute inset-x-2 top-1 h-9 pointer-events-auto"></div>
+                </div>
+            </div>
+
+            <!-- Live Podium Top 3 -->
+            <div class="grid grid-cols-3 gap-2 sm:gap-3 items-end pt-1 text-center">
+                <!-- #2 SILVER -->
+                <div class="coach-subcard rounded-2xl p-2.5 border border-slate-400/30 space-y-0.5">
+                    <span class="inline-block bg-slate-300 text-slate-950 text-[9px] font-black px-2 py-0.5 rounded-full">#2 SILVER</span>
+                    <p id="podium2TrainerName" class="text-xs sm:text-sm font-black text-white truncate pt-1">-</p>
+                    <p id="podium2TrainerPts" class="text-[11px] font-extrabold text-violet-300">0 Poin</p>
+                    <p id="podium2TrainerSub" class="text-[9px] text-gray-400">0 Conduct</p>
+                </div>
+
+                <!-- #1 CHAMPION GOLD -->
+                <div class="bg-gradient-to-b from-amber-500/20 via-violet-900/35 to-[#0d0f1b] border-2 border-amber-400/70 rounded-2xl p-3 sm:p-3.5 space-y-0.5 shadow-lg shadow-amber-500/10">
+                    <span class="inline-block bg-amber-400 text-black text-[9px] font-black px-2 py-0.5 rounded-full">👑 #1 LEADER</span>
+                    <p id="podium1TrainerName" class="text-xs sm:text-base font-black text-white truncate pt-1">-</p>
+                    <p id="podium1TrainerPts" class="text-xs sm:text-sm font-extrabold text-emerald-300">0 Poin</p>
+                    <p id="podium1TrainerSub" class="text-[9px] text-amber-200/80">0 Conduct</p>
+                </div>
+
+                <!-- #3 BRONZE -->
+                <div class="coach-subcard rounded-2xl p-2.5 border border-amber-700/40 space-y-0.5">
+                    <span class="inline-block bg-amber-700 text-amber-100 text-[9px] font-black px-2 py-0.5 rounded-full">#3 BRONZE</span>
+                    <p id="podium3TrainerName" class="text-xs sm:text-sm font-black text-white truncate pt-1">-</p>
+                    <p id="podium3TrainerPts" class="text-[11px] font-extrabold text-pink-300">0 Poin</p>
+                    <p id="podium3TrainerSub" class="text-[9px] text-gray-400">0 Conduct</p>
+                </div>
+            </div>
+
+            <!-- 4 Kartu Juara Spesialis -->
+            <div class="space-y-1.5">
+                <span class="text-[10px] font-extrabold uppercase tracking-wider text-gray-400 block">
+                    <i class="fa-solid fa-award text-amber-400 mr-1"></i> Pemegang Rekor Spesialis Bulan Ini
+                </span>
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                    <div class="coach-subcard rounded-xl p-2.5 border border-amber-500/25 space-y-0.5">
+                        <span class="inline-flex items-center gap-1 text-[10px] font-extrabold text-amber-300">
+                            <span>👑</span> Top Closer
+                        </span>
+                        <p id="badgeTopCloserName" class="text-xs font-black text-white truncate">-</p>
+                        <p id="badgeTopCloserVal" class="text-[11px] font-bold text-amber-400">0 Poin</p>
+                    </div>
+
+                    <div class="coach-subcard rounded-xl p-2.5 border border-violet-500/25 space-y-0.5">
+                        <span class="inline-flex items-center gap-1 text-[10px] font-extrabold text-violet-300">
+                            <span>📦</span> Bundling Hunter
+                        </span>
+                        <p id="badgeBundlingHunterName" class="text-xs font-black text-white truncate">-</p>
+                        <p id="badgeBundlingHunterVal" class="text-[11px] font-bold text-violet-400">0 Unit</p>
+                    </div>
+
+                    <div class="coach-subcard rounded-xl p-2.5 border border-sky-500/25 space-y-0.5">
+                        <span class="inline-flex items-center gap-1 text-[10px] font-extrabold text-sky-300">
+                            <span>🏋️</span> Conduct King/Queen
+                        </span>
+                        <p id="badgeConductKingName" class="text-xs font-black text-white truncate">-</p>
+                        <p id="badgeConductKingVal" class="text-[11px] font-bold text-sky-400">0 Sesi</p>
+                    </div>
+
+                    <div class="coach-subcard rounded-xl p-2.5 border border-emerald-500/25 space-y-0.5">
+                        <span class="inline-flex items-center gap-1 text-[10px] font-extrabold text-emerald-300">
+                            <span>📋</span> RA Machine
+                        </span>
+                        <p id="badgeRaMachineName" class="text-xs font-black text-white truncate">-</p>
+                        <p id="badgeRaMachineVal" class="text-[11px] font-bold text-emerald-400">0 RA</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Klasemen Lengkap 11 Trainer (Langsung Tampil di Tab Arena) -->
+            <div class="space-y-1.5">
+                <span class="text-[10px] font-extrabold uppercase tracking-wider text-gray-400 block">
+                    <i class="fa-solid fa-ranking-star text-violet-400 mr-1"></i> Klasemen Lengkap 11 Trainer
+                </span>
+                <div id="fullLeaderboardContainer" class="space-y-1.5"></div>
+            </div>
+        </section>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- TAB 3: RIWAYAT LAPORAN TERSINKRON (BULAN INI)                         -->
+    <!-- ===================================================================== -->
+    <div id="tabPanel-riwayat" class="hidden">
+        <section class="coach-card rounded-2xl p-3.5 sm:p-4 space-y-3">
+            <div class="flex items-center justify-between">
+                <h3 class="text-xs sm:text-sm font-black text-white flex items-center gap-1.5">
+                    <i class="fa-solid fa-list-check text-violet-400"></i>
+                    <span>Riwayat Laporan Tersinkron (Bulan Ini)</span>
+                </h3>
+                <span id="historyCountBadge" class="bg-violet-950/80 text-violet-300 border border-violet-700/60 text-[10px] font-extrabold px-2.5 py-0.5 rounded-full">
+                    0 Laporan
+                </span>
+            </div>
+
+            <div class="overflow-x-auto rounded-xl border border-white/[0.07]">
+                <table class="w-full text-left text-xs">
+                    <thead class="bg-[#0a0c14] text-gray-400 border-b border-white/[0.07] text-[10px] uppercase">
+                        <tr>
+                            <th class="p-2.5">Tanggal</th>
+                            <th class="p-2.5">Poin</th>
+                            <th class="p-2.5">Bundling</th>
+                            <th class="p-2.5">Conduct</th>
+                            <th class="p-2.5">RA</th>
+                            <th class="p-2.5 text-right">Status Cloud</th>
                         </tr>
                     </thead>
-                    <tbody id="trainerHistoryBody" class="divide-y divide-white/[0.05] bg-[#141726]/70">
+                    <tbody id="trainerHistoryBody" class="divide-y divide-white/[0.05] bg-[#111423]/70">
                         <tr>
-                            <td colspan="6" class="py-5 text-center text-gray-500 text-xs">Pilih nama trainer untuk melihat riwayat laporan bulan ini.</td>
+                            <td colspan="6" class="p-5 text-center text-gray-500">Pilih nama trainer untuk melihat riwayat laporan bulan ini.</td>
                         </tr>
                     </tbody>
                 </table>
             </div>
-        </div>
+        </section>
+    </div>
+</div>
 
-    </main>
+<script>
+    // === KONFIGURASI CLOUD & ROSTER RESMI PERSONAL TRAINER ===
+    const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwdf7dyKVM5qEkYNZJIma0DqiPdmO0GpqbchiJsYz3jcm1Pc28EFq7cgKH7pRSkRkqx/exec";
+    const MONTHLY_SOB_TARGET = 3000;
 
-    <script>
-        // PASTIKAN URL INI SAMA PERSIS DENGAN URL WEB APP APPS SCRIPT ANDA
-        const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxBWf7bXErRz0rpAW3Q95mMJq3Klz94V0H3JNCWqJAaf5L63Z6BisXZPnI9tg_rTUqL/exec";
+    const TRAINER_ROSTER = [
+        "Arini Permata Pahwandi",
+        "Bima Aminulah",
+        "Caraka Vira Satriya",
+        "Davara Cahya Alamanda",
+        "Dedy Mawansyah",
+        "Mega Putri Lusiana Sirait",
+        "Muhammad Alwansyah Arsathama",
+        "Rindu Adji",
+        "Rosi Kurnia Ayu Indah Sari",
+        "Wahyu Setiawan",
+        "Yomi David Armada Siahaan"
+    ];
 
-        const CACHE_STORAGE_KEY = 'ftl_trainer_cloud_cache_v1';
-        const PENDING_QUEUE_KEY = 'ftl_trainer_pending_queue_v1';
-
-        let cachedCloudData = [];
-        let isSyncing = false;
-
-        // Toast Notification (Pengganti alert agar tidak memblokir layar)
-        function showToast(message, type = 'info') {
-            const container = document.getElementById('toastContainer');
-            if (!container) return;
-            const styles = {
-                success: 'bg-emerald-950/95 border-emerald-500 text-emerald-200',
-                error: 'bg-rose-950/95 border-rose-500 text-rose-200',
-                warning: 'bg-amber-950/95 border-amber-500 text-amber-200',
-                info: 'bg-[#141726]/95 border-violet-500 text-violet-200'
-            };
-            const icons = {
-                success: 'fa-circle-check text-emerald-400',
-                error: 'fa-circle-exclamation text-rose-400',
-                warning: 'fa-triangle-exclamation text-amber-400',
-                info: 'fa-circle-info text-violet-400'
-            };
-            const el = document.createElement('div');
-            el.className = `pointer-events-auto border px-4 py-3 rounded-2xl shadow-2xl text-xs font-semibold flex items-start gap-2.5 backdrop-blur transition-all duration-300 ${styles[type] || styles.info}`;
-            el.innerHTML = `<i class="fa-solid ${icons[type] || icons.info} mt-0.5 text-sm shrink-0"></i><span class="leading-relaxed">${message}</span>`;
-            container.appendChild(el);
-            setTimeout(() => {
-                el.style.opacity = '0';
-                setTimeout(() => el.remove(), 300);
-            }, 4000);
-        }
-
-        // Muat cache lokal saat awal agar data cloud siap instan saat trainer memilih nama
+    let allActivities = (() => {
         try {
-            const savedCache = JSON.parse(localStorage.getItem(CACHE_STORAGE_KEY) || '[]');
-            if (Array.isArray(savedCache)) cachedCloudData = savedCache;
+            const raw = JSON.parse(localStorage.getItem('FTL_COACH_PORTAL_DATA') || '[]');
+            return Array.isArray(raw) ? raw : [];
         } catch (e) {
-            cachedCloudData = [];
+            return [];
         }
+    })();
 
-        function getPendingQueue() {
-            try {
-                const q = JSON.parse(localStorage.getItem(PENDING_QUEUE_KEY) || '[]');
-                return Array.isArray(q) ? q : [];
-            } catch (e) {
-                return [];
+    let selectedTrainer = localStorage.getItem('FTL_COACH_SELECTED_TRAINER') || '';
+    let activePortalTab = 'input';
+
+    // === NAVIGASI 3 TAB INSTAN ===
+    function switchPortalTab(tabKey) {
+        activePortalTab = tabKey;
+        const tabs = ['input', 'arena', 'riwayat'];
+        tabs.forEach(t => {
+            const btn = document.getElementById(`tabBtn-${t}`);
+            const panel = document.getElementById(`tabPanel-${t}`);
+            const isSelected = t === tabKey;
+            if (btn) {
+                btn.className = `${isSelected ? 'tab-btn-active' : 'tab-btn-inactive'} py-2 px-2 rounded-xl text-[11px] sm:text-xs font-extrabold transition flex items-center justify-center gap-1.5`;
+                btn.setAttribute('aria-selected', isSelected ? 'true' : 'false');
             }
-        }
-
-        function savePendingQueue(queue) {
-            try {
-                localStorage.setItem(PENDING_QUEUE_KEY, JSON.stringify(queue));
-            } catch (e) {}
-        }
-
-        function setTodayReportDate() {
-            const today = new Date();
-            const year = today.getFullYear();
-            const month = String(today.getMonth() + 1).padStart(2, '0');
-            const day = String(today.getDate()).padStart(2, '0');
-            const inputDateElem = document.getElementById('inputDate');
-            if (inputDateElem) inputDateElem.value = `${year}-${month}-${day}`;
-
-            const periodElem = document.getElementById('summaryActivePeriod');
-            if (periodElem) {
-                periodElem.innerText = `Periode: ${today.toLocaleDateString('id-ID', { month: 'long', year: 'numeric' })}`;
+            if (panel) {
+                panel.classList.toggle('hidden', !isSelected);
             }
+        });
+    }
+
+    // === TOAST NOTIFICATION (PENGGANTI ALERT) ===
+    function showToast(message, type = 'info') {
+        const container = document.getElementById('toastContainer');
+        if (!container) return;
+
+        const styles = {
+            success: 'bg-emerald-950/95 border-emerald-500 text-emerald-200',
+            error: 'bg-rose-950/95 border-rose-500 text-rose-200',
+            warning: 'bg-amber-950/95 border-amber-500 text-amber-200',
+            info: 'bg-violet-950/95 border-violet-500 text-violet-200'
+        };
+        const icons = {
+            success: 'fa-circle-check text-emerald-400',
+            error: 'fa-circle-exclamation text-rose-400',
+            warning: 'fa-triangle-exclamation text-amber-400',
+            info: 'fa-circle-info text-violet-400'
+        };
+
+        const toast = document.createElement('div');
+        toast.className = `pointer-events-auto border px-3.5 py-2.5 rounded-xl shadow-2xl text-xs font-semibold flex items-start gap-2 backdrop-blur transition-all duration-300 ${styles[type] || styles.info}`;
+        toast.innerHTML = `<i class="fa-solid ${icons[type] || icons.info} mt-0.5 shrink-0"></i><span class="leading-relaxed">${escapeHtml(message)}</span>`;
+        container.appendChild(toast);
+
+        setTimeout(() => {
+            toast.style.opacity = '0';
+            setTimeout(() => toast.remove(), 300);
+        }, 3800);
+    }
+
+    // === HELPER TANGGAL, ANGKA & IDENTITAS ===
+    function escapeHtml(val) {
+        return String(val ?? '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
+    }
+
+    function parseNum(val) {
+        if (typeof val === 'number') return isNaN(val) ? 0 : val;
+        if (val === null || val === undefined || val === '') return 0;
+        let s = String(val).replace(/^'+/, '').trim();
+        if (/^-?\d{1,3}(\.\d{3})+$/.test(s)) {
+            s = s.replace(/\./g, '');
+        } else if (s.includes('.') && s.includes(',')) {
+            s = s.replace(/\./g, '').replace(',', '.');
+        } else if (s.includes(',')) {
+            s = s.replace(',', '.');
         }
+        const n = parseFloat(s);
+        return isNaN(n) ? 0 : n;
+    }
 
-        setTodayReportDate();
+    function localDateStr(d) {
+        const dt = d || new Date();
+        return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
+    }
 
-        // Normalisasi tanggal yang aman terhadap konversi ISO UTC dari Google Sheets
-        function normalizeDateYMD(val) {
-            if (!val) return "";
-            const s = String(val).trim();
+    function currentMonthKey() {
+        const dt = new Date();
+        return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}`;
+    }
 
-            if (/^\d{4}-\d{2}-\d{2}T/.test(s)) {
-                const parsed = new Date(s);
-                if (!isNaN(parsed.getTime())) {
-                    const yyyy = parsed.getFullYear();
-                    const mm = String(parsed.getMonth() + 1).padStart(2, '0');
-                    const dd = String(parsed.getDate()).padStart(2, '0');
-                    return `${yyyy}-${mm}-${dd}`;
-                }
+    function normalizeDateStr(raw) {
+        if (!raw) return '';
+        const s = String(raw).replace(/^'+/, '').trim();
+        if (/^\d{4}-\d{2}-\d{2}/.test(s)) return s.slice(0, 10);
+        const slash = s.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{2,4})/);
+        if (slash) {
+            let p1 = parseInt(slash[1], 10);
+            let p2 = parseInt(slash[2], 10);
+            const yr = slash[3].length === 2 ? `20${slash[3]}` : slash[3];
+            let dd = p1;
+            let mm = p2;
+            if (p2 > 12 && p1 <= 12) {
+                mm = p1;
+                dd = p2;
             }
-
-            if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
-
-            const parts = s.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})$/);
-            if (parts) {
-                let p1 = parseInt(parts[1], 10);
-                let p2 = parseInt(parts[2], 10);
-                const yyyy = parts[3];
-                let dd = p1, mm = p2;
-                if (p2 > 12) { mm = p1; dd = p2; }
-                return `${yyyy}-${String(mm).padStart(2, '0')}-${String(dd).padStart(2, '0')}`;
-            }
-
-            const fallbackDate = new Date(s);
-            if (!isNaN(fallbackDate.getTime())) {
-                const yyyy = fallbackDate.getFullYear();
-                const mm = String(fallbackDate.getMonth() + 1).padStart(2, '0');
-                const dd = String(fallbackDate.getDate()).padStart(2, '0');
-                return `${yyyy}-${mm}-${dd}`;
-            }
-
-            return s;
+            return `${yr}-${String(mm).padStart(2, '0')}-${String(dd).padStart(2, '0')}`;
         }
-
-        function getEntrySignature(item) {
-            if (item && item.id !== undefined && item.id !== null && String(item.id).trim() !== "") {
-                return `id:${String(item.id).trim()}`;
-            }
-            const name = String(item.trainer || item.nama || "").trim().toLowerCase();
-            const dt = normalizeDateYMD(item.date || item.tanggal);
-            const pts = parseFloat(item.points) || 0;
-            const bnd = parseInt(item.bundling) || 0;
-            const cnd = parseInt(item.conduct) || 0;
-            const ra = parseInt(item.ra) || 0;
-            return `sig:${name}|${dt}|${pts}|${bnd}|${cnd}|${ra}`;
+        const parsed = new Date(s);
+        if (!isNaN(parsed.getTime())) {
+            return localDateStr(parsed);
         }
+        return '';
+    }
 
-        function mergeCloudAndPendingData(cloudItems) {
-            const pending = getPendingQueue();
-            const map = new Map();
+    function normalizeNameKey(name) {
+        return String(name || '').toLowerCase().replace(/[^a-z0-9\s]/g, '').replace(/\s+/g, ' ').trim();
+    }
 
-            cloudItems.forEach(item => {
-                const normalized = { ...item, _syncStatus: 'cloud' };
-                map.set(getEntrySignature(normalized), normalized);
-            });
+    function isSameTrainer(a, b) {
+        const na = normalizeNameKey(a);
+        const nb = normalizeNameKey(b);
+        if (!na || !nb) return false;
+        if (na === nb) return true;
 
-            pending.forEach(item => {
-                const sig = getEntrySignature(item);
-                if (!map.has(sig)) {
-                    map.set(sig, { ...item, _syncStatus: 'pending' });
-                }
-            });
+        const ignore = new Set(['muhammad', 'mohammad', 'moh', 'muh', 'm', 'pt', 'coach', 'trainer', 'putri', 'putra']);
+        const ta = na.split(' ').filter(t => t.length >= 2 && !ignore.has(t));
+        const tb = nb.split(' ').filter(t => t.length >= 2 && !ignore.has(t));
+        if (!ta.length || !tb.length) return false;
 
-            return Array.from(map.values());
-        }
+        const normToken = (t) => t.replace(/dedi/g, 'dedy').replace(/aji/g, 'adji').replace(/aminullah/g, 'aminulah');
+        const sa = ta.map(normToken);
+        const sb = tb.map(normToken);
 
-        function parseSafeNumber(val) {
-            if (typeof val === "number") return isNaN(val) ? 0 : val;
-            if (val === null || val === undefined) return 0;
-            let s = String(val).replace(/^'+/, '').trim();
-            if (!s) return 0;
-            if (s.includes(".") && s.includes(",")) {
-                s = s.replace(/\./g, "").replace(",", ".");
-            } else if (/^\d{1,3}(\.\d{3})+$/.test(s)) {
-                s = s.replace(/\./g, "");
-            } else if (s.includes(",")) {
-                s = s.replace(",", ".");
-            }
-            const num = parseFloat(s);
-            return isNaN(num) ? 0 : num;
-        }
+        if (sa.length === 1) return sb.includes(sa[0]);
+        if (sb.length === 1) return sa.includes(sb[0]);
+        const overlap = sa.filter(x => sb.includes(x)).length;
+        return overlap >= Math.min(2, sa.length, sb.length);
+    }
 
-        function calculateSmartCoachCommission(points, conduct) {
-            const pts = parseSafeNumber(points);
-            const cnd = parseInt(conduct, 10) || 0;
-            let code = "FC";
-            let feePerSession = 0;
+    function resolveRosterName(rawName) {
+        const clean = String(rawName || '').replace(/^'+/, '').trim();
+        if (!clean) return '';
+        const match = TRAINER_ROSTER.find(r => isSameTrainer(clean, r));
+        return match || clean;
+    }
 
-            if (pts >= 4700) {
-                code = "AC";
-                feePerSession = 95000;
-            } else if (pts >= 3500) {
-                if (cnd >= 100) { code = "ZC1"; feePerSession = 92000; }
-                else { code = "ZC0"; feePerSession = 60000; }
-            } else if (pts >= 2700) {
-                if (cnd >= 100) { code = "YC1"; feePerSession = 88000; }
-                else { code = "YC0"; feePerSession = 55000; }
-            } else if (pts >= 2300) {
-                if (cnd > 110) { code = "XC2"; feePerSession = 82000; }
-                else if (cnd >= 70) { code = "XC1"; feePerSession = 50000; }
-                else { code = "XC0"; feePerSession = 35000; }
-            } else if (pts >= 2000) {
-                if (cnd > 110) { code = "WC2"; feePerSession = 75000; }
-                else if (cnd >= 70) { code = "WC1"; feePerSession = 45000; }
-                else { code = "WC0"; feePerSession = 0; }
-            } else if (pts >= 1600) {
-                if (cnd > 110) { code = "VC2"; feePerSession = 50000; }
-                else if (cnd >= 70) { code = "VC1"; feePerSession = 35000; }
-                else { code = "VC0"; feePerSession = 0; }
-            } else if (pts >= 700) {
-                if (cnd > 110) { code = "NC2"; feePerSession = 35000; }
-                else if (cnd >= 70) { code = "NC1"; feePerSession = 20000; }
-                else { code = "NC0"; feePerSession = 0; }
+    // === KALKULATOR KOMISI 18 TIER SMART COACH ===
+    function calculateCommission(points, conduct) {
+        const pts = parseNum(points);
+        const cnd = parseInt(conduct, 10) || 0;
+        let code = 'FC';
+        let feePerSession = 0;
+        let nextHint = 'Kejar >= 700 Poin untuk buka Tier NC!';
+
+        if (pts >= 4700) {
+            code = 'AC';
+            feePerSession = 95000;
+            nextHint = 'Tier Tertinggi AC Aktif! Pertahankan dominasi Anda!';
+        } else if (pts >= 3500) {
+            if (cnd >= 100) {
+                code = 'ZC1';
+                feePerSession = 92000;
+                nextHint = `Kurang ${(4700 - pts).toLocaleString('id-ID')} Poin lagi ke Tier AC (Rp 95.000/Sesi)!`;
             } else {
-                code = "FC";
-                feePerSession = 0;
+                code = 'ZC0';
+                feePerSession = 60000;
+                nextHint = `Tambah ${100 - cnd} Conduct lagi untuk naik ke ZC1 (Rp 92.000/Sesi)!`;
             }
+        } else if (pts >= 2700) {
+            if (cnd >= 100) {
+                code = 'YC1';
+                feePerSession = 88000;
+                nextHint = `Kurang ${(3500 - pts).toLocaleString('id-ID')} Poin lagi ke Tier ZC1 (Rp 92.000/Sesi)!`;
+            } else {
+                code = 'YC0';
+                feePerSession = 55000;
+                nextHint = `Tambah ${100 - cnd} Conduct lagi untuk naik ke YC1 (Rp 88.000/Sesi)!`;
+            }
+        } else if (pts >= 2300) {
+            if (cnd > 110) {
+                code = 'XC2';
+                feePerSession = 82000;
+                nextHint = `Kurang ${(2700 - pts).toLocaleString('id-ID')} Poin lagi ke Tier YC!`;
+            } else if (cnd >= 70) {
+                code = 'XC1';
+                feePerSession = 50000;
+                nextHint = `Tambah ${111 - cnd} Conduct lagi untuk naik ke XC2 (Rp 82.000/Sesi)!`;
+            } else {
+                code = 'XC0';
+                feePerSession = 35000;
+                nextHint = `Tambah ${70 - cnd} Conduct lagi untuk naik ke XC1 (Rp 50.000/Sesi)!`;
+            }
+        } else if (pts >= 2000) {
+            if (cnd > 110) {
+                code = 'WC2';
+                feePerSession = 75000;
+                nextHint = `Kurang ${(2300 - pts).toLocaleString('id-ID')} Poin lagi ke Tier XC!`;
+            } else if (cnd >= 70) {
+                code = 'WC1';
+                feePerSession = 45000;
+                nextHint = `Tambah ${111 - cnd} Conduct lagi untuk naik ke WC2 (Rp 75.000/Sesi)!`;
+            } else {
+                code = 'WC0';
+                feePerSession = 0;
+                nextHint = `Kejar ${70 - cnd} Conduct lagi untuk buka fee Rp 45.000/Sesi (WC1)!`;
+            }
+        } else if (pts >= 1600) {
+            if (cnd > 110) {
+                code = 'VC2';
+                feePerSession = 50000;
+                nextHint = `Kurang ${(2000 - pts).toLocaleString('id-ID')} Poin lagi ke Tier WC!`;
+            } else if (cnd >= 70) {
+                code = 'VC1';
+                feePerSession = 35000;
+                nextHint = `Tambah ${111 - cnd} Conduct lagi untuk naik ke VC2 (Rp 50.000/Sesi)!`;
+            } else {
+                code = 'VC0';
+                feePerSession = 0;
+                nextHint = `Kejar ${70 - cnd} Conduct lagi untuk buka fee Rp 35.000/Sesi (VC1)!`;
+            }
+        } else if (pts >= 700) {
+            if (cnd > 110) {
+                code = 'NC2';
+                feePerSession = 35000;
+                nextHint = `Kurang ${(1600 - pts).toLocaleString('id-ID')} Poin lagi ke Tier VC!`;
+            } else if (cnd >= 70) {
+                code = 'NC1';
+                feePerSession = 20000;
+                nextHint = `Tambah ${111 - cnd} Conduct lagi untuk naik ke NC2 (Rp 35.000/Sesi)!`;
+            } else {
+                code = 'NC0';
+                feePerSession = 0;
+                nextHint = `Kejar ${70 - cnd} Conduct lagi untuk buka fee Rp 20.000/Sesi (NC1)!`;
+            }
+        } else {
+            code = 'FC';
+            feePerSession = 0;
+            nextHint = `Kurang ${(700 - pts).toLocaleString('id-ID')} Poin lagi untuk buka Tier NC!`;
+        }
 
-            const pointCommission = Math.round(pts * 1000);
-            const conductCommission = Math.round(cnd * feePerSession);
-            const totalCommission = pointCommission + conductCommission;
+        const pointCommission = Math.round(pts * 1000);
+        const conductCommission = Math.round(cnd * feePerSession);
+        const totalCommission = pointCommission + conductCommission;
+
+        return {
+            code,
+            label: feePerSession > 0 ? `Tier ${code} (Rp ${feePerSession.toLocaleString('id-ID')}/Sesi)` : `${code} (Flat Rate)`,
+            feePerSession,
+            pointCommission,
+            conductCommission,
+            totalCommission,
+            nextHint
+        };
+    }
+
+    function calculateStreak(logs) {
+        const uniqueDates = Array.from(new Set(logs.map(l => normalizeDateStr(l.date)).filter(Boolean))).sort().reverse();
+        if (uniqueDates.length === 0) return 0;
+
+        let streak = 1;
+        for (let i = 0; i < uniqueDates.length - 1; i++) {
+            const [y1, m1, d1] = uniqueDates[i].split('-').map(Number);
+            const [y2, m2, d2] = uniqueDates[i + 1].split('-').map(Number);
+            const t1 = Date.UTC(y1, m1 - 1, d1);
+            const t2 = Date.UTC(y2, m2 - 1, d2);
+            const diffDays = Math.round((t1 - t2) / 86400000);
+            if (diffDays === 1) {
+                streak++;
+            } else {
+                break;
+            }
+        }
+        return streak;
+    }
+
+    // === AGREGASI DATA BULANAN & RENDER ARENA KOMPETISI ===
+    function getCurrentMonthLogs() {
+        const mk = currentMonthKey();
+        return allActivities.filter(item => normalizeDateStr(item.date).startsWith(mk));
+    }
+
+    function buildTrainerRankings(monthLogs) {
+        const stats = TRAINER_ROSTER.map(name => {
+            const logs = monthLogs.filter(d => isSameTrainer(d.trainer, name));
+            const points = logs.reduce((sum, d) => sum + parseNum(d.points), 0);
+            const bundling = logs.reduce((sum, d) => sum + (parseInt(d.bundling, 10) || 0), 0);
+            const conduct = logs.reduce((sum, d) => sum + (parseInt(d.conduct, 10) || 0), 0);
+            const totalRa = logs.reduce((sum, d) => sum + (parseInt(d.ra, 10) || 0), 0);
+            const activeDays = new Set(logs.map(d => normalizeDateStr(d.date)).filter(Boolean)).size;
+            const avgRA = activeDays > 0 ? (totalRa / activeDays).toFixed(1) : '0';
+            const streak = calculateStreak(logs);
 
             return {
-                code,
-                feePerSession,
-                pointCommission,
-                conductCommission,
-                totalCommission
+                name,
+                points,
+                bundling,
+                conduct,
+                totalRa,
+                avgRA,
+                streak,
+                logs
             };
+        });
+
+        return stats.sort((a, b) => (b.points - a.points) || (b.conduct - a.conduct) || (b.bundling - a.bundling));
+    }
+
+    function renderLiveFloorTicker(rankedByPoints, monthLogs) {
+        const trackEl = document.getElementById('liveFloorTickerTrack');
+        if (!trackEl) return;
+
+        const leader = rankedByPoints[0];
+        const finishers = rankedByPoints.filter(t => t.points >= MONTHLY_SOB_TARGET).length;
+        const recentLogs = [...monthLogs].sort((a, b) => String(b.date).localeCompare(String(a.date))).slice(0, 3);
+
+        const items = [];
+        if (leader && leader.points > 0) {
+            items.push(`👑 Pemuncak Klasemen: <strong class="text-amber-300">${escapeHtml(leader.name)}</strong> (${leader.points.toLocaleString('id-ID')} Poin)`);
+        }
+        items.push(`🏁 Finisher Club 3.000 SOB: <strong class="text-emerald-400">${finishers} / ${TRAINER_ROSTER.length} Trainer</strong>`);
+        recentLogs.forEach(log => {
+            items.push(`⚡ Update ${escapeHtml(log.date)}: <strong class="text-violet-300">${escapeHtml(resolveRosterName(log.trainer))}</strong> (+${parseNum(log.points).toLocaleString('id-ID')} Poin, ${parseInt(log.conduct, 10) || 0} Conduct)`);
+        });
+
+        const singleLoopHtml = items.map(txt => `<span class="inline-flex items-center gap-1.5 whitespace-nowrap">${txt}</span>`).join('<span class="text-violet-500/60">&bull;</span>');
+        trackEl.innerHTML = `${singleLoopHtml}<span class="text-violet-500/60">&bull;</span>${singleLoopHtml}`;
+    }
+
+    function renderRaceTrackAndArena(rankedByPoints) {
+        const finishers = rankedByPoints.filter(t => t.points >= MONTHLY_SOB_TARGET);
+        const finisherBadge = document.getElementById('finisherClubCountBadge');
+        if (finisherBadge) {
+            finisherBadge.innerText = `${finishers.length} Finisher SOB`;
         }
 
-        // Hitung & tampilkan teks apresiasi kategori mingguan yang sudah sesuai target (sebelum header)
-        function updateWeeklyAppreciationBanner(selectedTrainer = '') {
-            const tagEl = document.getElementById('weeklyAppreciationTag');
-            const weekBadgeEl = document.getElementById('weeklyAppreciationWeekBadge');
-            const textEl = document.getElementById('weeklyAppreciationText');
-            const badgesEl = document.getElementById('weeklyAppreciationBadges');
-            if (!textEl || !weekBadgeEl) return;
+        // Render Pin di Lintasan SOB Race Track
+        const pinsEl = document.getElementById('sobRaceTrackPins');
+        if (pinsEl) {
+            pinsEl.innerHTML = rankedByPoints.map((t, idx) => {
+                const pct = Math.min(98, Math.max(2, (t.points / MONTHLY_SOB_TARGET) * 100));
+                const isMe = selectedTrainer && isSameTrainer(t.name, selectedTrainer);
+                const initials = t.name.split(' ').slice(0, 2).map(w => w[0]).join('').toUpperCase();
+                const pinColor = isMe
+                    ? 'bg-amber-400 text-black ring-2 ring-white z-20 scale-110'
+                    : idx === 0
+                        ? 'bg-emerald-400 text-slate-950 z-10'
+                        : 'bg-violet-600 text-white opacity-85 hover:opacity-100';
 
-            const now = new Date();
-            const currentMonthPrefix = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
-            const weekNum = Math.min(5, Math.max(1, Math.ceil(now.getDate() / 7)));
-            const monthlySobTarget = 3000;
-            const weeklyTarget = Math.round((monthlySobTarget / 5) * weekNum);
+                return `
+                    <div style="left: ${pct}%; transform: translateX(-50%);" title="#${idx + 1} ${escapeHtml(t.name)}: ${t.points.toLocaleString('id-ID')} Poin" class="absolute bottom-0 flex flex-col items-center cursor-pointer transition-transform">
+                        <span class="px-1.5 py-0.5 rounded-full text-[9px] font-black shadow ${pinColor}">${initials}</span>
+                        <span class="w-0.5 h-1.5 bg-white/40"></span>
+                    </div>
+                `;
+            }).join('');
+        }
 
-            weekBadgeEl.innerText = `Minggu ke-${weekNum} • Target ${weeklyTarget.toLocaleString('id-ID')} Poin`;
+        // Render Live Podium Top 3
+        const p1 = rankedByPoints[0] || { name: '-', points: 0, conduct: 0 };
+        const p2 = rankedByPoints[1] || { name: '-', points: 0, conduct: 0 };
+        const p3 = rankedByPoints[2] || { name: '-', points: 0, conduct: 0 };
 
-            // Ambil daftar trainer aktif dari dropdown (kecuali opsi kosong & Manager)
-            const selectEl = document.getElementById('selectTrainerHeader');
-            const trainerNames = selectEl
-                ? Array.from(selectEl.options)
-                    .map(opt => String(opt.value || '').trim())
-                    .filter(val => val && val.toLowerCase() !== 'manager')
-                : [];
+        document.getElementById('podium1TrainerName').innerText = p1.name;
+        document.getElementById('podium1TrainerPts').innerText = `${p1.points.toLocaleString('id-ID')} Poin`;
+        document.getElementById('podium1TrainerSub').innerText = `${p1.conduct} Conduct`;
 
-            // Hitung total poin bulan berjalan masing-masing trainer
-            const standings = trainerNames.map(name => {
-                const lower = name.toLowerCase();
-                const pts = cachedCloudData
-                    .filter(item => {
-                        const itemName = String(item.trainer || item.nama || '').trim().toLowerCase();
-                        const itemDate = normalizeDateYMD(item.date || item.tanggal);
-                        return itemName === lower && itemDate.startsWith(currentMonthPrefix);
-                    })
-                    .reduce((sum, row) => sum + parseSafeNumber(row.points), 0);
-                return { name, points: pts };
+        document.getElementById('podium2TrainerName').innerText = p2.name;
+        document.getElementById('podium2TrainerPts').innerText = `${p2.points.toLocaleString('id-ID')} Poin`;
+        document.getElementById('podium2TrainerSub').innerText = `${p2.conduct} Conduct`;
+
+        document.getElementById('podium3TrainerName').innerText = p3.name;
+        document.getElementById('podium3TrainerPts').innerText = `${p3.points.toLocaleString('id-ID')} Poin`;
+        document.getElementById('podium3TrainerSub').innerText = `${p3.conduct} Conduct`;
+
+        // Render 4 Kartu Juara Spesialis
+        const topCloser = [...rankedByPoints].sort((a, b) => b.points - a.points)[0];
+        const topBundling = [...rankedByPoints].sort((a, b) => b.bundling - a.bundling)[0];
+        const topConduct = [...rankedByPoints].sort((a, b) => b.conduct - a.conduct)[0];
+        const topRa = [...rankedByPoints].sort((a, b) => b.totalRa - a.totalRa)[0];
+
+        document.getElementById('badgeTopCloserName').innerText = topCloser && topCloser.points > 0 ? topCloser.name : '-';
+        document.getElementById('badgeTopCloserVal').innerText = `${(topCloser?.points || 0).toLocaleString('id-ID')} Poin`;
+
+        document.getElementById('badgeBundlingHunterName').innerText = topBundling && topBundling.bundling > 0 ? topBundling.name : '-';
+        document.getElementById('badgeBundlingHunterVal').innerText = `${topBundling?.bundling || 0} Unit`;
+
+        document.getElementById('badgeConductKingName').innerText = topConduct && topConduct.conduct > 0 ? topConduct.name : '-';
+        document.getElementById('badgeConductKingVal').innerText = `${topConduct?.conduct || 0} Sesi`;
+
+        document.getElementById('badgeRaMachineName').innerText = topRa && topRa.totalRa > 0 ? topRa.name : '-';
+        document.getElementById('badgeRaMachineVal').innerText = `${topRa?.totalRa || 0} RA`;
+
+        // Render Klasemen Lengkap 11 Trainer
+        const listEl = document.getElementById('fullLeaderboardContainer');
+        if (!listEl) return;
+
+        listEl.innerHTML = rankedByPoints.map((t, idx) => {
+            const isMe = selectedTrainer && isSameTrainer(t.name, selectedTrainer);
+            const sobPct = Math.min(100, Math.round((t.points / MONTHLY_SOB_TARGET) * 100));
+            const rankBadge = idx === 0
+                ? 'bg-amber-400 text-black'
+                : idx === 1
+                    ? 'bg-slate-300 text-slate-950'
+                    : idx === 2
+                        ? 'bg-amber-700 text-amber-100'
+                        : 'bg-white/10 text-gray-300';
+
+            return `
+                <div class="rounded-xl px-3 py-2 flex items-center justify-between gap-2 text-xs ${isMe ? 'bg-violet-950/75 border border-amber-400/60 shadow-md shadow-violet-950/40' : 'bg-[#0b0d16] border border-white/[0.05]'}">
+                    <div class="flex items-center gap-2.5 min-w-0">
+                        <span class="w-5 h-5 rounded-full ${rankBadge} text-[10px] font-black flex items-center justify-center shrink-0">${idx + 1}</span>
+                        <div class="min-w-0">
+                            <p class="font-bold text-white truncate">${escapeHtml(t.name)} ${isMe ? '<span class="text-[9px] text-amber-300 font-extrabold">(Anda)</span>' : ''}</p>
+                            <p class="text-[10px] text-gray-400">${t.conduct} Sesi &bull; ${t.bundling} Bundling &bull; ${sobPct}% SOB</p>
+                        </div>
+                    </div>
+                    <span class="font-black text-emerald-400 shrink-0">${t.points.toLocaleString('id-ID')} Poin</span>
+                </div>
+            `;
+        }).join('');
+    }
+
+    function renderAllViews() {
+        const monthLogs = getCurrentMonthLogs();
+        const rankedByPoints = buildTrainerRankings(monthLogs);
+        renderLiveFloorTicker(rankedByPoints, monthLogs);
+        renderRaceTrackAndArena(rankedByPoints);
+        renderSelectedTrainerDashboard(rankedByPoints);
+    }
+
+    // === DASHBOARD PERSONAL TRAINER TERPILIH ===
+    function renderSelectedTrainerDashboard(rankedByPoints) {
+        const heading = document.getElementById('activeTrainerHeading');
+        const formNameInp = document.getElementById('formTrainerName');
+        const streakBadge = document.getElementById('trainerStreakBadge');
+        const streakText = document.getElementById('trainerStreakText');
+        const rivalryBox = document.getElementById('rivalryAlertBox');
+        const historyBody = document.getElementById('trainerHistoryBody');
+        const historyBadge = document.getElementById('historyCountBadge');
+        const tabHistoryBadge = document.getElementById('tabHistoryBadge');
+
+        if (!selectedTrainer) {
+            if (heading) heading.innerText = 'Pilih Nama Trainer';
+            if (formNameInp) formNameInp.value = '';
+            streakBadge?.classList.add('hidden');
+            rivalryBox?.classList.add('hidden');
+            document.getElementById('activeTierBadge').innerText = 'FC (Flat Rate)';
+            document.getElementById('estTotalCommissionText').innerText = 'Rp 0';
+            document.getElementById('pointCommFormulaText').innerText = '0 Poin x Rp 1.000';
+            document.getElementById('pointCommValueText').innerText = 'Rp 0';
+            document.getElementById('conductCommFormulaText').innerText = 'Tier: FC (Rp 0/Sesi)';
+            document.getElementById('conductCommValueText').innerText = 'Rp 0';
+            document.getElementById('paceTargetNoteText').innerText = 'Kejar >= 700 Poin untuk buka Tier NC!';
+            document.getElementById('kpiTotalPoints').innerText = '0 Poin';
+            document.getElementById('kpiTotalBundling').innerText = '0 Unit';
+            document.getElementById('kpiTotalConduct').innerText = '0 Sesi';
+            document.getElementById('kpiAvgRA').innerText = '0 / 20 RA';
+            if (historyBadge) historyBadge.innerText = '0 Laporan';
+            if (tabHistoryBadge) tabHistoryBadge.innerText = '0';
+            if (historyBody) {
+                historyBody.innerHTML = `<tr><td colspan="6" class="p-5 text-center text-gray-500">Pilih nama trainer untuk melihat riwayat laporan bulan ini.</td></tr>`;
+            }
+            return;
+        }
+
+        if (heading) heading.innerText = selectedTrainer;
+        if (formNameInp) formNameInp.value = selectedTrainer;
+
+        const rankIdx = rankedByPoints.findIndex(t => isSameTrainer(t.name, selectedTrainer));
+        const me = rankIdx >= 0 ? rankedByPoints[rankIdx] : { points: 0, bundling: 0, conduct: 0, avgRA: '0', streak: 0, logs: [] };
+
+        if (streakBadge && streakText) {
+            streakBadge.classList.remove('hidden');
+            streakText.innerText = `${me.streak} Hari Beruntun`;
+        }
+
+        if (rivalryBox) {
+            rivalryBox.classList.remove('hidden');
+            const rankPill = document.getElementById('rivalryRankPill');
+            const msgEl = document.getElementById('rivalryMessageText');
+            const myRank = rankIdx + 1;
+            if (rankPill) rankPill.innerText = `Rank #${myRank} dari ${rankedByPoints.length}`;
+            if (msgEl) {
+                if (rankIdx === 0) {
+                    const leadGap = rankedByPoints[1] ? (me.points - rankedByPoints[1].points) : me.points;
+                    msgEl.innerText = `👑 Anda memimpin di Puncak Klasemen! Unggul +${leadGap.toLocaleString('id-ID')} Poin dari Rank #2.`;
+                } else {
+                    const above = rankedByPoints[rankIdx - 1];
+                    const gapToOvertake = Math.max(1, (above.points - me.points) + 1);
+                    msgEl.innerText = `⚡ Kurang ${gapToOvertake.toLocaleString('id-ID')} Poin lagi untuk menyalip Rank #${myRank - 1} (${above.name.split(' ')[0]})!`;
+                }
+            }
+        }
+
+        const comm = calculateCommission(me.points, me.conduct);
+        document.getElementById('activeTierBadge').innerText = comm.label;
+        document.getElementById('estTotalCommissionText').innerText = `Rp ${comm.totalCommission.toLocaleString('id-ID')}`;
+        document.getElementById('pointCommFormulaText').innerText = `${me.points.toLocaleString('id-ID')} Poin x Rp 1.000`;
+        document.getElementById('pointCommValueText').innerText = `Rp ${comm.pointCommission.toLocaleString('id-ID')}`;
+        document.getElementById('conductCommFormulaText').innerText = `Tier: ${comm.code} (Rp ${comm.feePerSession.toLocaleString('id-ID')}/Sesi)`;
+        document.getElementById('conductCommValueText').innerText = `Rp ${comm.conductCommission.toLocaleString('id-ID')}`;
+        document.getElementById('paceTargetNoteText').innerText = comm.nextHint;
+
+        document.getElementById('kpiTotalPoints').innerText = `${me.points.toLocaleString('id-ID')} Poin`;
+        document.getElementById('kpiTotalBundling').innerText = `${me.bundling} Unit`;
+        document.getElementById('kpiTotalConduct').innerText = `${me.conduct} Sesi`;
+        document.getElementById('kpiAvgRA').innerText = `${me.avgRA} / 20 RA`;
+
+        const sortedLogs = [...(me.logs || [])].sort((a, b) => normalizeDateStr(b.date).localeCompare(normalizeDateStr(a.date)));
+        if (historyBadge) historyBadge.innerText = `${sortedLogs.length} Laporan`;
+        if (tabHistoryBadge) tabHistoryBadge.innerText = `${sortedLogs.length}`;
+
+        if (historyBody) {
+            if (sortedLogs.length === 0) {
+                historyBody.innerHTML = `<tr><td colspan="6" class="p-5 text-center text-gray-500">Belum ada laporan tercatat untuk ${escapeHtml(selectedTrainer)} pada bulan ini.</td></tr>`;
+            } else {
+                historyBody.innerHTML = sortedLogs.map(item => `
+                    <tr class="hover:bg-white/[0.03] transition">
+                        <td class="p-2.5 font-mono font-semibold text-gray-300">${escapeHtml(normalizeDateStr(item.date))}</td>
+                        <td class="p-2.5 font-extrabold text-amber-400">${parseNum(item.points).toLocaleString('id-ID')}</td>
+                        <td class="p-2.5 text-gray-300">${parseInt(item.bundling, 10) || 0} Unit</td>
+                        <td class="p-2.5 text-gray-300">${parseInt(item.conduct, 10) || 0} Sesi</td>
+                        <td class="p-2.5 text-gray-300">${parseInt(item.ra, 10) || 0} / 20</td>
+                        <td class="p-2.5 text-right">
+                            <span class="inline-flex items-center gap-1 bg-emerald-950/80 text-emerald-400 border border-emerald-700/60 px-2 py-0.5 rounded-full text-[10px] font-bold">
+                                <i class="fa-solid fa-cloud-check"></i> Tersinkron
+                            </span>
+                        </td>
+                    </tr>
+                `).join('');
+            }
+        }
+    }
+
+    function populateTrainerDropdown() {
+        const sel = document.getElementById('selectActiveTrainer');
+        if (!sel) return;
+        sel.innerHTML = `<option value="">-- Pilih Nama Trainer --</option>` +
+            TRAINER_ROSTER.map(t => `<option value="${escapeHtml(t)}">${escapeHtml(t)}</option>`).join('');
+        if (selectedTrainer && TRAINER_ROSTER.includes(selectedTrainer)) {
+            sel.value = selectedTrainer;
+        } else {
+            selectedTrainer = '';
+        }
+    }
+
+    function onTrainerProfileChange(val) {
+        selectedTrainer = val || '';
+        localStorage.setItem('FTL_COACH_SELECTED_TRAINER', selectedTrainer);
+        document.getElementById('postSubmitSuccessBanner')?.classList.add('hidden');
+        renderAllViews();
+    }
+
+    // === VALIDASI SOP & SUBMIT LAPORAN HARIAN ===
+    function validateSopRA() {
+        const conduct = parseInt(document.getElementById('formConduct').value, 10) || 0;
+        const ra = parseInt(document.getElementById('formRA').value, 10) || 0;
+        const counter = document.getElementById('formRaCounter');
+        const hint = document.getElementById('sopConductHint');
+        const errBox = document.getElementById('sopRaError');
+        const errTxt = document.getElementById('sopRaErrorText');
+
+        if (counter) counter.innerText = `${ra} / 20 RA`;
+
+        if (conduct < 5) {
+            hint?.classList.remove('hidden');
+            if (ra < 1) {
+                errBox?.classList.remove('hidden');
+                if (errTxt) errTxt.innerText = 'Melatih < 5 sesi wajib mengisi minimal 1 RA!';
+            } else if (ra > 20) {
+                errBox?.classList.remove('hidden');
+                if (errTxt) errTxt.innerText = 'Maksimal RA harian adalah 20!';
+            } else {
+                errBox?.classList.add('hidden');
+            }
+        } else {
+            hint?.classList.add('hidden');
+            if (ra > 20) {
+                errBox?.classList.remove('hidden');
+                if (errTxt) errTxt.innerText = 'Maksimal RA harian adalah 20!';
+            } else {
+                errBox?.classList.add('hidden');
+            }
+        }
+    }
+
+    async function handleTrainerReportSubmit(e) {
+        e.preventDefault();
+        if (!selectedTrainer) {
+            showToast('Silakan pilih Nama Trainer Anda terlebih dahulu di bagian atas!', 'warning');
+            document.getElementById('selectActiveTrainer')?.focus();
+            return;
+        }
+
+        const date = document.getElementById('formReportDate').value;
+        const points = parseNum(document.getElementById('formPoints').value);
+        const bundling = parseInt(document.getElementById('formBundling').value, 10) || 0;
+        const conduct = parseInt(document.getElementById('formConduct').value, 10) || 0;
+        const ra = parseInt(document.getElementById('formRA').value, 10) || 0;
+        const maint = document.getElementById('formCheckMaint').checked;
+        const followupGO = document.getElementById('formCheckFollowupGO').checked;
+
+        if (conduct < 5 && ra < 1) {
+            showToast('SOP Wajib: Jika melatih kurang dari 5 sesi, wajib mengisi minimal 1 RA!', 'warning');
+            return;
+        }
+        if (ra < 0 || ra > 20) {
+            showToast('Jumlah RA harus di antara 0 sampai 20!', 'warning');
+            return;
+        }
+
+        const btn = document.getElementById('btnSubmitDailyReport');
+        if (btn) btn.disabled = true;
+
+        const payload = {
+            id: `${Date.now()}_${Math.floor(Math.random() * 10000)}`,
+            date,
+            trainer: selectedTrainer,
+            points,
+            bundling,
+            conduct,
+            ra,
+            maint,
+            followupGO,
+            synced: true
+        };
+
+        allActivities.push(payload);
+        localStorage.setItem('FTL_COACH_PORTAL_DATA', JSON.stringify(allActivities));
+        renderAllViews();
+
+        const successBanner = document.getElementById('postSubmitSuccessBanner');
+        const successText = document.getElementById('postSubmitSuccessText');
+        if (successBanner && successText) {
+            successText.innerText = `Tersimpan! +${points.toLocaleString('id-ID')} Poin & ${conduct} Conduct untuk ${selectedTrainer.split(' ')[0]}.`;
+            successBanner.classList.remove('hidden');
+        }
+
+        try {
+            await fetch(GOOGLE_SCRIPT_URL, {
+                method: 'POST',
+                mode: 'no-cors',
+                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                body: JSON.stringify(payload)
             });
-
-            const achievers = standings
-                .filter(s => s.points >= weeklyTarget)
-                .sort((a, b) => b.points - a.points);
-
-            const cleanSelected = String(selectedTrainer || '').trim();
-            const isSelectedPT = cleanSelected && cleanSelected.toLowerCase() !== 'manager';
-            const selectedStats = isSelectedPT
-                ? standings.find(s => s.name.toLowerCase() === cleanSelected.toLowerCase())
-                : null;
-
-            if (selectedStats && selectedStats.points >= weeklyTarget) {
-                const pct = Math.round((selectedStats.points / weeklyTarget) * 100);
-                if (tagEl) tagEl.innerText = 'Kategori Mingguan: Sesuai Target';
-                textEl.innerHTML = `Apresiasi luar biasa untuk <span class="text-amber-300 font-extrabold">${selectedStats.name}</span>! Capaian Anda (<span class="text-emerald-300 font-extrabold">${selectedStats.points.toLocaleString('id-ID')} Poin</span>) telah <span class="text-emerald-300 font-bold underline decoration-emerald-400/60">SESUAI &amp; MELAMPAUI TARGET</span> kategori mingguan (${pct}%). Pertahankan konsistensi juara!`;
-            } else if (achievers.length > 0) {
-                if (tagEl) tagEl.innerText = 'Apresiasi Target Mingguan';
-                const extraNote = selectedStats
-                    ? ` <span class="text-amber-300 font-semibold">(Anda kurang ${(weeklyTarget - selectedStats.points).toLocaleString('id-ID')} Poin lagi untuk menyusul!)</span>`
-                    : '';
-                textEl.innerHTML = `Apresiasi tinggi untuk <span class="text-emerald-300 font-extrabold">${achievers.length} Trainer</span> yang kategori mingguannya sudah <span class="text-amber-300 font-extrabold">SESUAI TARGET</span> minggu ini:${extraNote}`;
-            } else {
-                if (tagEl) tagEl.innerText = 'Apresiasi & Target Mingguan';
-                textEl.innerHTML = `Semangat mengejar kategori <span class="text-amber-300 font-extrabold">Sesuai Target Mingguan (${weeklyTarget.toLocaleString('id-ID')} Poin)</span>! Apresiasi penuh menanti setiap trainer yang menembus target minggu ke-${weekNum}.`;
-            }
-
-            if (badgesEl) {
-                if (achievers.length > 0) {
-                    badgesEl.innerHTML = achievers.slice(0, 4).map(a => {
-                        const firstName = a.name.split(' ')[0];
-                        const isMe = isSelectedPT && a.name.toLowerCase() === cleanSelected.toLowerCase();
-                        return `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-extrabold ${isMe ? 'bg-emerald-400 text-black shadow' : 'bg-white/10 text-amber-200 border border-amber-400/30'}">
-                            <i class="fa-solid fa-star text-[9px] ${isMe ? 'text-black' : 'text-amber-400'}"></i>
-                            ${firstName} (${a.points.toLocaleString('id-ID')})
-                        </span>`;
-                    }).join('') + (achievers.length > 4 ? `<span class="text-[10px] font-bold text-emerald-300 px-1.5">+${achievers.length - 4} lainnya</span>` : '');
-                } else {
-                    badgesEl.innerHTML = '';
-                }
-            }
+            showToast(`Laporan ${selectedTrainer} berhasil dikirim & masuk Klasemen Live!`, 'success');
+        } catch (err) {
+            showToast('Laporan tersimpan lokal, akan disinkronkan saat koneksi stabil.', 'warning');
+        } finally {
+            if (btn) btn.disabled = false;
+            document.getElementById('formPoints').value = '';
+            document.getElementById('formBundling').value = '';
+            document.getElementById('formConduct').value = '';
+            document.getElementById('formRA').value = '';
+            document.getElementById('formCheckMaint').checked = false;
+            document.getElementById('formCheckFollowupGO').checked = false;
+            validateSopRA();
         }
+    }
 
-        function resetDashboardDisplay() {
-            const setText = (id, text) => {
-                const el = document.getElementById(id);
-                if (el) el.innerText = text;
-            };
+    // === SINKRONISASI DATA CLOUD GOOGLE SHEETS ===
+    async function syncCloudData(isSilent = false) {
+        const icon = document.getElementById('refreshIcon');
+        const badge = document.getElementById('cloudStatusBadge');
+        const syncText = document.getElementById('lastSyncText');
+        if (icon) icon.classList.add('fa-spin');
 
-            const inputDisp = document.getElementById('inputTrainerDisplay');
-            if (inputDisp) inputDisp.value = "";
+        try {
+            const sep = GOOGLE_SCRIPT_URL.includes('?') ? '&' : '?';
+            const res = await fetch(`${GOOGLE_SCRIPT_URL}${sep}type=trainer_stats&t=${Date.now()}`, {
+                method: 'GET',
+                redirect: 'follow'
+            });
+            const rawList = await res.json();
 
-            setText('summaryTrainerName', 'Silakan Pilih Nama Trainer di Atas');
-            setText('summaryCurrentTierBadge', 'FC (Flat Rate)');
-            setText('summaryTotalPoints', '0 Poin');
-            setText('summaryTotalBundling', '0 Unit');
-            setText('summaryTotalConduct', '0 Sesi');
-            setText('summaryAvgRA', '0 / 20 RA');
-            setText('summaryTotalCommission', 'Rp 0');
-            setText('summaryPointCommDetail', '0 Poin × Rp 1.000');
-            setText('summaryPointCommAmount', 'Rp 0');
-            setText('summaryFeeBracketInfo', 'Tier: FC (Rp 0/Sesi)');
-            setText('summaryConductCommAmount', 'Rp 0');
-            setText('summaryBracketNextGoal', 'Kejar > 700 Poin untuk buka Tier Fee!');
-            setText('historyCountBadge', '0 Laporan');
-            updateWeeklyAppreciationBanner('');
+            if (Array.isArray(rawList)) {
+                const normalized = rawList
+                    .filter(r => r && (r.trainer || r.nama) && (r.date || r.tanggal))
+                    .map((r, idx) => ({
+                        id: String(r.id || `cloud_${idx}`),
+                        date: normalizeDateStr(r.date || r.tanggal),
+                        trainer: resolveRosterName(r.trainer || r.nama),
+                        points: parseNum(r.points !== undefined ? r.points : r.poin),
+                        bundling: parseInt(r.bundling, 10) || 0,
+                        conduct: parseInt(r.conduct, 10) || 0,
+                        ra: parseInt(r.ra, 10) || 0,
+                        maint: Boolean(r.maint),
+                        followupGO: Boolean(r.followupGO),
+                        synced: true
+                    }));
 
-            const tbody = document.getElementById('trainerHistoryBody');
-            if (tbody) {
-                tbody.innerHTML = `<tr><td colspan="6" class="py-5 text-center text-gray-500 text-xs">Pilih nama trainer untuk melihat riwayat laporan bulan ini.</td></tr>`;
-            }
-        }
+                allActivities = normalized;
+                localStorage.setItem('FTL_COACH_PORTAL_DATA', JSON.stringify(allActivities));
+                renderAllViews();
 
-        function onTrainerChange(trainerName) {
-            const cleanName = String(trainerName || '').trim();
-            if (!cleanName) {
-                resetDashboardDisplay();
-                return;
-            }
-            const inputDisp = document.getElementById('inputTrainerDisplay');
-            if (inputDisp) inputDisp.value = cleanName;
-            renderTrainerDashboard(cleanName);
-        }
-
-        async function flushPendingQueue() {
-            const queue = getPendingQueue();
-            if (!queue.length) return;
-
-            const remaining = [];
-            for (const entry of queue) {
-                try {
-                    await fetch(GOOGLE_SCRIPT_URL, {
-                        method: 'POST',
-                        mode: 'no-cors',
-                        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                        body: JSON.stringify(entry)
-                    });
-                } catch (err) {
-                    remaining.push(entry);
-                }
-            }
-            savePendingQueue(remaining);
-        }
-
-        async function syncTrainerData(isManual = false) {
-            if (isSyncing) return;
-            isSyncing = true;
-
-            const syncIcon = document.getElementById('syncIcon');
-            const badge = document.getElementById('statusSyncBadge');
-            const lastTimeEl = document.getElementById('lastSyncTimeText');
-
-            if (syncIcon) syncIcon.classList.add('fa-spin');
-            if (badge && isManual) {
-                badge.innerHTML = `<span class="inline-flex items-center text-violet-300 font-bold bg-violet-950/60 border border-violet-700/50 px-3 py-1 rounded-full"><i class="fa-solid fa-spinner fa-spin mr-1.5"></i> Menyinkronkan Cloud...</span>`;
-            }
-
-            try {
-                await flushPendingQueue();
-
-                const sep = GOOGLE_SCRIPT_URL.includes('?') ? '&' : '?';
-                const response = await fetch(`${GOOGLE_SCRIPT_URL}${sep}type=trainer_stats&t=${Date.now()}`, {
-                    method: 'GET',
-                    redirect: 'follow'
-                });
-
-                const rawText = await response.text();
-                const parsed = JSON.parse(rawText);
-                const cloudItems = Array.isArray(parsed)
-                    ? parsed
-                    : (parsed && Array.isArray(parsed.trainerData) ? parsed.trainerData : []);
-
-                cachedCloudData = mergeCloudAndPendingData(cloudItems);
-                try {
-                    localStorage.setItem(CACHE_STORAGE_KEY, JSON.stringify(cachedCloudData));
-                } catch (e) {}
-
-                const now = new Date();
-                const hh = String(now.getHours()).padStart(2, '0');
-                const mm = String(now.getMinutes()).padStart(2, '0');
-                const ss = String(now.getSeconds()).padStart(2, '0');
-
+                const nowStr = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+                if (syncText) syncText.innerText = `Sync: ${nowStr} WIB`;
                 if (badge) {
-                    badge.innerHTML = `<span class="inline-flex items-center text-emerald-300 font-bold bg-emerald-950/70 border border-emerald-700/60 px-3 py-1 rounded-full"><i class="fa-solid fa-cloud-check mr-1.5 text-emerald-400"></i> Cloud Terhubung</span>`;
+                    badge.className = 'inline-flex items-center gap-1 bg-emerald-950/80 text-emerald-400 border border-emerald-700/60 px-2 py-0.5 rounded-full text-[10px] font-bold';
                 }
-                if (lastTimeEl) {
-                    lastTimeEl.innerText = `Terakhir sync: ${hh}:${mm}:${ss} WIB`;
+                if (!isSilent) {
+                    showToast('Data klasemen & riwayat berhasil disinkronkan dari Cloud!', 'success');
                 }
-
-                const activeTrainer = document.getElementById('selectTrainerHeader')?.value;
-                if (activeTrainer) {
-                    renderTrainerDashboard(activeTrainer);
-                } else {
-                    updateWeeklyAppreciationBanner('');
-                }
-
-                if (isManual) {
-                    showToast('Data performa berhasil disinkronkan dengan Cloud!', 'success');
-                }
-            } catch (err) {
-                if (badge) {
-                    badge.innerHTML = `<span class="inline-flex items-center text-amber-300 font-bold bg-amber-950/70 border border-amber-700/60 px-3 py-1 rounded-full"><i class="fa-solid fa-database mr-1.5"></i> Mode Cache Lokal</span>`;
-                }
-                if (isManual) {
-                    showToast('Koneksi Cloud tertunda. Menampilkan data tersimpan di perangkat.', 'warning');
-                }
-            } finally {
-                isSyncing = false;
-                if (syncIcon) syncIcon.classList.remove('fa-spin');
             }
+        } catch (err) {
+            if (!isSilent) {
+                showToast('Gagal memuat data terbaru dari Cloud. Menampilkan cache lokal.', 'warning');
+            }
+        } finally {
+            if (icon) icon.classList.remove('fa-spin');
         }
+    }
 
-        function renderTrainerDashboard(selectedTrainer) {
-            if (!selectedTrainer) {
-                resetDashboardDisplay();
-                return;
-            }
+    // === JAM REALTIME WIB & INISIALISASI PORTAL ===
+    function updateHeaderClock() {
+        const now = new Date();
+        const dStr = now.toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+        const tStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}:${String(now.getSeconds()).padStart(2, '0')} WIB`;
+        const mLabel = now.toLocaleDateString('id-ID', { month: 'long', year: 'numeric' });
 
-            const now = new Date();
-            const currentMonthPrefix = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
-            const targetNameLower = selectedTrainer.trim().toLowerCase();
+        const dEl = document.getElementById('headerDateText');
+        const cEl = document.getElementById('headerClockText');
+        const pEl = document.getElementById('activePeriodLabel');
+        if (dEl) dEl.innerText = dStr;
+        if (cEl) cEl.innerText = tStr;
+        if (pEl) pEl.innerText = mLabel;
+    }
 
-            const trainerLogs = cachedCloudData
-                .filter(item => {
-                    const itemName = String(item.trainer || item.nama || '').trim().toLowerCase();
-                    const itemDate = normalizeDateYMD(item.date || item.tanggal);
-                    return itemName === targetNameLower && itemDate.startsWith(currentMonthPrefix);
-                })
-                .sort((a, b) => {
-                    const da = normalizeDateYMD(a.date || a.tanggal);
-                    const db = normalizeDateYMD(b.date || b.tanggal);
-                    return db.localeCompare(da);
-                });
-
-            const totalPoints = trainerLogs.reduce((a, b) => a + parseSafeNumber(b.points), 0);
-            const totalBundling = trainerLogs.reduce((a, b) => a + (parseInt(b.bundling, 10) || 0), 0);
-            const totalConduct = trainerLogs.reduce((a, b) => a + (parseInt(b.conduct, 10) || 0), 0);
-            const totalRA = trainerLogs.reduce((a, b) => a + (parseInt(b.ra, 10) || 0), 0);
-            const avgRA = trainerLogs.length ? (totalRA / trainerLogs.length).toFixed(1) : 0;
-
-            const comm = calculateSmartCoachCommission(totalPoints, totalConduct);
-
-            let nextGoalText = "";
-            if (totalPoints < 700) {
-                nextGoalText = "Kejar +" + (700 - totalPoints).toLocaleString('id-ID') + " Poin lagi untuk capai Tier NC (700 Poin)!";
-            } else if (totalPoints < 1600) {
-                if (totalConduct < 70) {
-                    nextGoalText = "Kejar +" + (70 - totalConduct) + " Sesi lagi untuk Tier NC1 (Rp 20.000/Sesi)!";
-                } else if (totalConduct <= 110) {
-                    nextGoalText = "Kejar +" + (111 - totalConduct) + " Sesi untuk NC2 (Rp 35.000) atau +" + (1600 - totalPoints).toLocaleString('id-ID') + " Poin untuk VC1!";
-                } else {
-                    nextGoalText = "Kejar +" + (1600 - totalPoints).toLocaleString('id-ID') + " Poin lagi untuk naik ke Tier VC2 (Rp 50.000/Sesi)!";
-                }
-            } else if (totalPoints < 2000) {
-                if (totalConduct < 70) {
-                    nextGoalText = "Kejar +" + (70 - totalConduct) + " Sesi lagi untuk Tier VC1 (Rp 35.000/Sesi)!";
-                } else if (totalConduct <= 110) {
-                    nextGoalText = "Kejar +" + (111 - totalConduct) + " Sesi untuk VC2 (Rp 50.000) atau +" + (2000 - totalPoints).toLocaleString('id-ID') + " Poin untuk WC1!";
-                } else {
-                    nextGoalText = "Kejar +" + (2000 - totalPoints).toLocaleString('id-ID') + " Poin lagi untuk naik ke Tier WC2 (Rp 75.000/Sesi)!";
-                }
-            } else if (totalPoints < 2300) {
-                if (totalConduct < 70) {
-                    nextGoalText = "Kejar +" + (70 - totalConduct) + " Sesi lagi untuk Tier WC1 (Rp 45.000/Sesi)!";
-                } else if (totalConduct <= 110) {
-                    nextGoalText = "Kejar +" + (111 - totalConduct) + " Sesi untuk WC2 (Rp 75.000) atau +" + (2300 - totalPoints).toLocaleString('id-ID') + " Poin untuk XC1!";
-                } else {
-                    nextGoalText = "Kejar +" + (2300 - totalPoints).toLocaleString('id-ID') + " Poin lagi untuk naik ke Tier XC2 (Rp 82.000/Sesi)!";
-                }
-            } else if (totalPoints < 2700) {
-                if (totalConduct < 70) {
-                    nextGoalText = "Kejar +" + (70 - totalConduct) + " Sesi untuk XC1 (Rp 50.000) atau +" + (2700 - totalPoints).toLocaleString('id-ID') + " Poin untuk YC0!";
-                } else if (totalConduct <= 110) {
-                    nextGoalText = "Kejar +" + (111 - totalConduct) + " Sesi untuk XC2 (Rp 82.000) atau +" + (2700 - totalPoints).toLocaleString('id-ID') + " Poin untuk YC!";
-                } else {
-                    nextGoalText = "Kejar +" + (2700 - totalPoints).toLocaleString('id-ID') + " Poin lagi untuk naik ke Tier YC1 (Rp 88.000/Sesi)!";
-                }
-            } else if (totalPoints < 3500) {
-                if (totalConduct < 100) {
-                    nextGoalText = "Kejar +" + (100 - totalConduct) + " Sesi untuk YC1 (Rp 88.000) atau +" + (3500 - totalPoints).toLocaleString('id-ID') + " Poin untuk ZC0!";
-                } else {
-                    nextGoalText = "Kejar +" + (3500 - totalPoints).toLocaleString('id-ID') + " Poin lagi untuk naik ke Tier ZC1 (Rp 92.000/Sesi)!";
-                }
-            } else if (totalPoints < 4700) {
-                if (totalConduct < 100) {
-                    nextGoalText = "Kejar +" + (100 - totalConduct) + " Sesi untuk ZC1 (Rp 92.000) atau +" + (4700 - totalPoints).toLocaleString('id-ID') + " Poin untuk AC!";
-                } else {
-                    nextGoalText = "Kejar +" + (4700 - totalPoints).toLocaleString('id-ID') + " Poin lagi untuk Tier Tertinggi AC (Rp 95.000/Sesi)!";
-                }
-            } else {
-                nextGoalText = "Selamat! Anda di Tier Tertinggi AC (Rp 95.000/Sesi)! 🔥";
-            }
-
-            const feeSubText = (comm.feePerSession === 0 && totalPoints >= 700 && totalConduct < 70)
-                ? "Tier: " + comm.code + " (Rp 0/Sesi • Min. 70 Sesi)"
-                : "Tier: " + comm.code + " (Rp " + comm.feePerSession.toLocaleString('id-ID') + "/Sesi)";
-
-            document.getElementById('summaryTrainerName').innerText = selectedTrainer;
-            document.getElementById('summaryCurrentTierBadge').innerText = comm.code + " (Rp " + comm.feePerSession.toLocaleString('id-ID') + "/Sesi)";
-            document.getElementById('summaryTotalPoints').innerText = totalPoints.toLocaleString('id-ID') + " Poin";
-            document.getElementById('summaryTotalBundling').innerText = totalBundling + " Unit";
-            document.getElementById('summaryTotalConduct').innerText = totalConduct + " Sesi";
-            document.getElementById('summaryAvgRA').innerText = avgRA + " / 20 RA";
-
-            document.getElementById('summaryTotalCommission').innerText = "Rp " + comm.totalCommission.toLocaleString('id-ID');
-            document.getElementById('summaryPointCommDetail').innerText = totalPoints.toLocaleString('id-ID') + " Poin × Rp 1.000";
-            document.getElementById('summaryPointCommAmount').innerText = "Rp " + comm.pointCommission.toLocaleString('id-ID');
-            document.getElementById('summaryFeeBracketInfo').innerText = feeSubText;
-            document.getElementById('summaryConductCommAmount').innerText = "Rp " + comm.conductCommission.toLocaleString('id-ID');
-            document.getElementById('summaryBracketNextGoal').innerText = nextGoalText;
-            updateWeeklyAppreciationBanner(selectedTrainer);
-
-            // Perbarui badge & tabel riwayat laporan bulan ini
-            const historyBadge = document.getElementById('historyCountBadge');
-            if (historyBadge) {
-                historyBadge.innerText = `${trainerLogs.length} Laporan`;
-            }
-
-            const tbody = document.getElementById('trainerHistoryBody');
-            if (tbody) {
-                if (trainerLogs.length === 0) {
-                    tbody.innerHTML = `<tr><td colspan="6" class="py-5 text-center text-gray-500 text-xs">Belum ada laporan tercatat untuk bulan ini.</td></tr>`;
-                } else {
-                    tbody.innerHTML = trainerLogs.map(log => {
-                        const dt = normalizeDateYMD(log.date || log.tanggal) || '-';
-                        const pts = parseSafeNumber(log.points);
-                        const bnd = parseInt(log.bundling, 10) || 0;
-                        const cnd = parseInt(log.conduct, 10) || 0;
-                        const ra = parseInt(log.ra, 10) || 0;
-                        const isPending = log._syncStatus === 'pending';
-                        const statusHtml = isPending
-                            ? `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-950/80 text-amber-300 border border-amber-700/60"><i class="fa-solid fa-clock mr-1"></i> Antrean Lokal</span>`
-                            : `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-950/80 text-emerald-300 border border-emerald-700/60"><i class="fa-solid fa-cloud-check mr-1"></i> Tersinkron</span>`;
-
-                        return `
-                            <tr class="hover:bg-white/[0.03] transition">
-                                <td class="py-3 px-3 font-mono font-semibold text-gray-200 whitespace-nowrap">${dt}</td>
-                                <td class="py-3 px-3 text-right font-extrabold text-amber-400 whitespace-nowrap">${pts.toLocaleString('id-ID')}</td>
-                                <td class="py-3 px-3 text-right font-bold text-emerald-400 whitespace-nowrap">${bnd} Unit</td>
-                                <td class="py-3 px-3 text-right font-bold text-violet-300 whitespace-nowrap">${cnd} Sesi</td>
-                                <td class="py-3 px-3 text-right font-semibold text-pink-300 whitespace-nowrap">${ra} / 20</td>
-                                <td class="py-3 px-3 text-center whitespace-nowrap">${statusHtml}</td>
-                            </tr>
-                        `;
-                    }).join('');
-                }
-            }
+    (function initCoachPortal() {
+        const dateInput = document.getElementById('formReportDate');
+        if (dateInput && !dateInput.value) {
+            dateInput.value = localDateStr();
         }
-
-        function validateForm() {
-            const conductInput = parseInt(document.getElementById('inputConduct').value) || 0;
-            const raInput = parseInt(document.getElementById('inputRA').value) || 0;
-            const conductWarning = document.getElementById('conductWarning');
-            const raWarning = document.getElementById('raWarning');
-            const raWarningText = document.getElementById('raWarningText');
-
-            if (conductInput < 5) {
-                conductWarning.classList.remove('hidden');
-                if (raInput < 1) {
-                    raWarning.classList.remove('hidden');
-                    raWarningText.innerText = "Melatih < 5 sesi, Anda WAJIB mengisi minimal 1 RA!";
-                } else if (raInput > 20) {
-                    raWarning.classList.remove('hidden');
-                    raWarningText.innerText = "Maksimal RA harian adalah 20!";
-                } else {
-                    raWarning.classList.add('hidden');
-                }
-            } else {
-                conductWarning.classList.add('hidden');
-                if (raInput > 20) {
-                    raWarning.classList.remove('hidden');
-                    raWarningText.innerText = "Maksimal RA harian adalah 20!";
-                } else {
-                    raWarning.classList.add('hidden');
-                }
-            }
-
-            document.getElementById('raCounter').innerText = `${raInput} / 20 RA`;
-        }
-
-        document.getElementById('trainerActivityForm').addEventListener('submit', async function(e) {
-            e.preventDefault();
-
-            const selectedTrainer = document.getElementById('selectTrainerHeader').value;
-            if (!selectedTrainer) {
-                showToast("Harap pilih nama trainer Anda pada dropdown di bagian paling atas terlebih dahulu!", "warning");
-                document.getElementById('selectTrainerHeader').focus();
-                return;
-            }
-
-            const conductVal = parseInt(document.getElementById('inputConduct').value) || 0;
-            const raVal = parseInt(document.getElementById('inputRA').value) || 0;
-
-            if (conductVal < 5 && raVal < 1) {
-                showToast("PERINGATAN: Karena jumlah melatih kurang dari 5 sesi, Anda wajib menginput minimal 1 RA!", "warning");
-                return;
-            }
-
-            if (raVal < 0 || raVal > 20) {
-                showToast("PERINGATAN: Jumlah RA harian harus berada di antara 0 sampai 20!", "warning");
-                return;
-            }
-
-            const btnSubmit = document.getElementById('btnSubmit');
-            btnSubmit.disabled = true;
-            btnSubmit.innerHTML = `<i class="fa-solid fa-spinner fa-spin mr-2"></i> Mengirim Laporan...`;
-
-            const maintChecked = document.getElementById('taskMaint').checked;
-            const followupChecked = document.getElementById('taskFollowupGO').checked;
-
-            const newEntry = {
-                id: `${Date.now()}_${Math.floor(Math.random() * 1000)}`,
-                trainer: selectedTrainer,
-                date: document.getElementById('inputDate').value,
-                points: parseFloat(document.getElementById('inputPoints').value) || 0,
-                bundling: parseInt(document.getElementById('inputBundling').value) || 0,
-                conduct: conductVal,
-                ra: raVal,
-                maint: maintChecked,
-                followupGO: followupChecked,
-                tasks: {
-                    maint: maintChecked,
-                    followupGO: followupChecked
-                },
-                submittedAt: new Date().toISOString()
-            };
-
-            let sentToCloud = false;
-            try {
-                await fetch(GOOGLE_SCRIPT_URL, {
-                    method: 'POST',
-                    mode: 'no-cors',
-                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                    body: JSON.stringify(newEntry)
-                });
-                sentToCloud = true;
-            } catch(err) {
-                console.error("Gagal sync cloud, menyimpan ke antrean lokal:", err);
-                const queue = getPendingQueue();
-                queue.push(newEntry);
-                savePendingQueue(queue);
-            }
-
-            cachedCloudData = mergeCloudAndPendingData([
-                ...cachedCloudData,
-                { ...newEntry, _syncStatus: sentToCloud ? 'cloud' : 'pending' }
-            ]);
-            try {
-                localStorage.setItem(CACHE_STORAGE_KEY, JSON.stringify(cachedCloudData));
-            } catch (e) {}
-            renderTrainerDashboard(selectedTrainer);
-
-            if (sentToCloud) {
-                showToast('Laporan Harian Berhasil Terkirim & Tersinkron ke Cloud!', 'success');
-            } else {
-                showToast('Koneksi internet terganggu. Laporan disimpan sementara di perangkat dan akan otomatis terkirim saat koneksi pulih.', 'warning');
-            }
-
-            this.reset();
-            setTodayReportDate();
-            btnSubmit.disabled = false;
-            btnSubmit.innerHTML = `<i class="fa-solid fa-paper-plane mr-2"></i> Kirim Laporan Harian`;
-            document.getElementById('inputTrainerDisplay').value = selectedTrainer;
-            document.getElementById('raCounter').innerText = "0 / 20 RA";
-            document.getElementById('conductWarning').classList.add('hidden');
-            document.getElementById('raWarning').classList.add('hidden');
-
-            setTimeout(() => {
-                syncTrainerData(false);
-            }, 1800);
-        });
-
-        // Saat web dibuka / di-refresh, selalu reset ke "-- Pilih Nama Trainer --"
-        function initializeCleanTrainerState() {
-            try { localStorage.removeItem('ftl_last_trainer'); } catch (e) {}
-            const sel = document.getElementById('selectTrainerHeader');
-            if (sel) sel.value = "";
-            resetDashboardDisplay();
-        }
-
-        initializeCleanTrainerState();
-        window.addEventListener('pageshow', () => {
-            const sel = document.getElementById('selectTrainerHeader');
-            if (sel && !sel.value) {
-                resetDashboardDisplay();
-            }
-        });
-
-        // Sinkronisasi awal, auto-sync tiap 30 detik, dan sinkronisasi otomatis saat tab aktif kembali
-        syncTrainerData(true);
-        setInterval(() => syncTrainerData(false), 30000);
-        document.addEventListener('visibilitychange', () => {
-            if (!document.hidden) syncTrainerData(false);
-        });
-
-        function updateTrainerClock() {
-            const now = new Date();
-            const optionsDate = { weekday: 'long', day: 'numeric', month: 'short', year: 'numeric' };
-            const dateStr = now.toLocaleDateString('id-ID', optionsDate);
-            
-            const hours = String(now.getHours()).padStart(2, '0');
-            const minutes = String(now.getMinutes()).padStart(2, '0');
-            const seconds = String(now.getSeconds()).padStart(2, '0');
-            const timeStr = `${hours}:${minutes}:${seconds} WIB`;
-            
-            const dateElem = document.getElementById('realtimeDateTrainer');
-            const clockElem = document.getElementById('realtimeClockTrainer');
-            
-            if (dateElem) dateElem.innerText = dateStr;
-            if (clockElem) clockElem.innerText = timeStr;
-        }
-
-        updateTrainerClock();
-        setInterval(updateTrainerClock, 1000);
-    </script>
+        populateTrainerDropdown();
+        validateSopRA();
+        updateHeaderClock();
+        setInterval(updateHeaderClock, 1000);
+        switchPortalTab('input');
+        renderAllViews();
+        syncCloudData(true);
+    })();
+</script>
 </body>
 </html>
