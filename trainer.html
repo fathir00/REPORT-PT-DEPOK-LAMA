@@ -57,6 +57,27 @@
     <!-- TOAST NOTIFICATION CONTAINER (PENGGANTI ALERT) -->
     <div id="toastContainer" class="fixed bottom-5 right-5 z-[10000] flex flex-col gap-2 max-w-sm pointer-events-none"></div>
 
+    <!-- BANNER APRESIASI KATEGORI TARGET MINGGUAN (TEPAT DI ATAS HEADER) -->
+    <div id="weeklyAppreciationBanner" class="bg-gradient-to-r from-amber-950/90 via-[#181533] to-emerald-950/90 border-b border-amber-400/30 text-white relative overflow-hidden">
+        <div class="max-w-4xl mx-auto px-4 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div class="flex items-start sm:items-center gap-2.5 min-w-0">
+                <div class="w-8 h-8 rounded-xl bg-amber-400/15 border border-amber-400/40 flex items-center justify-center text-amber-300 shrink-0 shadow-inner">
+                    <i class="fa-solid fa-trophy text-sm"></i>
+                </div>
+                <div class="min-w-0 flex-1">
+                    <div class="flex flex-wrap items-center gap-1.5">
+                        <span id="weeklyAppreciationTag" class="bg-amber-400 text-black text-[9px] font-black px-2 py-0.5 rounded-full uppercase tracking-wider">Apresiasi Target Mingguan</span>
+                        <span id="weeklyAppreciationWeekBadge" class="text-[10px] font-bold text-emerald-300 bg-emerald-950/80 border border-emerald-500/30 px-2 py-0.5 rounded-full">Minggu ke-1 &bull; Target 600 Poin</span>
+                    </div>
+                    <p id="weeklyAppreciationText" class="text-xs font-semibold text-gray-100 mt-1 leading-snug">
+                        Memuat evaluasi apresiasi kategori mingguan sesuai target...
+                    </p>
+                </div>
+            </div>
+            <div id="weeklyAppreciationBadges" class="flex flex-wrap items-center gap-1.5 sm:justify-end shrink-0"></div>
+        </div>
+    </div>
+
     <!-- Header Trainer (Selaras dengan Dashboard Manager) -->
     <header class="bg-[#0d0f18]/90 backdrop-blur-md text-white sticky top-0 z-50 border-b border-white/[0.06]">
         <div class="max-w-4xl mx-auto px-4 py-3.5 flex flex-wrap justify-between items-center gap-3">
@@ -454,60 +475,202 @@
             return Array.from(map.values());
         }
 
-        function calculateSmartCoachCommission(points, conduct) {
-            let feePerSession = 0;
-            let code = "FC";
+        function parseSafeNumber(val) {
+            if (typeof val === "number") return isNaN(val) ? 0 : val;
+            if (val === null || val === undefined) return 0;
+            let s = String(val).replace(/^'+/, '').trim();
+            if (!s) return 0;
+            if (s.includes(".") && s.includes(",")) {
+                s = s.replace(/\./g, "").replace(",", ".");
+            } else if (/^\d{1,3}(\.\d{3})+$/.test(s)) {
+                s = s.replace(/\./g, "");
+            } else if (s.includes(",")) {
+                s = s.replace(",", ".");
+            }
+            const num = parseFloat(s);
+            return isNaN(num) ? 0 : num;
+        }
 
-            if (points >= 4700) {
+        function calculateSmartCoachCommission(points, conduct) {
+            const pts = parseSafeNumber(points);
+            const cnd = parseInt(conduct, 10) || 0;
+            let code = "FC";
+            let feePerSession = 0;
+
+            if (pts >= 4700) {
                 code = "AC";
                 feePerSession = 95000;
-            } else if (points >= 3500) {
-                if (conduct >= 100) { code = "ZC1"; feePerSession = 92000; }
+            } else if (pts >= 3500) {
+                if (cnd >= 100) { code = "ZC1"; feePerSession = 92000; }
                 else { code = "ZC0"; feePerSession = 60000; }
-            } else if (points >= 2700) {
-                if (conduct >= 100) { code = "YC1"; feePerSession = 88000; }
+            } else if (pts >= 2700) {
+                if (cnd >= 100) { code = "YC1"; feePerSession = 88000; }
                 else { code = "YC0"; feePerSession = 55000; }
-            } else if (points >= 2300) {
-                if (conduct > 110) { code = "XC2"; feePerSession = 82000; }
-                else if (conduct >= 70) { code = "XC1"; feePerSession = 50000; }
+            } else if (pts >= 2300) {
+                if (cnd > 110) { code = "XC2"; feePerSession = 82000; }
+                else if (cnd >= 70) { code = "XC1"; feePerSession = 50000; }
                 else { code = "XC0"; feePerSession = 35000; }
-            } else if (points >= 2000) {
-                if (conduct > 110) { code = "WC2"; feePerSession = 75000; }
-                else if (conduct >= 70) { code = "WC1"; feePerSession = 45000; }
+            } else if (pts >= 2000) {
+                if (cnd > 110) { code = "WC2"; feePerSession = 75000; }
+                else if (cnd >= 70) { code = "WC1"; feePerSession = 45000; }
                 else { code = "WC0"; feePerSession = 0; }
-            } else if (points >= 1600) {
-                if (conduct > 110) { code = "VC2"; feePerSession = 50000; }
-                else if (conduct >= 70) { code = "VC1"; feePerSession = 35000; }
+            } else if (pts >= 1600) {
+                if (cnd > 110) { code = "VC2"; feePerSession = 50000; }
+                else if (cnd >= 70) { code = "VC1"; feePerSession = 35000; }
                 else { code = "VC0"; feePerSession = 0; }
-            } else if (points >= 700) {
-                if (conduct > 110) { code = "NC2"; feePerSession = 35000; }
-                else if (conduct >= 70) { code = "NC1"; feePerSession = 20000; }
+            } else if (pts >= 700) {
+                if (cnd > 110) { code = "NC2"; feePerSession = 35000; }
+                else if (cnd >= 70) { code = "NC1"; feePerSession = 20000; }
                 else { code = "NC0"; feePerSession = 0; }
             } else {
                 code = "FC";
                 feePerSession = 0;
             }
 
-            const pointCommission = points * 1000;
-            const conductCommission = conduct * feePerSession;
+            const pointCommission = Math.round(pts * 1000);
+            const conductCommission = Math.round(cnd * feePerSession);
             const totalCommission = pointCommission + conductCommission;
 
-            return { feePerSession, code, pointCommission, conductCommission, totalCommission };
+            return {
+                code,
+                feePerSession,
+                pointCommission,
+                conductCommission,
+                totalCommission
+            };
+        }
+
+        // Hitung & tampilkan teks apresiasi kategori mingguan yang sudah sesuai target (sebelum header)
+        function updateWeeklyAppreciationBanner(selectedTrainer = '') {
+            const tagEl = document.getElementById('weeklyAppreciationTag');
+            const weekBadgeEl = document.getElementById('weeklyAppreciationWeekBadge');
+            const textEl = document.getElementById('weeklyAppreciationText');
+            const badgesEl = document.getElementById('weeklyAppreciationBadges');
+            if (!textEl || !weekBadgeEl) return;
+
+            const now = new Date();
+            const currentMonthPrefix = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+            const weekNum = Math.min(5, Math.max(1, Math.ceil(now.getDate() / 7)));
+            const monthlySobTarget = 3000;
+            const weeklyTarget = Math.round((monthlySobTarget / 5) * weekNum);
+
+            weekBadgeEl.innerText = `Minggu ke-${weekNum} • Target ${weeklyTarget.toLocaleString('id-ID')} Poin`;
+
+            // Ambil daftar trainer aktif dari dropdown (kecuali opsi kosong & Manager)
+            const selectEl = document.getElementById('selectTrainerHeader');
+            const trainerNames = selectEl
+                ? Array.from(selectEl.options)
+                    .map(opt => String(opt.value || '').trim())
+                    .filter(val => val && val.toLowerCase() !== 'manager')
+                : [];
+
+            // Hitung total poin bulan berjalan masing-masing trainer
+            const standings = trainerNames.map(name => {
+                const lower = name.toLowerCase();
+                const pts = cachedCloudData
+                    .filter(item => {
+                        const itemName = String(item.trainer || item.nama || '').trim().toLowerCase();
+                        const itemDate = normalizeDateYMD(item.date || item.tanggal);
+                        return itemName === lower && itemDate.startsWith(currentMonthPrefix);
+                    })
+                    .reduce((sum, row) => sum + parseSafeNumber(row.points), 0);
+                return { name, points: pts };
+            });
+
+            const achievers = standings
+                .filter(s => s.points >= weeklyTarget)
+                .sort((a, b) => b.points - a.points);
+
+            const cleanSelected = String(selectedTrainer || '').trim();
+            const isSelectedPT = cleanSelected && cleanSelected.toLowerCase() !== 'manager';
+            const selectedStats = isSelectedPT
+                ? standings.find(s => s.name.toLowerCase() === cleanSelected.toLowerCase())
+                : null;
+
+            if (selectedStats && selectedStats.points >= weeklyTarget) {
+                const pct = Math.round((selectedStats.points / weeklyTarget) * 100);
+                if (tagEl) tagEl.innerText = 'Kategori Mingguan: Sesuai Target';
+                textEl.innerHTML = `Apresiasi luar biasa untuk <span class="text-amber-300 font-extrabold">${selectedStats.name}</span>! Capaian Anda (<span class="text-emerald-300 font-extrabold">${selectedStats.points.toLocaleString('id-ID')} Poin</span>) telah <span class="text-emerald-300 font-bold underline decoration-emerald-400/60">SESUAI &amp; MELAMPAUI TARGET</span> kategori mingguan (${pct}%). Pertahankan konsistensi juara!`;
+            } else if (achievers.length > 0) {
+                if (tagEl) tagEl.innerText = 'Apresiasi Target Mingguan';
+                const extraNote = selectedStats
+                    ? ` <span class="text-amber-300 font-semibold">(Anda kurang ${(weeklyTarget - selectedStats.points).toLocaleString('id-ID')} Poin lagi untuk menyusul!)</span>`
+                    : '';
+                textEl.innerHTML = `Apresiasi tinggi untuk <span class="text-emerald-300 font-extrabold">${achievers.length} Trainer</span> yang kategori mingguannya sudah <span class="text-amber-300 font-extrabold">SESUAI TARGET</span> minggu ini:${extraNote}`;
+            } else {
+                if (tagEl) tagEl.innerText = 'Apresiasi & Target Mingguan';
+                textEl.innerHTML = `Semangat mengejar kategori <span class="text-amber-300 font-extrabold">Sesuai Target Mingguan (${weeklyTarget.toLocaleString('id-ID')} Poin)</span>! Apresiasi penuh menanti setiap trainer yang menembus target minggu ke-${weekNum}.`;
+            }
+
+            if (badgesEl) {
+                if (achievers.length > 0) {
+                    badgesEl.innerHTML = achievers.slice(0, 4).map(a => {
+                        const firstName = a.name.split(' ')[0];
+                        const isMe = isSelectedPT && a.name.toLowerCase() === cleanSelected.toLowerCase();
+                        return `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-extrabold ${isMe ? 'bg-emerald-400 text-black shadow' : 'bg-white/10 text-amber-200 border border-amber-400/30'}">
+                            <i class="fa-solid fa-star text-[9px] ${isMe ? 'text-black' : 'text-amber-400'}"></i>
+                            ${firstName} (${a.points.toLocaleString('id-ID')})
+                        </span>`;
+                    }).join('') + (achievers.length > 4 ? `<span class="text-[10px] font-bold text-emerald-300 px-1.5">+${achievers.length - 4} lainnya</span>` : '');
+                } else {
+                    badgesEl.innerHTML = '';
+                }
+            }
+        }
+
+        function resetDashboardDisplay() {
+            const setText = (id, text) => {
+                const el = document.getElementById(id);
+                if (el) el.innerText = text;
+            };
+
+            const inputDisp = document.getElementById('inputTrainerDisplay');
+            if (inputDisp) inputDisp.value = "";
+
+            setText('summaryTrainerName', 'Silakan Pilih Nama Trainer di Atas');
+            setText('summaryCurrentTierBadge', 'FC (Flat Rate)');
+            setText('summaryTotalPoints', '0 Poin');
+            setText('summaryTotalBundling', '0 Unit');
+            setText('summaryTotalConduct', '0 Sesi');
+            setText('summaryAvgRA', '0 / 20 RA');
+            setText('summaryTotalCommission', 'Rp 0');
+            setText('summaryPointCommDetail', '0 Poin × Rp 1.000');
+            setText('summaryPointCommAmount', 'Rp 0');
+            setText('summaryFeeBracketInfo', 'Tier: FC (Rp 0/Sesi)');
+            setText('summaryConductCommAmount', 'Rp 0');
+            setText('summaryBracketNextGoal', 'Kejar > 700 Poin untuk buka Tier Fee!');
+            setText('historyCountBadge', '0 Laporan');
+            updateWeeklyAppreciationBanner('');
+
+            const tbody = document.getElementById('trainerHistoryBody');
+            if (tbody) {
+                tbody.innerHTML = `<tr><td colspan="6" class="py-5 text-center text-gray-500 text-xs">Pilih nama trainer untuk melihat riwayat laporan bulan ini.</td></tr>`;
+            }
+        }
+
+        function onTrainerChange(trainerName) {
+            const cleanName = String(trainerName || '').trim();
+            if (!cleanName) {
+                resetDashboardDisplay();
+                return;
+            }
+            const inputDisp = document.getElementById('inputTrainerDisplay');
+            if (inputDisp) inputDisp.value = cleanName;
+            renderTrainerDashboard(cleanName);
         }
 
         async function flushPendingQueue() {
-            const pending = getPendingQueue();
-            if (!pending.length) return;
+            const queue = getPendingQueue();
+            if (!queue.length) return;
 
             const remaining = [];
-            for (const entry of pending) {
+            for (const entry of queue) {
                 try {
-                    const { _syncStatus, ...cleanPayload } = entry;
                     await fetch(GOOGLE_SCRIPT_URL, {
                         method: 'POST',
                         mode: 'no-cors',
                         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                        body: JSON.stringify(cleanPayload)
+                        body: JSON.stringify(entry)
                     });
                 } catch (err) {
                     remaining.push(entry);
@@ -520,162 +683,154 @@
             if (isSyncing) return;
             isSyncing = true;
 
-            const badge = document.getElementById('statusSyncBadge');
             const syncIcon = document.getElementById('syncIcon');
+            const badge = document.getElementById('statusSyncBadge');
+            const lastTimeEl = document.getElementById('lastSyncTimeText');
+
             if (syncIcon) syncIcon.classList.add('fa-spin');
             if (badge && isManual) {
-                badge.innerHTML = `<span class="inline-flex items-center text-violet-300 font-bold bg-violet-950/60 border border-violet-700/50 px-3 py-1 rounded-full"><i class="fa-solid fa-spinner fa-spin mr-1.5"></i> Menyinkronkan data...</span>`;
+                badge.innerHTML = `<span class="inline-flex items-center text-violet-300 font-bold bg-violet-950/60 border border-violet-700/50 px-3 py-1 rounded-full"><i class="fa-solid fa-spinner fa-spin mr-1.5"></i> Menyinkronkan Cloud...</span>`;
             }
 
             try {
                 await flushPendingQueue();
 
-                const res = await fetch(`${GOOGLE_SCRIPT_URL}?type=trainer_stats&t=${Date.now()}`, {
+                const sep = GOOGLE_SCRIPT_URL.includes('?') ? '&' : '?';
+                const response = await fetch(`${GOOGLE_SCRIPT_URL}${sep}type=trainer_stats&t=${Date.now()}`, {
                     method: 'GET',
-                    redirect: 'follow',
-                    cache: 'no-store'
+                    redirect: 'follow'
                 });
-                const json = await res.json();
 
-                const extractedArray = Array.isArray(json)
-                    ? json
-                    : (Array.isArray(json?.data) ? json.data
-                    : (Array.isArray(json?.trainer_stats) ? json.trainer_stats
-                    : (Array.isArray(json?.activities) ? json.activities : null)));
+                const rawText = await response.text();
+                const parsed = JSON.parse(rawText);
+                const cloudItems = Array.isArray(parsed)
+                    ? parsed
+                    : (parsed && Array.isArray(parsed.trainerData) ? parsed.trainerData : []);
 
-                if (extractedArray) {
-                    const cloudSigs = new Set(extractedArray.map(item => getEntrySignature(item)));
-                    const stillPending = getPendingQueue().filter(item => !cloudSigs.has(getEntrySignature(item)));
-                    savePendingQueue(stillPending);
+                cachedCloudData = mergeCloudAndPendingData(cloudItems);
+                try {
+                    localStorage.setItem(CACHE_STORAGE_KEY, JSON.stringify(cachedCloudData));
+                } catch (e) {}
 
-                    cachedCloudData = mergeCloudAndPendingData(extractedArray);
-                    try {
-                        localStorage.setItem(CACHE_STORAGE_KEY, JSON.stringify(cachedCloudData));
-                    } catch (e) {}
+                const now = new Date();
+                const hh = String(now.getHours()).padStart(2, '0');
+                const mm = String(now.getMinutes()).padStart(2, '0');
+                const ss = String(now.getSeconds()).padStart(2, '0');
 
-                    const pendingCount = stillPending.length;
-                    if (badge) {
-                        if (pendingCount > 0) {
-                            badge.innerHTML = `<span class="inline-flex items-center text-amber-300 font-bold bg-amber-950/60 border border-amber-700/50 px-3 py-1 rounded-full"><i class="fa-solid fa-clock mr-1.5"></i> Cloud Connected (${extractedArray.length} data, ${pendingCount} antrean)</span>`;
-                        } else {
-                            badge.innerHTML = `<span class="inline-flex items-center text-emerald-400 font-bold bg-emerald-950/60 border border-emerald-700/50 px-3 py-1 rounded-full"><i class="fa-solid fa-cloud-check mr-1.5"></i> Cloud Sinkron (${extractedArray.length} laporan)</span>`;
-                        }
-                    }
-
-                    const nowTime = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-                    const lastSyncElem = document.getElementById('lastSyncTimeText');
-                    if (lastSyncElem) lastSyncElem.innerText = `Terakhir sinkron: ${nowTime} WIB`;
-                } else {
-                    if (badge) {
-                        badge.innerHTML = `<span class="inline-flex items-center text-amber-300 font-bold bg-amber-950/60 border border-amber-700/50 px-3 py-1 rounded-full"><i class="fa-solid fa-triangle-exclamation mr-1.5"></i> Format respons Apps Script tidak sesuai</span>`;
-                    }
-                }
-            } catch (e) {
-                console.error("Gagal menyinkronkan data cloud:", e);
-                cachedCloudData = mergeCloudAndPendingData(cachedCloudData);
                 if (badge) {
-                    badge.innerHTML = `<span class="inline-flex items-center text-rose-400 font-bold bg-rose-950/60 border border-rose-700/50 px-3 py-1 rounded-full"><i class="fa-solid fa-circle-xmark mr-1.5"></i> Mode Offline (Cache Lokal)</span>`;
+                    badge.innerHTML = `<span class="inline-flex items-center text-emerald-300 font-bold bg-emerald-950/70 border border-emerald-700/60 px-3 py-1 rounded-full"><i class="fa-solid fa-cloud-check mr-1.5 text-emerald-400"></i> Cloud Terhubung</span>`;
+                }
+                if (lastTimeEl) {
+                    lastTimeEl.innerText = `Terakhir sync: ${hh}:${mm}:${ss} WIB`;
+                }
+
+                const activeTrainer = document.getElementById('selectTrainerHeader')?.value;
+                if (activeTrainer) {
+                    renderTrainerDashboard(activeTrainer);
+                } else {
+                    updateWeeklyAppreciationBanner('');
+                }
+
+                if (isManual) {
+                    showToast('Data performa berhasil disinkronkan dengan Cloud!', 'success');
+                }
+            } catch (err) {
+                if (badge) {
+                    badge.innerHTML = `<span class="inline-flex items-center text-amber-300 font-bold bg-amber-950/70 border border-amber-700/60 px-3 py-1 rounded-full"><i class="fa-solid fa-database mr-1.5"></i> Mode Cache Lokal</span>`;
+                }
+                if (isManual) {
+                    showToast('Koneksi Cloud tertunda. Menampilkan data tersimpan di perangkat.', 'warning');
                 }
             } finally {
                 isSyncing = false;
                 if (syncIcon) syncIcon.classList.remove('fa-spin');
-
-                const currentSelected = document.getElementById('selectTrainerHeader').value;
-                if (currentSelected) {
-                    renderTrainerDashboard(currentSelected);
-                } else {
-                    resetDashboardDisplay();
-                }
             }
-        }
-
-        function onTrainerChange(selectedTrainer) {
-            document.getElementById('inputTrainerDisplay').value = selectedTrainer || '';
-            if (selectedTrainer) {
-                renderTrainerDashboard(selectedTrainer);
-            } else {
-                resetDashboardDisplay();
-            }
-        }
-
-        function resetDashboardDisplay() {
-            const sel = document.getElementById('selectTrainerHeader');
-            if (sel && sel.value !== '') sel.value = '';
-            const inp = document.getElementById('inputTrainerDisplay');
-            if (inp) inp.value = '';
-
-            document.getElementById('summaryTrainerName').innerText = "Silakan Pilih Nama Trainer di Atas";
-            document.getElementById('summaryCurrentTierBadge').innerText = "FC (Flat Rate)";
-            document.getElementById('summaryTotalPoints').innerText = "0 Poin";
-            document.getElementById('summaryTotalBundling').innerText = "0 Unit";
-            document.getElementById('summaryTotalConduct').innerText = "0 Sesi";
-            document.getElementById('summaryAvgRA').innerText = "0 / 20 RA";
-            document.getElementById('summaryTotalCommission').innerText = "Rp 0";
-            document.getElementById('summaryPointCommDetail').innerText = "0 Poin × Rp 1.000";
-            document.getElementById('summaryPointCommAmount').innerText = "Rp 0";
-            document.getElementById('summaryFeeBracketInfo').innerText = "Tier: FC (Rp 0/Sesi)";
-            document.getElementById('summaryConductCommAmount').innerText = "Rp 0";
-            document.getElementById('summaryBracketNextGoal').innerText = "Kejar > 700 Poin untuk buka Tier Fee!";
-            document.getElementById('historyCountBadge').innerText = "0 Laporan";
-            document.getElementById('trainerHistoryBody').innerHTML = `<tr><td colspan="6" class="py-5 text-center text-gray-500 text-xs">Pilih nama trainer untuk melihat riwayat laporan bulan ini.</td></tr>`;
         }
 
         function renderTrainerDashboard(selectedTrainer) {
+            if (!selectedTrainer) {
+                resetDashboardDisplay();
+                return;
+            }
+
             const now = new Date();
-            const currentYear = now.getFullYear();
-            const currentMonth = now.getMonth() + 1;
-            const targetName = String(selectedTrainer || "").trim().toLowerCase();
-            const safeList = Array.isArray(cachedCloudData) ? cachedCloudData : [];
+            const currentMonthPrefix = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+            const targetNameLower = selectedTrainer.trim().toLowerCase();
 
-            const trainerLogs = safeList.filter(d => {
-                const rowName = String(d.trainer || d.nama || "").trim().toLowerCase();
-                if (rowName !== targetName) return false;
+            const trainerLogs = cachedCloudData
+                .filter(item => {
+                    const itemName = String(item.trainer || item.nama || '').trim().toLowerCase();
+                    const itemDate = normalizeDateYMD(item.date || item.tanggal);
+                    return itemName === targetNameLower && itemDate.startsWith(currentMonthPrefix);
+                })
+                .sort((a, b) => {
+                    const da = normalizeDateYMD(a.date || a.tanggal);
+                    const db = normalizeDateYMD(b.date || b.tanggal);
+                    return db.localeCompare(da);
+                });
 
-                const cleanDate = normalizeDateYMD(d.date || d.tanggal);
-                if (!cleanDate) return false;
-
-                const parts = cleanDate.split('-');
-                if (parts.length < 3) return false;
-
-                const itemYear = parseInt(parts[0], 10);
-                const itemMonth = parseInt(parts[1], 10);
-
-                return itemYear === currentYear && itemMonth === currentMonth;
-            }).sort((a, b) => {
-                const da = normalizeDateYMD(a.date || a.tanggal);
-                const db = normalizeDateYMD(b.date || b.tanggal);
-                if (db !== da) return db.localeCompare(da);
-                return String(b.id || "").localeCompare(String(a.id || ""));
-            });
-
-            const totalPoints = trainerLogs.reduce((a, b) => a + (parseFloat(b.points) || 0), 0);
-            const totalBundling = trainerLogs.reduce((a, b) => a + (parseInt(b.bundling) || 0), 0);
-            const totalConduct = trainerLogs.reduce((a, b) => a + (parseInt(b.conduct) || 0), 0);
-            const totalRA = trainerLogs.reduce((a, b) => a + (parseInt(b.ra) || 0), 0);
+            const totalPoints = trainerLogs.reduce((a, b) => a + parseSafeNumber(b.points), 0);
+            const totalBundling = trainerLogs.reduce((a, b) => a + (parseInt(b.bundling, 10) || 0), 0);
+            const totalConduct = trainerLogs.reduce((a, b) => a + (parseInt(b.conduct, 10) || 0), 0);
+            const totalRA = trainerLogs.reduce((a, b) => a + (parseInt(b.ra, 10) || 0), 0);
             const avgRA = trainerLogs.length ? (totalRA / trainerLogs.length).toFixed(1) : 0;
 
             const comm = calculateSmartCoachCommission(totalPoints, totalConduct);
 
             let nextGoalText = "";
             if (totalPoints < 700) {
-                nextGoalText = "Kejar +" + (700 - totalPoints).toLocaleString('id-ID') + " Poin lagi untuk capai Tier NC!";
-            } else if (comm.feePerSession === 0 && totalConduct < 70) {
-                nextGoalText = "Kejar +" + (70 - totalConduct) + " Conduct lagi untuk buka Fee Sesi Tier " + comm.code + "!";
+                nextGoalText = "Kejar +" + (700 - totalPoints).toLocaleString('id-ID') + " Poin lagi untuk capai Tier NC (700 Poin)!";
             } else if (totalPoints < 1600) {
-                nextGoalText = "Kejar +" + (1600 - totalPoints).toLocaleString('id-ID') + " Poin lagi untuk Tier VC!";
+                if (totalConduct < 70) {
+                    nextGoalText = "Kejar +" + (70 - totalConduct) + " Sesi lagi untuk Tier NC1 (Rp 20.000/Sesi)!";
+                } else if (totalConduct <= 110) {
+                    nextGoalText = "Kejar +" + (111 - totalConduct) + " Sesi untuk NC2 (Rp 35.000) atau +" + (1600 - totalPoints).toLocaleString('id-ID') + " Poin untuk VC1!";
+                } else {
+                    nextGoalText = "Kejar +" + (1600 - totalPoints).toLocaleString('id-ID') + " Poin lagi untuk naik ke Tier VC2 (Rp 50.000/Sesi)!";
+                }
             } else if (totalPoints < 2000) {
-                nextGoalText = "Kejar +" + (2000 - totalPoints).toLocaleString('id-ID') + " Poin lagi untuk Tier WC!";
+                if (totalConduct < 70) {
+                    nextGoalText = "Kejar +" + (70 - totalConduct) + " Sesi lagi untuk Tier VC1 (Rp 35.000/Sesi)!";
+                } else if (totalConduct <= 110) {
+                    nextGoalText = "Kejar +" + (111 - totalConduct) + " Sesi untuk VC2 (Rp 50.000) atau +" + (2000 - totalPoints).toLocaleString('id-ID') + " Poin untuk WC1!";
+                } else {
+                    nextGoalText = "Kejar +" + (2000 - totalPoints).toLocaleString('id-ID') + " Poin lagi untuk naik ke Tier WC2 (Rp 75.000/Sesi)!";
+                }
             } else if (totalPoints < 2300) {
-                nextGoalText = "Kejar +" + (2300 - totalPoints).toLocaleString('id-ID') + " Poin lagi untuk Tier XC!";
+                if (totalConduct < 70) {
+                    nextGoalText = "Kejar +" + (70 - totalConduct) + " Sesi lagi untuk Tier WC1 (Rp 45.000/Sesi)!";
+                } else if (totalConduct <= 110) {
+                    nextGoalText = "Kejar +" + (111 - totalConduct) + " Sesi untuk WC2 (Rp 75.000) atau +" + (2300 - totalPoints).toLocaleString('id-ID') + " Poin untuk XC1!";
+                } else {
+                    nextGoalText = "Kejar +" + (2300 - totalPoints).toLocaleString('id-ID') + " Poin lagi untuk naik ke Tier XC2 (Rp 82.000/Sesi)!";
+                }
             } else if (totalPoints < 2700) {
-                nextGoalText = "Kejar +" + (2700 - totalPoints).toLocaleString('id-ID') + " Poin lagi untuk Tier YC!";
+                if (totalConduct < 70) {
+                    nextGoalText = "Kejar +" + (70 - totalConduct) + " Sesi untuk XC1 (Rp 50.000) atau +" + (2700 - totalPoints).toLocaleString('id-ID') + " Poin untuk YC0!";
+                } else if (totalConduct <= 110) {
+                    nextGoalText = "Kejar +" + (111 - totalConduct) + " Sesi untuk XC2 (Rp 82.000) atau +" + (2700 - totalPoints).toLocaleString('id-ID') + " Poin untuk YC!";
+                } else {
+                    nextGoalText = "Kejar +" + (2700 - totalPoints).toLocaleString('id-ID') + " Poin lagi untuk naik ke Tier YC1 (Rp 88.000/Sesi)!";
+                }
             } else if (totalPoints < 3500) {
-                nextGoalText = "Kejar +" + (3500 - totalPoints).toLocaleString('id-ID') + " Poin lagi untuk Tier ZC!";
+                if (totalConduct < 100) {
+                    nextGoalText = "Kejar +" + (100 - totalConduct) + " Sesi untuk YC1 (Rp 88.000) atau +" + (3500 - totalPoints).toLocaleString('id-ID') + " Poin untuk ZC0!";
+                } else {
+                    nextGoalText = "Kejar +" + (3500 - totalPoints).toLocaleString('id-ID') + " Poin lagi untuk naik ke Tier ZC1 (Rp 92.000/Sesi)!";
+                }
             } else if (totalPoints < 4700) {
-                nextGoalText = "Kejar +" + (4700 - totalPoints).toLocaleString('id-ID') + " Poin lagi untuk Tier Tertinggi AC!";
+                if (totalConduct < 100) {
+                    nextGoalText = "Kejar +" + (100 - totalConduct) + " Sesi untuk ZC1 (Rp 92.000) atau +" + (4700 - totalPoints).toLocaleString('id-ID') + " Poin untuk AC!";
+                } else {
+                    nextGoalText = "Kejar +" + (4700 - totalPoints).toLocaleString('id-ID') + " Poin lagi untuk Tier Tertinggi AC (Rp 95.000/Sesi)!";
+                }
             } else {
-                nextGoalText = "Selamat! Anda di Tier Tertinggi (Tier AC)! 🔥";
+                nextGoalText = "Selamat! Anda di Tier Tertinggi AC (Rp 95.000/Sesi)! 🔥";
             }
+
+            const feeSubText = (comm.feePerSession === 0 && totalPoints >= 700 && totalConduct < 70)
+                ? "Tier: " + comm.code + " (Rp 0/Sesi • Min. 70 Sesi)"
+                : "Tier: " + comm.code + " (Rp " + comm.feePerSession.toLocaleString('id-ID') + "/Sesi)";
 
             document.getElementById('summaryTrainerName').innerText = selectedTrainer;
             document.getElementById('summaryCurrentTierBadge').innerText = comm.code + " (Rp " + comm.feePerSession.toLocaleString('id-ID') + "/Sesi)";
@@ -687,38 +842,45 @@
             document.getElementById('summaryTotalCommission').innerText = "Rp " + comm.totalCommission.toLocaleString('id-ID');
             document.getElementById('summaryPointCommDetail').innerText = totalPoints.toLocaleString('id-ID') + " Poin × Rp 1.000";
             document.getElementById('summaryPointCommAmount').innerText = "Rp " + comm.pointCommission.toLocaleString('id-ID');
-            document.getElementById('summaryFeeBracketInfo').innerText = "Tier: " + comm.code + " (Rp " + comm.feePerSession.toLocaleString('id-ID') + "/Sesi)";
+            document.getElementById('summaryFeeBracketInfo').innerText = feeSubText;
             document.getElementById('summaryConductCommAmount').innerText = "Rp " + comm.conductCommission.toLocaleString('id-ID');
             document.getElementById('summaryBracketNextGoal').innerText = nextGoalText;
+            updateWeeklyAppreciationBanner(selectedTrainer);
 
-            // Render Riwayat Laporan Bulan Ini
-            document.getElementById('historyCountBadge').innerText = `${trainerLogs.length} Laporan`;
+            // Perbarui badge & tabel riwayat laporan bulan ini
+            const historyBadge = document.getElementById('historyCountBadge');
+            if (historyBadge) {
+                historyBadge.innerText = `${trainerLogs.length} Laporan`;
+            }
+
             const tbody = document.getElementById('trainerHistoryBody');
-            if (!trainerLogs.length) {
-                tbody.innerHTML = `<tr><td colspan="6" class="py-5 text-center text-gray-500 text-xs">Belum ada laporan tercatat untuk bulan ini.</td></tr>`;
-            } else {
-                tbody.innerHTML = trainerLogs.map(log => {
-                    const cleanDate = normalizeDateYMD(log.date || log.tanggal);
-                    const pts = parseFloat(log.points) || 0;
-                    const bnd = parseInt(log.bundling) || 0;
-                    const cnd = parseInt(log.conduct) || 0;
-                    const ra = parseInt(log.ra) || 0;
-                    const isPending = log._syncStatus === 'pending';
-                    const statusBadge = isPending
-                        ? `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-950/80 text-amber-300 border border-amber-700/60"><i class="fa-solid fa-clock mr-1"></i> Proses Sync</span>`
-                        : `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-950/80 text-emerald-400 border border-emerald-700/60"><i class="fa-solid fa-check mr-1"></i> Cloud OK</span>`;
+            if (tbody) {
+                if (trainerLogs.length === 0) {
+                    tbody.innerHTML = `<tr><td colspan="6" class="py-5 text-center text-gray-500 text-xs">Belum ada laporan tercatat untuk bulan ini.</td></tr>`;
+                } else {
+                    tbody.innerHTML = trainerLogs.map(log => {
+                        const dt = normalizeDateYMD(log.date || log.tanggal) || '-';
+                        const pts = parseSafeNumber(log.points);
+                        const bnd = parseInt(log.bundling, 10) || 0;
+                        const cnd = parseInt(log.conduct, 10) || 0;
+                        const ra = parseInt(log.ra, 10) || 0;
+                        const isPending = log._syncStatus === 'pending';
+                        const statusHtml = isPending
+                            ? `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-950/80 text-amber-300 border border-amber-700/60"><i class="fa-solid fa-clock mr-1"></i> Antrean Lokal</span>`
+                            : `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-950/80 text-emerald-300 border border-emerald-700/60"><i class="fa-solid fa-cloud-check mr-1"></i> Tersinkron</span>`;
 
-                    return `
-                        <tr class="hover:bg-white/[0.03] transition">
-                            <td class="py-3 px-3 font-mono font-semibold text-gray-300">${cleanDate}</td>
-                            <td class="py-3 px-3 text-right font-black text-amber-400">${pts.toLocaleString('id-ID')}</td>
-                            <td class="py-3 px-3 text-right text-emerald-400 font-bold">${bnd}</td>
-                            <td class="py-3 px-3 text-right font-bold text-violet-300">${cnd}</td>
-                            <td class="py-3 px-3 text-right font-semibold text-pink-400">${ra}</td>
-                            <td class="py-3 px-3 text-center">${statusBadge}</td>
-                        </tr>
-                    `;
-                }).join('');
+                        return `
+                            <tr class="hover:bg-white/[0.03] transition">
+                                <td class="py-3 px-3 font-mono font-semibold text-gray-200 whitespace-nowrap">${dt}</td>
+                                <td class="py-3 px-3 text-right font-extrabold text-amber-400 whitespace-nowrap">${pts.toLocaleString('id-ID')}</td>
+                                <td class="py-3 px-3 text-right font-bold text-emerald-400 whitespace-nowrap">${bnd} Unit</td>
+                                <td class="py-3 px-3 text-right font-bold text-violet-300 whitespace-nowrap">${cnd} Sesi</td>
+                                <td class="py-3 px-3 text-right font-semibold text-pink-300 whitespace-nowrap">${ra} / 20</td>
+                                <td class="py-3 px-3 text-center whitespace-nowrap">${statusHtml}</td>
+                            </tr>
+                        `;
+                    }).join('');
+                }
             }
         }
 
