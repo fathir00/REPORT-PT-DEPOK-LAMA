@@ -4404,77 +4404,106 @@ function doPost(e) {
         localStorage.setItem('FTL_TRAINER_SWOT', JSON.stringify(swotMap));
     }
 
+    // ============================================================
+    // GENERATOR TEKS EVALUASI MINGGUAN TRAINER (VERSI RINGKAS)
+    // ============================================================
+    function buildWeeklyEvaluationWAMessage(item, weekNumber, monthLabel, managerNote = '') {
+        const trainerName = item.trainer || 'Trainer';
+        const points = Number(item.points || 0);
+        const runRateTarget = Number(item.runRateTarget || 1200);
+        const bundling = Number(item.bundling || 0);
+        const conduct = Number(item.conduct || 0);
+        const avgRA = Number(item.avgRA || 0).toFixed(1);
+        const tierCode = item.tierCode || 'FC';
+        const estCommission = Number(item.estCommission || 0);
+
+        const pctRunRate = runRateTarget > 0 ? Math.round((points / runRateTarget) * 100) : 0;
+        const deficitPoints = Math.max(0, runRateTarget - points);
+        const dailyPaceNeeded = deficitPoints > 0 ? Math.ceil(deficitPoints / 7) : 0;
+
+        // 1. Poin Apresiasi
+        const strengthText = points >= runRateTarget
+            ? `Performa luar biasa! Anda melampaui target Run-Rate W${weekNumber} (${pctRunRate}%) dan disiplin melapor harian.`
+            : `Konsistensi input laporan harian sudah terjaga dengan baik.`;
+
+        // 2. Poin Evaluasi Celah
+        const evalGaps = [];
+        if (deficitPoints > 0) {
+            evalGaps.push(`capaian SOB masih kurang *${deficitPoints.toLocaleString('id-ID')} Poin* dari target Run-Rate W${weekNumber} (${runRateTarget.toLocaleString('id-ID')} Poin)`);
+        }
+        if (Number(avgRA) < 5) {
+            evalGaps.push(`rata-rata RA harian (${avgRA} / 20 RA) masih perlu ditingkatkan`);
+        }
+        if (conduct < 70 && points >= 700) {
+            evalGaps.push(`jumlah conduct (${conduct} sesi) kurang ${70 - conduct} sesi lagi untuk membuka fee sesi`);
+        }
+
+        const weaknessText = evalGaps.length > 0
+            ? `Saat ini ${evalGaps.join(', serta ')}.`
+            : `Seluruh indikator utama (Poin, Conduct, dan Laporan) berada di jalur aman.`;
+
+        // 3. Poin Fokus Tindakan
+        let focusText = '';
+        if (deficitPoints > 0) {
+            focusText = `Fokus kejar minimal *+${dailyPaceNeeded.toLocaleString('id-ID')} Poin/hari* hingga akhir minggu untuk mengamankan akumulasi target bulanan.`;
+        } else if (conduct < 70 && points >= 700) {
+            focusText = `Kejar tambahan *+${70 - conduct} sesi conduct* agar fee sesi langsung aktif dan mendongkrak total komisi.`;
+        } else {
+            focusText = `Pertahankan ritme closing & bundling untuk naik ke tier komisi berikutnya.`;
+        }
+
+        // 4. Sisipkan Catatan Tambahan Manager jika diisi pada kartu trainer
+        const cleanNote = String(managerNote || '').trim();
+        const managerNoteBlock = cleanNote
+            ? `\n📝 *CATATAN KHUSUS MANAGER:*\n"${cleanNote}"\n`
+            : '';
+
+        return [
+            '*FTL GYM DEPOK LAMA - EVALUASI KINERJA MINGGUAN*',
+            '--------------------------------------------------',
+            `Halo *${trainerName}*, berikut rekap performa dan evaluasi Anda untuk *Minggu ke-${weekNumber} (${monthLabel})*:`,
+            '',
+            '📊 *CAPAIAN MINGGU INI:*',
+            `• *Poin SOB:* ${points.toLocaleString('id-ID')} / ${runRateTarget.toLocaleString('id-ID')} Poin (${pctRunRate}% Run-Rate)`,
+            `• *Unit Bundling:* ${bundling} Unit`,
+            `• *Conduct Melatih:* ${conduct} Sesi`,
+            `• *Rata-Rata RA:* ${avgRA} / 20 RA per hari`,
+            `• *Proyeksi Tier:* ${tierCode} (Est. Komisi: Rp ${estCommission.toLocaleString('id-ID')})`,
+            '',
+            '🎯 *RINGKASAN EVALUASI & FOKUS:*',
+            `• *Apresiasi:* ${strengthText}`,
+            `• *Evaluasi:* ${weaknessText}`,
+            `• *Target Kejar:* ${focusText}`,
+            managerNoteBlock ? managerNoteBlock.trimEnd() : null,
+            '',
+            '📌 *INSTRUKSI OPERASIONAL:*',
+            '1. Patuhi SOP: Jika melatih kurang dari 5 sesi dalam sehari, *WAJIB* isi minimal 1 s/d 20 RA.',
+            '2. Maksimalkan *Follow-up GO* & prospek renewal klien aktif.',
+            '',
+            'Tetap semangat dan kejar target minggu ini! 🔥',
+            '_FTL Depok Lama Manager Monitoring_'
+        ].filter(line => line !== null).join('\n');
+    }
+
+    // Penghubung otomatis agar seluruh tombol Salin, Preview, WA, dan Rekap Semua Trainer memakai template baru
     function buildCoachingWhatsAppMessage(stats) {
-        const weekNum = Number(document.getElementById('selectWeeklyPeriod')?.value || 4);
-        const { individualTarget: activeSobTarget } = getTargetsForMonth(selectedMonth);
-        const runRatePct = Math.round((stats.points / (stats.runRateTarget || 1)) * 100);
-        const avgRaNum = parseFloat(stats.avgRA) || 0;
-        const avgRaDisplay = Number.isInteger(avgRaNum) ? String(avgRaNum) : avgRaNum.toFixed(1);
-
-        const gapRunRate = Math.max(0, stats.runRateTarget - stats.points);
-        const dailyAddNeeded = gapRunRate > 0 ? Math.ceil(gapRunRate / 7) : 0;
-
-        // Analisis SWOT otomatis disesuaikan dengan capaian masing-masing trainer
-        let strengthText = 'Disiplin menginput laporan harian';
-        if ((stats.logsCount || 0) === 0) {
-            strengthText = 'Memiliki peluang besar untuk memulai akselerasi poin melalui aktivitas harian';
-        } else if (stats.points >= stats.runRateTarget && stats.conduct >= 70) {
-            strengthText = `Konsisten melampaui target poin & aktif menjaga sesi melatih (${stats.conduct} sesi)`;
-        } else if (stats.points >= stats.runRateTarget) {
-            strengthText = `Disiplin menginput laporan harian & berhasil melampaui target run-rate W${weekNum}`;
-        }
-
-        let weaknessText = '';
-        if (stats.points < stats.runRateTarget) {
-            weaknessText = `Baru mencapai ${stats.points.toLocaleString('id-ID')} dari target run-rate W${weekNum} (${stats.runRateTarget.toLocaleString('id-ID')} Poin)`;
-        } else if (avgRaNum < 5) {
-            weaknessText = `Rata-rata aktivitas RA harian (${avgRaDisplay} / 20 RA) masih di bawah standar minimal 5 RA/hari`;
-        } else {
-            weaknessText = `Perlu menjaga konsistensi closing & unit bundling agar momentum performa tetap stabil`;
-        }
-
-        let opportunityText = '';
-        if (dailyAddNeeded > 0) {
-            opportunityText = `Dibutuhkan target ${dailyAddNeeded.toLocaleString('id-ID')} Poin/hari sampai akhir minggu`;
-        } else {
-            opportunityText = `Peluang besar menembus tier komisi lebih tinggi & melampaui target SOB (${activeSobTarget.toLocaleString('id-ID')} Poin)`;
-        }
-
-        let threatText = '';
-        if (stats.points < stats.runRateTarget) {
-            threatText = `Risiko tertinggal akumulasi SOB akhir bulan jika pace minggu ke-${weekNum} tidak ditingkatkan`;
-        } else {
-            threatText = `Risiko penurunan pace akhir bulan jika follow-up prospek & renewal tidak dikawal`;
-        }
-
+        const weekNumber = Number(document.getElementById('selectWeeklyPeriod')?.value || 4);
+        const monthLabel = formatMonthLabel(selectedMonth);
         const swotMap = JSON.parse(localStorage.getItem('FTL_TRAINER_SWOT') || '{}');
-        const customSwot = (swotMap[stats.name] || '').trim();
+        const managerNote = swotMap[stats.name] || '';
 
-        let msg =
-            `*FTL ULTRA GYM - REKAP EVALUASI KINERJA MINGGUAN*\n` +
-            `----------------------------------------------------\n` +
-            `Halo *${stats.name}*, berikut adalah laporan evaluasi kinerja mingguan Anda (Minggu ke-${weekNum}):\n\n` +
-            `📊 *CAPAIAN PERFORMANCE:*\n` +
-            `• *Total Poin SOB:* ${stats.points.toLocaleString('id-ID')} Poin (Target Run-Rate: ${stats.runRateTarget.toLocaleString('id-ID')} Poin / ${runRatePct}%)\n` +
-            `• *Total Conduct (Sesi):* ${stats.conduct} Sesi Melatih\n` +
-            `• *Rata-Rata RA Done:* ${avgRaDisplay} / 20 RA per hari\n` +
-            `• *Target Tambahan:* ${dailyAddNeeded.toLocaleString('id-ID')} Poin/Hari hingga akhir minggu\n\n` +
-            `🔍 *ANALISIS SWOT EVALUASI MANAGER:*\n` +
-            `💪 *Strength (Kekuatan):* ${strengthText}\n` +
-            `⚠️ *Weakness (Kelemahan):* ${weaknessText}\n` +
-            `🚀 *Opportunity (Peluang):* ${opportunityText}\n` +
-            `🛡️ *Threat (Risiko Target):* ${threatText}\n`;
+        const mappedItem = {
+            trainer: stats.name,
+            points: stats.points,
+            runRateTarget: stats.runRateTarget,
+            bundling: stats.bundling,
+            conduct: stats.conduct,
+            avgRA: stats.avgRA,
+            tierCode: stats.comm?.code || 'FC',
+            estCommission: stats.comm?.totalCommission || 0
+        };
 
-        if (customSwot) {
-            msg += `📝 *Catatan Manager:* ${customSwot}\n`;
-        }
-
-        msg +=
-            `\n📌 *INSTRUKSI MANDAT MANAGER:*\n` +
-            `1. Selalu patuhi SOP: Jika melatih < 5 sesi hari ini, *WAJIB* min. 1 s/d 20 RA.\n` +
-            `2. Segera *Follow-up GO*`;
-
-        return msg;
+        return buildWeeklyEvaluationWAMessage(mappedItem, weekNumber, monthLabel, managerNote);
     }
 
     let latestAnalyticsStatsMap = {};
